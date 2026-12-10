@@ -21,7 +21,7 @@ NEG = ('cartoon, anime, illustration, CGI look, plastic skin, deformed hands, ex
        'text, watermark, logo, subtitles, blurry, low quality, frozen frame, static image, slideshow, scene cut, '
        'duplicate person, twins, extra people, seventh person, crowd, glasses, father looks young')
 
-INDOOR = {'c01', 'd1a', 'd1b', 'c02', 'd2a', 'd2b', 'c08', 'd8a', 'd8b', 'c09', 'd9b', 'c10'}
+INDOOR = set()  # drinnen/draussen wird pro Shot erkannt (Inside / Outside im Prompt)
 FAM_NAMES = ['MAMA', 'PAPA', 'JOEL', 'LEVIN', 'TIMON', 'MICHA']
 
 def look(name, indoor):
@@ -32,10 +32,15 @@ def look(name, indoor):
     return v[:m.start()] + ', ' + (m.group(1) if indoor else m.group(2)) + v[m.end():]
 
 def full_prompt(p, sid):
-    indoor = sid in INDOOR and not p.lower().startswith(('outside', 'wide establishing'))
+    low = p.lower()
+    indoor = (low.startswith('inside') or ' inside ' in low[:60] or 'living room' in low or 'clock tower:' in low and 'inside' in low) and not low.startswith('outside')
+    extras = any(w in low for w in ('villagers', 'frozen people', 'travellers', 'passengers', 'crowd', 'frost guardians', 'faceless hooded', 'carol singers', 'people in old-fashioned'))
     fam = 'family of six' in p
     p = re.sub(r'the family of six \([^)]*\)', 'the whole family of six', p)
-    if fam:
+    if fam and extras:
+        used = 'The family of six is seen from behind in the foreground, faces not visible; the frozen strangers around them are clearly different people.'
+        count = ''
+    elif fam:
         out = not indoor
         row = ('a blond mother around 48 in a ' + ('camel coat' if out else 'cream sweater') +
                ', a dark-haired father around 52 with grey stubble in a ' + ('navy coat' if out else 'dark green sweater') +
@@ -52,10 +57,12 @@ def full_prompt(p, sid):
         names = [k for k in CAST if k in p]
         used = ' '.join(f'{k} is {look(k, indoor)}.' for k in names)
         n = len(names)
-        count = f' Exactly {n} {"person" if n == 1 else "people"} in the shot, no extra people.' if n else ''
+        count = (f' Exactly {n} {"person" if n == 1 else "people"} in the shot, no extra people.' if n and not extras
+                 else ' The named people are in the foreground; the strangers in the background look clearly different and never resemble them.' if n else '')
         if not n and ('family' in p.lower() or 'all six' in p.lower() or 'everyone' in p.lower()):
             count = ' The group is seen from behind or far away, faces not visible.'
-    place = 'Indoors, inside a cosy wooden living room.' if indoor else ''
+    place = 'Indoors, inside a cosy wooden living room.' if indoor and 'living room' in low else ''
+    full_prompt.neg = NEG.replace('extra people, seventh person, crowd, ', '') if extras else NEG
     return (f'{place} {p}. {used}{count} {STYLE} Single continuous shot without cuts, natural realistic human motion, '
             'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
             'ambient sound of the scene only, nobody speaks, no music.').strip()
@@ -108,7 +115,7 @@ def main():
         out = os.path.join(RAW, s['id'] + '.mp4')
         tmp = out + '.part.mp4'
         t0 = time.time()
-        cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', full_prompt(s['prompt'], sid), '--negative-prompt', NEG,
+        cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', full_prompt(s['prompt'], sid), '--negative-prompt', getattr(full_prompt, 'neg', NEG),
                '--model', MODEL, '--distilled', '--nag', '--width', str(W), '--height', str(H),
                '-f', str(FRAMES), '--frame-rate', '24', '-o', tmp, '-q']
         r = subprocess.run(cmd, cwd=LTX, capture_output=True, text=True)
