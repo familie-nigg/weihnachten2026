@@ -7,6 +7,11 @@ import { qrSVG } from './qr.js';
 import { currentItem } from './engine.js';
 
 export async function startTV(conn, { home = false } = {}) {
+  let fwTimer = null;
+  const preloaded = new Map();
+  const fadeOut = (a) => { const i = setInterval(() => { a.volume = Math.max(0, a.volume - 0.05); if (a.volume <= 0) { a.pause(); clearInterval(i); } }, 100); };
+  const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
+  let lastSec = -1;
   document.body.innerHTML = `<canvas id="stage"></canvas><div class="layer tv" id="L"></div><div class="layer tv" id="O"></div><div class="layer tv" id="sub"></div>`;
   const L = $('#L'), O = $('#O'), SUB = $('#sub');
   const st0 = conn.state;
@@ -122,7 +127,6 @@ export async function startTV(conn, { home = false } = {}) {
     }
   }
 
-  let fwTimer = null;
   function fireworksLoop() { clearInterval(fwTimer); fwTimer = setInterval(() => stage.burst('fireworks'), 3800); stage.burst('victory'); }
 
   function progressDots(idx) { return `<div class="prog-dots">${S.program.map((p, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('')}</div>`; }
@@ -308,7 +312,6 @@ export async function startTV(conn, { home = false } = {}) {
   }
 
   // ---------- Interaktiver Kinofilm ----------
-  const preloaded = new Map();
   async function rFilm(it) {
     const story = S.story; const node = story?.nodes[S.movie.node];
     if (!node) { L.innerHTML = `<div class="center"><h1 class="title-l gold">${esc(it.title)}</h1></div>`; return; }
@@ -376,10 +379,8 @@ export async function startTV(conn, { home = false } = {}) {
     };
     step(); tick = setInterval(step, 200);
   }
-  const fadeOut = (a) => { const i = setInterval(() => { a.volume = Math.max(0, a.volume - 0.05); if (a.volume <= 0) { a.pause(); clearInterval(i); } }, 100); };
 
   // ---------- Spielshow ----------
-  const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
   function scoreboard() {
     const g = S.game; let rows;
     if (g.teams.on) rows = ['A', 'B'].map((t) => ({ n: g.teams.names[t], p: g.teams[t].reduce((s, pid) => s + (g.scores[pid] || 0), 0), sub: g.teams[t].map(nameOf).join(' · ') }));
@@ -411,7 +412,6 @@ export async function startTV(conn, { home = false } = {}) {
       <div class="row" style="justify-content:center;gap:4vh;margin-top:3vh"><div class="timer" id="tm"></div><div id="ac" style="font-size:2vh;opacity:.7"></div></div></div></div>`;
     tick = setInterval(updGame, 200); updGame();
   }
-  let lastSec = -1;
   function updGame() {
     const g = S.game, tm = $('#tm'), ac = $('#ac'); if (!tm) return;
     if (g.state === 'open' && g.endsAt) { const s = Math.max(0, Math.ceil((g.endsAt - conn.now()) / 1000)); tm.textContent = s; if (s !== lastSec && s <= 5 && s > 0 && unlocked) chime('tick'); lastSec = s; } else tm.textContent = '';
