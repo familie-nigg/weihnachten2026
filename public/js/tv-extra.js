@@ -43,10 +43,10 @@ export function renderGifts(c) {
     const x0 = 320 + r * Math.cos(a0), y0 = 320 + r * Math.sin(a0), x1 = 320 + r * Math.cos(a1), y1 = 320 + r * Math.sin(a1);
     const mid = (k + 0.5) * seg; const large = seg > 180 ? 1 : 0; const fill = k % 2 ? 'url(#segR)' : 'url(#segG)';
     const path = n === 1 ? `<circle cx="320" cy="320" r="${r}" fill="${fill}"/>` : `<path d="M320,320 L${x0},${y0} A${r},${r} 0 ${large} 1 ${x1},${y1} Z" fill="${fill}"/><line x1="320" y1="320" x2="${x0}" y2="${y0}" stroke="url(#goldL)" stroke-width="5"/>`;
-    return `${path}<g transform="rotate(${mid} 320 320)">${n > 6 ? `<text x="320" y="175" transform="rotate(-90 320 175)" text-anchor="middle" dominant-baseline="central" fill="#FFF3D6" font-family="Cinzel,serif" font-size="${nameOf(id).length > 10 ? 24 : 28}" font-weight="700" filter="url(#emb)">${esc(nameOf(id))}</text>` : `<text x="320" y="118" text-anchor="middle" fill="#FFF3D6" font-family="Cinzel,serif" font-size="40" font-weight="700" filter="url(#emb)">${esc(nameOf(id))}</text>`}<circle cx="320" cy="${n > 6 ? 268 : 150}" r="5" fill="${cols[id] || '#E8CB91'}"/></g>`;
+    return `${path}<g transform="rotate(${mid} 320 320)">${n > 6 ? `<text x="320" y="175" transform="rotate(-90 320 175)" text-anchor="middle" dominant-baseline="central" fill="#FFF3D6" font-family="Cinzel,serif" font-size="${nameOf(id).length > 10 ? 24 : 28}" font-weight="700" stroke="#1a0a05" stroke-opacity=".55" stroke-width="4" paint-order="stroke">${esc(nameOf(id))}</text>` : `<text x="320" y="118" text-anchor="middle" fill="#FFF3D6" font-family="Cinzel,serif" font-size="40" font-weight="700" stroke="#1a0a05" stroke-opacity=".55" stroke-width="4" paint-order="stroke">${esc(nameOf(id))}</text>`}<circle cx="320" cy="${n > 6 ? 268 : 150}" r="5" fill="${cols[id] || '#E8CB91'}"/></g>`;
   }).join('');
   const BULBS = 36;
-  const bulbs = Array.from({ length: BULBS }, (_, i) => { const a = (i / BULBS) * Math.PI * 2; return `<circle class="bulb b${i % 2}" cx="${320 + 296 * Math.cos(a)}" cy="${320 + 296 * Math.sin(a)}" r="6.5"/>`; }).join('');
+  const bulbs = Array.from({ length: BULBS }, (_, i) => { const a = (i / BULBS) * Math.PI * 2; return `<circle class="bulb b${i % 2}" cx="${320 + 296 * Math.cos(a)}" cy="${320 + 296 * Math.sin(a)}" r="8" fill="url(#bulbG)"/>`; }).join('');
   const DEFS = `<defs>
     <radialGradient id="segG" cx="50%" cy="50%" r="50%"><stop offset=".25" stop-color="#1d4a37"/><stop offset=".8" stop-color="#0d2a1e"/><stop offset="1" stop-color="#06150f"/></radialGradient>
     <radialGradient id="segR" cx="50%" cy="50%" r="50%"><stop offset=".25" stop-color="#9a2a3a"/><stop offset=".8" stop-color="#5e1520"/><stop offset="1" stop-color="#2e0910"/></radialGradient>
@@ -54,6 +54,7 @@ export function renderGifts(c) {
     <linearGradient id="rimG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D2"/><stop offset=".25" stop-color="#D9B266"/><stop offset=".5" stop-color="#8C6424"/><stop offset=".75" stop-color="#E7C680"/><stop offset="1" stop-color="#5A3B12"/></linearGradient>
     <radialGradient id="hubg" cx="40%" cy="35%"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#e2bd70"/><stop offset="1" stop-color="#6e4a1c"/></radialGradient>
     <radialGradient id="gloss" cx="35%" cy="25%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+    <radialGradient id="bulbG"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff3c0"/><stop offset=".7" stop-color="#ffd36b" stop-opacity=".7"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
     <filter id="emb"><feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#000" flood-opacity=".8"/></filter>
     <filter id="blur"><feGaussianBlur id="mb" stdDeviation="0"/></filter>
   </defs>`;
@@ -63,7 +64,7 @@ export function renderGifts(c) {
       <svg viewBox="0 0 640 640" class="wheel">${DEFS}
         <circle cx="320" cy="326" r="312" fill="#000" opacity=".55"/>
         <circle cx="320" cy="320" r="312" fill="url(#rimG)"/><circle cx="320" cy="320" r="300" fill="#2a1a08"/>
-        <g id="wh" filter="url(#blur)">${arcs}<circle cx="320" cy="320" r="278" fill="none" stroke="url(#goldL)" stroke-width="6"/></g>
+        <g id="wh">${arcs}<circle cx="320" cy="320" r="278" fill="none" stroke="url(#goldL)" stroke-width="6"/></g>
         <g class="bulbs">${bulbs}</g>
         <circle cx="320" cy="320" r="280" fill="url(#gloss)" pointer-events="none"/>
         <circle cx="320" cy="320" r="60" fill="url(#hubg)" stroke="#5a3b12" stroke-width="3"/><circle cx="320" cy="320" r="44" fill="none" stroke="#fff6d8" stroke-opacity=".5" stroke-width="2"/>
@@ -80,11 +81,11 @@ export function renderGifts(c) {
     const x = Math.min(1, (now() - sp.at) / sp.dur); const ang = final * ease(Math.max(0, x));
     wh.setAttribute('transform', `rotate(${ang} 320 320)`);
     const speed = Math.abs(ang - (frame.last ?? ang)); frame.last = ang;
-    const mb = c.L.querySelector('#mb'); if (mb) mb.setAttribute('stdDeviation', Math.min(6, speed * 0.35).toFixed(2));
+    const mb = c.L.querySelector('#mb'); if (mb) { const sd = Math.min(6, speed * 0.35); mb.setAttribute('stdDeviation', sd.toFixed(2)); if (sd > 0.4) wh.setAttribute('filter', 'url(#blur)'); else wh.removeAttribute('filter'); }
     const ww = c.L.querySelector('#ww'); if (ww) ww.style.setProperty('--zoom', (1 + Math.max(0, x - 0.7) * 0.25 * 0.35).toFixed(3));
     const s2 = Math.floor((ang + seg / 2) / seg); if (s2 !== lastSeg && x < 1) { lastSeg = s2; chime('wheeltick'); const pt = c.L.querySelector('.wpointer'); if (pt) { pt.classList.remove('flick'); void pt.offsetWidth; pt.classList.add('flick'); } }
     if (x >= 1 && !announced) {
-      announced = true; const name = nameOf(sp.pid); const mbx = c.L.querySelector('#mb'); if (mbx) mbx.setAttribute('stdDeviation', 0);
+      announced = true; const name = nameOf(sp.pid); wh.removeAttribute('filter');
       const wwx = c.L.querySelector('#ww'); if (wwx) { wwx.classList.remove('spinning'); wwx.classList.add('won'); } c.burst('fireworks');
       c.L.querySelector('#gwk').textContent = `Geschenk ${g.order.length} von ${giftPool(S).length}`;
       c.L.querySelector('#gwn').innerHTML = letters(name, 0, 0.08); c.burst('confetti'); chime('victory');
