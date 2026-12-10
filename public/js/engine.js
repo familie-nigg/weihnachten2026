@@ -47,7 +47,7 @@ export function createState(story) {
     tv: { connected: false, lastSeen: 0, audioUnlocked: false, media: '', time: 0, duration: 0, playing: false },
     music: { playing: false, category: 'classics', volume: 0.6, shuffle: true, repeat: true, index: 0, queue: [], seq: 0, cmd: '', track: null },
     library: clone(D.LIBRARY), // { id, title, artist, cat, src }
-    spotify: { classics: '', christian: '', modern: '', dinner: '', celebration: '' },
+    spotify: { classics: 'https://open.spotify.com/playlist/37i9dQZF1DX0Yxoavh5qJV', christian: '', modern: '', dinner: '', celebration: '' },
     intro: clone(D.INTRO),
     films: clone(D.FILMS), selectedFilm: -1,
     songs: clone(D.SONGS), song: { index: 0, playing: false, seq: 0, cmd: '', manualLine: -1 },

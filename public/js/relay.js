@@ -83,6 +83,27 @@ export function relayLinks(base = location.origin + location.pathname) {
   return { join: `${b}#/join?c=${r.ch}&f=${r.fp}`, tv: `${b}#/tv?c=${r.ch}&t=${r.tvKey}` };
 }
 export function resetRelay() { rset(null); }
+const RBC = 'BroadcastChannel' in self ? new BroadcastChannel('xmas26-relay') : null;
+// Beitrittsanfragen und Geräte – in jedem Regie-Fenster sichtbar (liegen im Browser-Speicher)
+export function relayLists(participants) {
+  const r = rget(); const devs = r?.devices || {}; const nameOf = (pid) => participants.find((p) => p.id === pid)?.name || '?';
+  return {
+    joinRequests: Object.entries(devs).filter(([, v]) => !v.approved).map(([id, v]) => ({ id: id.slice(0, 10), pid: v.pid, name: nameOf(v.pid), device: v.device || 'Gerät' })),
+    devices: Object.entries(devs).filter(([, v]) => v.approved).map(([id, v]) => ({ id: id.slice(0, 10), pid: v.pid, name: nameOf(v.pid), device: v.device || 'Gerät', at: v.at })),
+  };
+}
+export function relayOnline() { try { const o = JSON.parse(localStorage.getItem('xmas26-relay-online')); if (o && Date.now() - o.t < 15000) return o.o; } catch {} return null; }
+// Zulassen / Ablehnen / Entfernen aus einem beliebigen Regie-Fenster
+export function relayHostAction(type, payload) {
+  const r = rget(); if (!r) return { ok: false, error: 'Keine Verbindung' };
+  const id = Object.keys(r.devices).find((t) => t.slice(0, 10) === String(payload?.id || ''));
+  if (!id) return { ok: false, error: 'Anfrage nicht mehr vorhanden' };
+  const v = r.devices[id];
+  if (type === 'join:approve') { for (const [t, x] of Object.entries(r.devices)) if (t !== id && x.pid === v.pid) delete r.devices[t]; v.approved = true; v.at = Date.now(); }
+  else delete r.devices[id];
+  rset(r); RBC?.postMessage({ k: 'cfg', removed: type === 'join:approve' ? [] : [id] }); return { ok: true };
+}
+export const onRelayChange = (fn) => { RBC?.addEventListener('message', fn); addEventListener('storage', (e) => { if (e.key === RK || e.key === 'xmas26-relay-online') fn(); }); };
 
 export async function startRelayHost({ getState, setState, apply, viewFor, onChange }) {
   if (navigator.locks) { // nur ein Tab ist der Server
@@ -92,7 +113,7 @@ export async function startRelayHost({ getState, setState, apply, viewFor, onCha
   let cfg = await relayConfig(); const kp = await loadKeyPair(cfg.kp); const tvKey = await aesKeyFromRaw(unb64u(cfg.tvKey));
   const keys = new Map(), seen = new Map(); let tvSeen = 0, lastTvPush = 0;
   const devKey = async (id) => { if (keys.has(id)) return keys.get(id); const d = cfg.devices[id]; if (!d) return null; const k = await sharedKey(kp.privateKey, await importPub(d.pub), cfg.ch + id); keys.set(id, k); return k; };
-  const save = () => { const cur = rget() || cfg; cfg = { ...cur, devices: cfg.devices }; rset(cfg); };
+  const save = () => { const cur = rget() || cfg; cfg = { ...cur, devices: { ...cur.devices, ...cfg.devices } }; rset(cfg); };
   const online = () => { const o = { players: {}, tv: Date.now() - tvSeen < 25000 ? 1 : 0, hosts: 1 }; for (const [id, t] of seen) if (Date.now() - t < 25000 && cfg.devices[id]?.approved) o.players[cfg.devices[id].pid] = true; return o; };
   const parts = () => getState().participants;
   const nameOf = (pid) => parts().find((p) => p.id === pid)?.name || '?';
@@ -138,16 +159,20 @@ export async function startRelayHost({ getState, setState, apply, viewFor, onCha
     }
   }, (st) => { if (st === 'online') pushAll(); });
   setInterval(pushAll, 12000);
+  setInterval(() => { try { localStorage.setItem('xmas26-relay-online', JSON.stringify({ t: Date.now(), o: online() })); } catch {} }, 3000);
+  RBC?.addEventListener('message', (e) => {
+    if (e.data?.k !== 'cfg') return; const before = cfg.devices; const fresh = rget()?.devices || {};
+    for (const id of Object.keys(before)) if (!fresh[id]) { sendDev(id, { state: { removed: true } }); keys.delete(id); }
+    cfg.devices = fresh; for (const id of Object.keys(fresh)) pushDev(id); pushAll(); onChange();
+  });
   return {
     push: pushAll, online, lists,
     // Regie-Aktionen für Geräte (wie beim Laptop-Server)
     hostAction(type, payload) {
       const id = Object.keys(cfg.devices).find((t) => t.slice(0, 10) === String(payload?.id || ''));
-      if (!id) return { ok: false, error: 'Anfrage nicht mehr vorhanden' };
-      const v = cfg.devices[id];
-      if (type === 'join:approve') { for (const [t, x] of Object.entries(cfg.devices)) if (t !== id && x.pid === v.pid) { delete cfg.devices[t]; keys.delete(t); sendDev(t, { state: { removed: true } }); } v.approved = true; v.at = Date.now(); }
-      else { sendDev(id, { state: { removed: true } }); delete cfg.devices[id]; keys.delete(id); }
-      save(); pushDev(id); pushAll(); onChange(); return { ok: true };
+      const r = relayHostAction(type, payload); if (!r.ok) return r;
+      const fresh = rget()?.devices || {}; for (const t of Object.keys(cfg.devices)) if (!fresh[t]) { sendDev(t, { state: { removed: true } }); keys.delete(t); }
+      cfg.devices = fresh; if (id) pushDev(id); pushAll(); onChange(); return { ok: true };
     },
   };
 }

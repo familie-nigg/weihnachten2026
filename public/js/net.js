@@ -85,11 +85,11 @@ async function localConn(role) {
   const read = () => { try { const s = JSON.parse(localStorage.getItem(LS_STATE)); if (s?.v === 1) return s; } catch {} const s = createState(story); localStorage.setItem(LS_STATE, JSON.stringify(s)); return s; };
   const subs = new Set();
   const c = { mode: 'local', info: null, status: 'online', online: { players: {}, tv: 1, hosts: 1 } };
-  let relay = null;
+  let relay = null, rel = null;
   const links = () => import('./relay.js').then((m) => { const l = m.relayLinks(); if (l) { c.joinLink = l.join; c.tvLink = l.tv; } });
   const emit = () => {
     const s = read(); c.state = viewFor(s, role === 'host' ? 'host' : 'tv'); c.you = { role };
-    if (relay && role === 'host') { Object.assign(c.state, relay.lists()); c.online = relay.online(); }
+    if (role === 'host' && rel) { Object.assign(c.state, rel.relayLists(s.participants)); c.online = relay ? relay.online() : rel.relayOnline() || c.online; if (!relay && rel.relayOnline()) c.mode = 'relay-host'; }
     subs.forEach((f) => f(c)); if (!emit.quiet) relay?.push();
   };
   bc && (bc.onmessage = emit); addEventListener('storage', (e) => { if (e.key === LS_STATE) emit(); });
@@ -100,7 +100,7 @@ async function localConn(role) {
     else if (!silent) emit(); else relay?.push();
   };
   c.send = async (type, payload) => {
-    if (relay && ['join:approve', 'join:deny', 'device:remove'].includes(type)) return relay.hostAction(type, payload);
+    if (rel && ['join:approve', 'join:deny', 'device:remove'].includes(type)) { const r = relay ? relay.hostAction(type, payload) : rel.relayHostAction(type, payload); emit(); return r; }
     const s = read(); const r = apply(s, { type, payload }, { role: type.startsWith('tv:') ? 'tv' : 'host', now: Date.now() });
     const ns = r.reset ? createState(story) : s;
     if (r.ok) write(ns, r.silent);
@@ -112,10 +112,12 @@ async function localConn(role) {
   // Auf der Webseite ohne Laptop-Server: Regie verteilt alles über Supabase an Handys und Fernseher
   if (role === 'host' && navigator.onLine !== false) {
     import('./relay.js').then(async (m) => {
-      await m.relayConfig(); await links();
+      rel = m; m.onRelayChange(() => emit());
+      await m.relayConfig(); await links(); emit();
       relay = await m.startRelayHost({ getState: read, setState: (s, silent) => write(s, silent), apply, viewFor, onChange: emit });
-      c.mode = relay ? 'relay-host' : 'local'; emit();
-    }).catch((e) => console.warn('Relay nicht verfügbar', e));
+      c.mode = relay || m.relayOnline() ? 'relay-host' : 'local'; emit();
+      if (!relay) setInterval(() => { const on = !!m.relayOnline(); if (on !== (c.mode === 'relay-host')) { c.mode = on ? 'relay-host' : 'local'; emit(); } }, 4000);
+    }).catch((e) => { console.warn('Relay nicht verfügbar', e); c.relayError = String(e?.message || e); emit(); });
   } else links();
   emit();
   return c;
