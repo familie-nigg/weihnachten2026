@@ -14,6 +14,9 @@ a { color: var(--gold2); }
 .hidden { display: none !important; }
 
 /* ---------- Bühne (TV / Start) ---------- */
+#bgv { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; filter: brightness(.72) saturate(1.05) contrast(1.05); background: #000; }
+#bgv.on { opacity: 1; }
+body.bgon .tv h1, body.bgon .tv .sub, body.bgon .tv .kicker { text-shadow: 0 0.3vh 2.4vh rgba(0,0,0,.95), 0 0 6vh rgba(0,0,0,.6); }
 #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 .layer { position: fixed; inset: 0; pointer-events: none; }
 .layer > * { pointer-events: auto; }

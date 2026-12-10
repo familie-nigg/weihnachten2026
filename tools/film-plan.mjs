@@ -448,13 +448,30 @@ const AUDIO = {
   e12b: [['MICHA', 'Da ist noch ein Päckli unter dem Baum!'], ['MAMA', 'Danke, Elias.']],
 };
 
+// Echte Video-Hintergründe für den Fernseher (ohne Personen), Datei: media/bg/<typ>.mp4
+export const BACKGROUNDS = {
+  missions: 'Close-up of a dark antique wooden desk by candlelight, six sealed cream envelopes with red wax seals, slowly flickering candle, snow falling outside a frosted window, slow dolly in',
+  netflix: 'Cosy dark home cinema corner in a wooden chalet, a big bowl of popcorn on a blanket, warm fairy lights, flickering screen glow on the wall, slow push in',
+  apero: 'Two crystal champagne glasses on a wooden table, rising golden bubbles, Christmas tree lights blurred into golden bokeh behind, slow orbit',
+  fondue: 'Crackling fireplace in an old Swiss wooden chalet, close on the logs and flames, glowing embers, warm orange light dancing on stone, slow push in',
+  songs: 'Old brass bells and red ornaments hanging on a real Christmas tree, candles glowing, snow falling outside a dark window, slow camera drift',
+  book: 'An old open leather-bound book on a wooden table by candlelight, pages gently moving, warm golden light, dust in the air, slow push in',
+  prayer: 'A single white candle flame in darkness, gentle flicker, soft warm glow, slow push in, very calm',
+  dessert: 'Christmas cookies, a slice of cake and steaming hot chocolate on a wooden table, candles and fairy light bokeh, slow orbit',
+  gameshow: 'Empty glamorous TV game show stage at night, golden spotlights sweeping through light haze, glossy black floor reflecting lights, slow crane move',
+  escape: 'Interior of an old mountain hut at night, wooden walls, an oil lantern flickering, old clock, dusty shelves, slow mysterious dolly',
+  reveal: 'Six sealed envelopes on red velvet under a single golden spotlight, gold dust floating in the light beam, slow push in',
+  gifts: 'A real decorated Christmas tree with many wrapped presents underneath, twinkling warm lights, snow falling outside the window, slow push in',
+  review: 'Warm living room at night, a crackling fireplace and a Christmas tree with soft bokeh lights, slow camera drift',
+};
+
 const DUR = { c: 65, d: 20, e11: 60, e12: 40 };
 const durOf = (id) => (id.startsWith('e12') ? DUR.e12 : id.startsWith('e11') ? DUR.e11 : id.startsWith('c') ? DUR.c : DUR.d);
 
 if (process.argv[1].endsWith('film-plan.mjs')) {
   const sp = 'public/story.json';
   const st = JSON.parse(fs.readFileSync(sp, 'utf8'));
-  const out = { style: STYLE, cast: CAST, regeln: ['Erfundene Darsteller, keine echten Familienfotos', 'Je Shot ca. 6–7 s (Dienste liefern 5–10 s), Bild-zu-Video mit Startbild', 'Nie Platzhalter als fertigen Film ausgeben'], szenen: {} };
+  const out = { style: STYLE, cast: CAST, hintergruende: BACKGROUNDS, regeln: ['Erfundene Darsteller, keine echten Familienfotos', 'Je Shot ca. 6–7 s (Dienste liefern 5–10 s), Bild-zu-Video mit Startbild', 'Nie Platzhalter als fertigen Film ausgeben'], szenen: {} };
   for (const [id, n] of Object.entries(st.nodes)) {
     const d = S[id]; if (!d) throw new Error('fehlt ' + id);
     n.duration = durOf(id);

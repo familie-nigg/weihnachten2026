@@ -510,13 +510,13 @@ const QUALITY = {
   high: { scale: 1, snow: 380, dust: 90, stars: 420, bloom: false, grain: false, fire: 110 },
   ultra: { scale: 1, snow: 700, dust: 160, stars: 650, bloom: true, grain: true, fire: 170 },
 };
-const SCENES = { night: nightScene, home: (c, w, h, t, d, cam, S) => nightScene(c, w, h, t, d, cam, S, { tree: true, treeX: 0.86, treeH: 0.66 }), fireplace: fireplaceScene, bells: bellsScene, nativity: nativityScene, shepherds: shepherdsScene, chapel: chapelScene, stage: stageScene, gold: (c, w, h, t, d, cam, S) => stageScene(c, w, h, t, d, cam, S, true), escape: escapeScene, gifts: giftsScene, black: blackScene, prayer: prayerScene, warm: warmScene, cozy: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { tree: true, candles: true, snow: true }), review: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { bokeh: 0.3 }), cinema: cinemaScene, book: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { candles: true, bokeh: 0.35 }), snowblack: (c, w, h, t, d, cam, S, o) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); S.snow.draw(c, w, h, t, d, cam, { alpha: o.alpha ?? 1, speed: 0.5 }); },
+const SCENES = { clear: (c, w, h) => c.clearRect(0, 0, w, h), night: nightScene, home: (c, w, h, t, d, cam, S) => nightScene(c, w, h, t, d, cam, S, { tree: true, treeX: 0.86, treeH: 0.66 }), fireplace: fireplaceScene, bells: bellsScene, nativity: nativityScene, shepherds: shepherdsScene, chapel: chapelScene, stage: stageScene, gold: (c, w, h, t, d, cam, S) => stageScene(c, w, h, t, d, cam, S, true), escape: escapeScene, gifts: giftsScene, black: blackScene, prayer: prayerScene, warm: warmScene, cozy: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { tree: true, candles: true, snow: true }), review: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { bokeh: 0.3 }), cinema: cinemaScene, book: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { candles: true, bokeh: 0.35 }), snowblack: (c, w, h, t, d, cam, S, o) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); S.snow.draw(c, w, h, t, d, cam, { alpha: o.alpha ?? 1, speed: 0.5 }); },
   intro: (c, w, h, t, d, cam, S, o) => nightScene(c, w, h, t, d, cam, S, o),
   announce: (c, w, h, t, d, cam, S) => { sky(c, w, h, [[0, '#020403'], [0.5, '#071A13'], [1, '#020403']]); rays(c, w / 2, h * 0.45, h * 1.2, t, { n: 18, width: 0.04, alpha: 0.6 }); S.dust.draw(c, w, h, t, d, cam, { alpha: 0.8 }); S.snow.draw(c, w, h, t, d, cam, { alpha: 0.4, speed: 0.5 }); } };
 
 export class Stage {
   constructor(canvas, opts = {}) {
-    this.c = canvas; this.ctx = canvas.getContext('2d', { alpha: false });
+    this.c = canvas; this.ctx = canvas.getContext('2d', { alpha: true });
     this.mode = opts.mode || 'high'; this.reduced = !!opts.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.scene = 'home'; this.prev = null; this.fade = 1; this.t = 0; this.last = performance.now(); this.timeOverride = null; this.params = {};
     this.autoScale = 1; this.frameTimes = []; this.bursts = new Bursts(); this.flash = 0;

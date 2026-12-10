@@ -15,10 +15,24 @@ export async function startTV(conn, { home = false } = {}) {
   const fadeOut = (a) => { const i = setInterval(() => { a.volume = Math.max(0, a.volume - 0.05); if (a.volume <= 0) { a.pause(); clearInterval(i); } }, 100); };
   const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
   let lastSec = -1;
-  document.body.innerHTML = `<canvas id="stage"></canvas><div class="layer tv" id="L"></div><div class="layer tv" id="O"></div><div class="layer tv" id="sub"></div>`;
+  document.body.innerHTML = `<video id="bgv" muted loop playsinline preload="auto"></video><canvas id="stage"></canvas><div class="layer tv" id="L"></div><div class="layer tv" id="O"></div><div class="layer tv" id="sub"></div>`;
   const L = $('#L'), O = $('#O'), SUB = $('#sub');
   const st0 = conn.state;
   const stage = new Stage($('#stage'), { mode: st0?.settings.graphics || 'high', reduced: st0?.settings.reducedMotion });
+  // Echte Video-Hintergründe (media/bg/<typ>.mp4) statt gezeichneter Szenen, falls vorhanden
+  const bgv = $('#bgv'), bgOk = {}; let bgOn = false;
+  const rawSet = stage.set.bind(stage);
+  stage.set = (scene, params, fade) => rawSet(bgOn && !['intro', 'black', 'snowblack'].includes(scene) ? 'clear' : scene, bgOn ? {} : params, fade);
+  let bgWant = '';
+  async function useBg(type) {
+    const src = `/media/bg/${type}.mp4`; bgWant = type;
+    if (!(type in bgOk)) bgOk[type] = type !== 'film' && type !== 'intro' && await mediaExists(src);
+    if (bgWant !== type) return;
+    bgOn = bgOk[type];
+    if (bgOn) { if (!bgv.src.endsWith(src)) { bgv.src = src; bgv.load(); } bgv.play().catch(() => {}); bgv.classList.add('on'); document.body.classList.add('bgon'); stage.set('clear'); }
+    else { bgv.classList.remove('on'); document.body.classList.remove('bgon'); setTimeout(() => { if (!bgOn) bgv.pause(); }, 1600); }
+  }
+  const bgOff = () => { bgWant = ''; bgOn = false; bgv.classList.remove('on'); document.body.classList.remove('bgon'); };
   const music = new MusicPlayer((s) => report(s));
   let S = null, key = '', unlocked = false, lastFx = null, lastSay = null, lastMusicSeq = null, lastSongSeq = null, lastMovieSeq = null, reviewSeq = null;
   let introStop = null, introPlayed = null, mediaEl = null, songAudio = null, songLines = [], tick = null, statusExtra = {};
@@ -138,7 +152,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Startseite / Countdown ----------
   function renderHome() {
-    stage.set('home');
+    bgOff(); stage.set('home');
     const st = S.settings; const target = zurichDate(st.date, st.startTime);
     const ju = joinUrl(st.publicUrl || joinBase, S.room.code, S.room.pin || '');
     const showQR = !home && conn.mode === 'server' && S.room.pin;
@@ -180,7 +194,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Ankündigung (eigenes Intro je Programmpunkt) ----------
   function renderAnnounce(it, idx) {
-    stage.set('announce');
+    bgOff(); stage.set('announce');
     L.innerHTML = `<div class="center announce">${progressDots(idx)}
       <div class="num fade-up" style="animation-delay:.3s">${pad(idx + 1)} / ${pad(S.program.length)}</div>
       <div class="kicker fade-up" style="animation-delay:.7s;margin-top:2vh">${esc(TYPE_LABEL[it.type] || '')}</div>
@@ -193,7 +207,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Programmpunkte ----------
   function renderItem(it, idx) {
-    const T = it.type; stage.set(SCENE_FOR[T] || 'night');
+    const T = it.type; bgOn = !!bgOk[T]; stage.set(SCENE_FOR[T] || 'night'); useBg(T);
     const R = { intro: rIntro, missions: rMissions, netflix: rNetflix, apero: () => rMood('Apéro', 'Zum Wohl', 'Ein Glas auf diesen besonderen Abend'), fondue: rFondue, songs: rSongs, book: rBook, prayer: rPrayer, film: rFilm, review: rReview, dessert: () => rMood('Dessert', 'Süsse Weihnachten', 'Zeit für Süsses, Gespräche und Gemütlichkeit'), gameshow: rGame, escape: rEscape, reveal: rReveal, gifts: rGifts }[T];
     R ? R(it, idx) : (L.innerHTML = `<div class="center"><h1 class="title-l gold">${esc(it.title)}</h1></div>`);
   }

@@ -65,9 +65,41 @@ def log(msg):
     print(line, flush=True)
     open(LOG, 'a').write(line + '\n')
 
+BG = os.path.join(APP, 'media', 'bg')
+BG_STYLE = ('Photorealistic live-action cinematography, real location, no people, nobody in the frame, warm golden candlelight, '
+            'deep shadows, shallow depth of field, anamorphic 16:9, soft film grain, single continuous shot without cuts, ambient sound only.')
+
+def make_loop(src, dst, x=1.5):
+    # Nahtlose Schleife: Ende weich in den Anfang überblenden
+    d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout or 0)
+    if d < 3: return False
+    f = (f'[0:v]split[a][b];[a]trim=0:{d:.3f},setpts=PTS-STARTPTS,fps=24[a1];[b]trim=0:{d:.3f},setpts=PTS-STARTPTS,fps=24[b1];'
+         f'[a1][b1]xfade=transition=fade:duration={x}:offset={d - x:.3f},trim={x}:{d:.3f},setpts=PTS-STARTPTS,format=yuv420p[v]')
+    r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-filter_complex', f, '-map', '[v]', '-an', '-c:v', 'libx264',
+                        '-preset', 'slow', '-crf', '18', '-movflags', '+faststart', dst + '.tmp.mp4'], capture_output=True, text=True)
+    if r.returncode: log('Loop FEHLER ' + r.stderr[-300:]); return False
+    os.replace(dst + '.tmp.mp4', dst); return True
+
+def backgrounds():
+    os.makedirs(os.path.join(BG, 'raw'), exist_ok=True)
+    for k, p in plan.get('hintergruende', {}).items():
+        out = os.path.join(BG, k + '.mp4'); raw = os.path.join(BG, 'raw', k + '.mp4')
+        if os.path.exists(out): continue
+        if not os.path.exists(raw):
+            t0 = time.time(); tmp = raw + '.part.mp4'
+            cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', f'{p}. {BG_STYLE}', '--negative-prompt', NEG + ', people, person, face, hands',
+                   '--model', MODEL, '--distilled', '--nag', '--width', str(W), '--height', str(H), '-f', str(FRAMES), '--frame-rate', '24', '-o', tmp, '-q']
+            r = subprocess.run(cmd, cwd=LTX, capture_output=True, text=True)
+            if r.returncode or not os.path.exists(tmp): log(f'Hintergrund {k} FEHLER: {(r.stderr or r.stdout)[-300:]}'); continue
+            os.replace(tmp, raw); log(f'Hintergrund {k} fertig in {time.time() - t0:.0f}s')
+        make_loop(raw, out)
+
 def main():
     os.makedirs(RAW, exist_ok=True)
     pre = sys.argv[1:]
+    if not pre or 'bg' in pre:
+        backgrounds()
+        if pre == ['bg']: return
     todo = [(sid, s) for sid, sc in plan['szenen'].items() for s in sc['shots']
             if (not pre or any(s['id'].startswith(x) for x in pre))
             and not os.path.exists(os.path.join(RAW, s['id'] + '.mp4'))]
