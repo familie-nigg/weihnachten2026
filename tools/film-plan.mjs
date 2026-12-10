@@ -10,7 +10,7 @@ export const CAST = {
   JOEL: 'a young man around 22 with short blond hair, grey hoodie (outdoors: black parka)',
   LEVIN: 'a slim young man around 19 with short straight blond hair and a messy fringe, light blue eyes, fair skin, warm friendly smile, burgundy knit beanie, olive jacket',
   TIMON: 'a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, round friendly face, big open smile, blue puffer jacket',
-  MICHA: 'a teenage boy around 14 with short blond hair and round glasses, red jacket, yellow scarf',
+  MICHA: 'a slim boy around 12 with short straight ash-blond hair and a fringe, blue-grey eyes, no glasses, shy warm smile, red jacket, yellow scarf',
   ELIAS: 'a pale young man around 18 with dark curly hair, long grey wool scarf, old-fashioned dark wool coat',
   UHRMACHER: 'an old clockmaker around 75 with a white beard, round brass spectacles, leather apron over a brown coat',
 };
@@ -69,7 +69,7 @@ const S = {
     'The key glowing faintly golden in TIMON\'s palm, frost forming around it',
   ], audio: [['TIMON', 'Kapelle am Berg. Erste Glocke.'], ['PAPA', 'Er ist eiskalt … und leuchtet.']] },
   d2b: { shots: [
-    'MICHA studying the photo through his glasses with a candle',
+    'MICHA studying the photo closely by candlelight',
     'Close-up of the photo background: an unknown boy with a long grey scarf among the villagers',
     'MICHA turning the photo, handwriting on the back: «Für die, die die Zeit retten werden.»',
   ], audio: [['MICHA', 'Wer ist der Junge da hinten?'], ['MICHA', 'Für die, die die Zeit retten werden.']] },
