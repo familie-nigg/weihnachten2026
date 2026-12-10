@@ -1,10 +1,35 @@
 {
   "sprache": "Hochdeutsch",
-  "ERZ": { "ton": "spannend wie ein Thriller, tief, mit Pausen" },
-  "MICHA": { "alter": 12, "charakter": "lustig, frech, mega viel Energie", "stimme": "hell, schnell, aufgeregt" },
-  "TIMON": { "alter": 15, "charakter": "frech, schlagfertig, Spassvogel", "stimme": "frech, trocken, Sprüche" },
-  "LEVIN": { "alter": 19, "charakter": "clever, Tüftler, Anführer und Organisator, viele kreative Ideen", "stimme": "klar, bestimmt, begeistert bei Ideen" },
-  "JOEL": { "alter": 21, "charakter": "grosser Bruder, beschützend, liebt Gamen", "stimme": "ruhig, tief, Gamer-Sprüche" },
-  "MAMA": { "charakter": "warmherzig, fürsorglich, mega schlagfertig, will nur das Beste für ihre Kinder", "stimme": "warm, liebevoll, aber schlagfertig" },
-  "PAPA": { "charakter": "witzig mit Papa-Witzen, ruhig, gelassen, mega einfühlsam, mega schlau", "stimme": "ruhig, tief, verschmitzt" }
+  "ERZ": {
+    "ton": "spannend wie ein Thriller, tief, mit Pausen"
+  },
+  "MICHA": {
+    "alter": 12,
+    "charakter": "lustig, frech, mega viel Energie",
+    "stimme": "höchste Stimme (5.), hell, schnell, aufgeregt"
+  },
+  "TIMON": {
+    "alter": 15,
+    "charakter": "frech, schlagfertig, Spassvogel",
+    "stimme": "jugendlich (4.), frech, trocken, Sprüche"
+  },
+  "LEVIN": {
+    "alter": 19,
+    "charakter": "clever, Tüftler, Anführer und Organisator, viele kreative Ideen",
+    "stimme": "mitteltief (3.), klar, bestimmt, begeistert bei Ideen"
+  },
+  "JOEL": {
+    "alter": 21,
+    "charakter": "grosser Bruder, beschützend, liebt Gamen",
+    "stimme": "die tiefste Stimme, ruhig, Gamer-Sprüche"
+  },
+  "MAMA": {
+    "charakter": "warmherzig, fürsorglich, mega schlagfertig, will nur das Beste für ihre Kinder",
+    "stimme": "Frauenstimme, warm, liebevoll, schlagfertig"
+  },
+  "PAPA": {
+    "charakter": "witzig mit Papa-Witzen, ruhig, gelassen, mega einfühlsam, mega schlau",
+    "stimme": "zweittiefste Stimme, ruhig, verschmitzt"
+  },
+  "stimmen_tiefe": "Jede Person eigene Stimme. Männer von tief nach hoch: 1 Joel (tiefste), 2 Papi, 3 Levin, 4 Timon, 5 Micha (höchste). Mami: Frauenstimme."
 }
