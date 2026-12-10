@@ -20,14 +20,14 @@ const FAM = 'the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA)';
 const S = {
   c01: { shots: [
     'Wide establishing shot slowly pushing in on a cosy wooden chalet in deep snow, every window glowing, snow falling',
-    'Inside: decorated Christmas tree, candles, presents; ' + FAM + ' laughing together on the sofa, camera drifting past the tree',
+    'Inside by the decorated Christmas tree with candles and presents: MAMA and PAPA laughing together on the sofa, camera drifting past the tree',
     'Close-up: MICHA and TIMON tearing gold wrapping paper, laughing',
     'MAMA and PAPA toasting with glasses, warm smiles, candlelight on their faces',
     'The tree lights and candles flicker violently, faces turn upward in surprise',
     'Total blackout, only the faces lit by a few candles, everyone frozen in silence',
     'Outside: close-up of boots crunching in fresh snow on the path to the front door, no face visible',
     'Close-up of a gloved hand knocking three times on an old wooden front door',
-    'Inside: ' + FAM + ' slowly turning their heads toward the door in candlelight, tense silence',
+    'Inside in candlelight: JOEL, LEVIN and TIMON slowly turning their heads toward the door, tense silence',
   ], audio: [
     ['ERZ', 'Heiligabend. Familie Nigg. Alles ist genau so, wie es jedes Jahr ist.'],
     ['MICHA', 'Das ist das beste Geschenk überhaupt!'],
@@ -47,7 +47,7 @@ const S = {
     'Same window view: the figure is suddenly gone, only falling snow; LEVIN steps back in shock',
   ], audio: [['LEVIN', 'Da draussen steht jemand!'], ['JOEL', 'Weg. Einfach weg.']] },
   c02: { shots: [
-    FAM + ' gathered around the table by candlelight as PAPA unties the gold ribbon',
+    'By candlelight at the table: PAPA untying the gold ribbon of an old wooden box, MAMA and MICHA leaning in',
     'Close-up: inside the box a golden pocket watch, an old iron key and a faded photograph',
     'Close-up of the photograph dated 2001 showing a family of six in a snowy village square',
     'MAMA holding the photo, her face turning pale, the others leaning in',
@@ -55,7 +55,7 @@ const S = {
     'A wall clock in the living room, its hands jumping to 23:59 and stopping',
     'The kitchen clock and a phone screen also showing 23:59, frozen',
     'The pocket watch on the table, its second hand standing still',
-    'Wide shot: ' + FAM + ' standing silent in the dark room, snow outside the window hanging motionless',
+    'Wide shot from behind: dark silhouettes of a family standing silent in a dark room, faces not visible, snow outside the window hanging motionless',
   ], audio: [
     ['ERZ', 'In der Schachtel: eine goldene Taschenuhr, ein Schlüssel – und ein Foto.'],
     ['MAMA', 'Das ist von 2001. Aber … das sind wir. Genau so wie heute.'],
@@ -74,7 +74,7 @@ const S = {
     'MICHA turning the photo, handwriting on the back: «Für die, die die Zeit retten werden.»',
   ], audio: [['MICHA', 'Wer ist der Junge da hinten?'], ['MICHA', 'Für die, die die Zeit retten werden.']] },
   c03: { shots: [
-    FAM + ' in winter coats stepping out of the chalet onto the snowy street',
+    'Wide shot from behind: a family in winter coats stepping out of a chalet onto the snowy street, faces not visible',
     'Empty village street, no people, no cars, snowflakes hanging motionless in the air',
     'Close-up: LEVIN touching a snowflake that floats frozen in mid-air',
     'Christmas lights on the houses pulsing slowly like a heartbeat',

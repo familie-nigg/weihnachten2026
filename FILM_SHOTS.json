@@ -70,7 +70,7 @@
     },
     {
      "id": "c01_02",
-     "prompt": "Inside: decorated Christmas tree, candles, presents; the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) laughing together on the sofa, camera drifting past the tree",
+     "prompt": "Inside by the decorated Christmas tree with candles and presents: MAMA and PAPA laughing together on the sofa, camera drifting past the tree",
      "status": "offen",
      "dienst": ""
     },
@@ -112,7 +112,7 @@
     },
     {
      "id": "c01_09",
-     "prompt": "Inside: the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) slowly turning their heads toward the door in candlelight, tense silence",
+     "prompt": "Inside in candlelight: JOEL, LEVIN and TIMON slowly turning their heads toward the door, tense silence",
      "status": "offen",
      "dienst": ""
     }
@@ -234,7 +234,7 @@
    "shots": [
     {
      "id": "c02_01",
-     "prompt": "the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) gathered around the table by candlelight as PAPA unties the gold ribbon",
+     "prompt": "By candlelight at the table: PAPA untying the gold ribbon of an old wooden box, MAMA and MICHA leaning in",
      "status": "offen",
      "dienst": ""
     },
@@ -282,7 +282,7 @@
     },
     {
      "id": "c02_09",
-     "prompt": "Wide shot: the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) standing silent in the dark room, snow outside the window hanging motionless",
+     "prompt": "Wide shot from behind: dark silhouettes of a family standing silent in a dark room, faces not visible, snow outside the window hanging motionless",
      "status": "offen",
      "dienst": ""
     }
@@ -400,7 +400,7 @@
    "shots": [
     {
      "id": "c03_01",
-     "prompt": "the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) in winter coats stepping out of the chalet onto the snowy street",
+     "prompt": "Wide shot from behind: a family in winter coats stepping out of a chalet onto the snowy street, faces not visible",
      "status": "offen",
      "dienst": ""
     },

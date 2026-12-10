@@ -53,6 +53,8 @@ def full_prompt(p, sid):
         used = ' '.join(f'{k} is {look(k, indoor)}.' for k in names)
         n = len(names)
         count = f' Exactly {n} {"person" if n == 1 else "people"} in the shot, no extra people.' if n else ''
+        if not n and ('family' in p.lower() or 'all six' in p.lower() or 'everyone' in p.lower()):
+            count = ' The group is seen from behind or far away, faces not visible.'
     place = 'Indoors, inside a cosy wooden living room.' if indoor else ''
     return (f'{place} {p}. {used}{count} {STYLE} Single continuous shot without cuts, natural realistic human motion, '
             'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
