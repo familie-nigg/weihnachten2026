@@ -35,15 +35,24 @@ def full_prompt(p, sid):
     indoor = sid in INDOOR and not p.lower().startswith(('outside', 'wide establishing'))
     fam = 'family of six' in p
     p = re.sub(r'the family of six \([^)]*\)', 'the whole family of six', p)
-    names = [k for k in CAST if k in p or (fam and k in FAM_NAMES)]
-    used = ' '.join(f'{k} is {look(k, indoor)}.' for k in names)
-    count = ''
     if fam:
-        n = 6 + sum(1 for k in ('ELIAS', 'UHRMACHER') if k in p)
-        count = f' Exactly {n} people in the shot, each person appears only once, no extra people.'
-    if fam:
-        used = ('Exactly six family members: one mother around 48, one father around 52 (the only dark-haired person), '
-                'and their four blond sons aged 21, 19, 15 and 12. Nobody else. ') + used
+        out = not indoor
+        row = ('a blond mother around 48 in a ' + ('camel coat' if out else 'cream sweater') +
+               ', a dark-haired father around 52 with grey stubble in a ' + ('navy coat' if out else 'dark green sweater') +
+               ', a dark-blond son around 21 in a ' + ('black parka' if out else 'grey hoodie') +
+               ', a blond son around 19 in a ' + ('olive jacket and burgundy beanie' if out else 'burgundy sweater') +
+               ', a blond son around 15 in a ' + ('blue puffer jacket' if out else 'blue sweater') +
+               ', a small ash-blond boy around 12 in a ' + ('red jacket' if out else 'red sweater'))
+        extra = [k for k in ('ELIAS', 'UHRMACHER') if k in p]
+        used = (f'Only {6 + len(extra)} people in the whole frame, side by side in one single row, left to right: {row}'
+                + ''.join(f', and {look(k, indoor)}' for k in extra)
+                + '. Nobody else in the room, empty background, no other people.')
+        count = ''
+    else:
+        names = [k for k in CAST if k in p]
+        used = ' '.join(f'{k} is {look(k, indoor)}.' for k in names)
+        n = len(names)
+        count = f' Exactly {n} {"person" if n == 1 else "people"} in the shot, no extra people.' if n else ''
     place = 'Indoors, inside a cosy wooden living room.' if indoor else ''
     return (f'{place} {p}. {used}{count} {STYLE} Single continuous shot without cuts, natural realistic human motion, '
             'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
