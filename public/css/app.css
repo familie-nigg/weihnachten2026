@@ -446,3 +446,16 @@ body.login { background: radial-gradient(ellipse at 50% 30%, #10291F 0%, #050807
 .gw-left { padding: 6vh 4vh; background: radial-gradient(ellipse at center, rgba(5,8,7,.82) 0%, rgba(5,8,7,.55) 55%, transparent 75%); }
 .finale-veil { padding: 8vh 10vh; background: radial-gradient(ellipse at center, rgba(5,8,7,.8) 0%, rgba(5,8,7,.5) 55%, transparent 75%); border-radius: 50%; }
 .title-fit { font-size: clamp(4vh, calc(150vh / var(--len)), 10vh) !important; white-space: nowrap; }
+
+/* ================= Spickzettel (Druck) ================= */
+@media print {
+  @page cheat { size: A4 portrait; margin: 14mm; }
+  .cheat { page: cheat; color: #111; font-family: Georgia, serif; font-size: 11pt; }
+  .cheat h1 { font-family: Cinzel, Georgia, serif; font-size: 20pt; margin: 0; color: #711F2B; }
+  .cheat .sub { margin: 1mm 0 5mm; color: #555; }
+  .cheat h2 { font-size: 13pt; margin: 6mm 0 2mm; border-bottom: .4mm solid #B08A44; }
+  .cheat table { width: 100%; border-collapse: collapse; }
+  .cheat td { padding: 1.2mm 2mm; border-bottom: .2mm solid #ddd; vertical-align: top; }
+  .cheat td:nth-child(-n+2) { white-space: nowrap; width: 1%; }
+  .cheat li { margin-bottom: 1.5mm; }
+}

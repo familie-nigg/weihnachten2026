@@ -87,3 +87,10 @@ let current = location.hash.split('?')[0];
 addEventListener('hashchange', () => { const n = location.hash.split('?')[0]; if (n !== current) { current = n; location.reload(); } });
 route();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Bildschirm wach halten (Fernseher und Handys), nach dem Zurückkehren neu anfordern
+let wake = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch {} }
+document.addEventListener('visibilitychange', keepAwake);
+['click', 'touchend'].forEach((e) => addEventListener(e, keepAwake, { passive: true }));
+keepAwake();

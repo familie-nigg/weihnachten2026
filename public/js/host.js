@@ -6,7 +6,7 @@ import { currentItem } from './engine.js';
 import { bell, speak, voices, unlockAudio } from './audio.js';
 import { MUSIC_CATEGORIES } from './defaults.js';
 import { RIDDLES as ESC_RIDDLES, current as escCurrent } from './escape.js';
-import { printCertificate } from './cert.js';
+import { printCertificate, printCheatSheet } from './cert.js';
 
 export function startHost(conn) {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -14,7 +14,7 @@ export function startHost(conn) {
   document.body.innerHTML = `<div class="host">
     <header><h1 class="gold">CHRISTMAS EXPERIENCE 2026</h1><span class="muted">Regiezentrale</span><span class="sp"></span>
       <span id="conn" class="chip" style="font-size:12px"></span>
-      <button class="hb" id="openTv">TV-Fenster öffnen</button>
+      <button class="hb" id="openTv">TV-Fenster öffnen</button><button class="hb" id="cheat" title="Ablauf und Lösungen drucken">Spickzettel</button>
       <span id="mainBtns"></span></header>
     <div class="grid">
       <div><div class="panel"><h2>Abendprogramm</h2><ul class="prog-list" id="prog"></ul></div></div>
@@ -35,6 +35,7 @@ export function startHost(conn) {
   });
   const B = (label, act, p, cls = '', extra = '') => `<button class="hb ${cls}" data-act="${act}" ${p !== undefined ? `data-p='${esc(JSON.stringify(p))}'` : ''} ${extra}>${label}</button>`;
   $('#openTv').onclick = () => { const k = hostKey(); window.open(`#/tv${k ? '?key=' + k : ''}`, 'xmas-tv'); };
+  $('#cheat').onclick = () => S && printCheatSheet(S, ESC_RIDDLES);
   $('#sayBtn').onclick = () => { const t = $('#sayTxt').value.trim(); if (t) send('say', { text: t }); };
   $('#sayQuick').onchange = (e) => { if (e.target.value) { send('say', { text: e.target.value }); e.target.value = ''; } };
 
