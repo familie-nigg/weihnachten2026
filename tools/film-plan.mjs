@@ -5,9 +5,9 @@ import fs from 'node:fs';
 export const STYLE = 'Cinematic live-action film shot, photorealistic, Swiss alpine mountain village at Christmas night, warm golden candlelight against deep green and blue snow tones, soft film grain, anamorphic 16:9, shallow depth of field, gentle camera movement.';
 
 export const CAST = {
-  MAMA: 'a warm woman around 48 with shoulder-length blond hair, cream cable-knit sweater (outdoors: long camel coat, red wool scarf)',
-  PAPA: 'a calm man around 52 with short black hair and a trimmed dark beard, dark green sweater (outdoors: navy winter coat)',
-  JOEL: 'a young man around 22 with short blond hair, grey hoodie (outdoors: black parka)',
+  MAMA: 'a warm woman around 50 with long straight blond hair, light eyes, friendly smile, small stud earrings and a fine necklace, cream cable-knit sweater (outdoors: long camel coat, red wool scarf)',
+  PAPA: 'a fit man around 50 with short dark hair slightly receding at the temples, short greying stubble beard, laugh lines, friendly blue-grey eyes, dark green sweater (outdoors: navy winter coat)',
+  JOEL: 'a young man around 20 with light strawberry-blond hair and a side-swept fringe, blue-grey eyes, wide cheerful grin, grey-green hoodie (outdoors: black parka)',
   LEVIN: 'a slim young man around 19 with short straight blond hair and a messy fringe, light blue eyes, fair skin, warm friendly smile, burgundy knit beanie, olive jacket',
   TIMON: 'a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, round friendly face, big open smile, blue puffer jacket',
   MICHA: 'a slim boy around 12 with short straight ash-blond hair and a fringe, blue-grey eyes, no glasses, shy warm smile, red jacket, yellow scarf',
