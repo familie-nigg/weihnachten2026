@@ -530,3 +530,19 @@ body.cursor #dock, #dock:hover, #dock.pin { transform: translate(-50%, 0); opaci
 .pg-item:hover { background: rgba(212,175,112,.16); }
 .pg-item.now { background: rgba(212,175,112,.22); }
 .wheel-wrap.clickable { cursor: pointer; }
+
+/* Namenskarte beim Glücksrad */
+.gift-card { position: fixed; inset: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 3vh; align-items: center; justify-content: center; padding: 6vh; perspective: 140vh; background: radial-gradient(circle, rgba(0,0,0,.35), rgba(0,0,0,.82) 70%); animation: gcBg .6s ease both; cursor: pointer; }
+.gift-card img { width: 78vh; max-width: 80vw; border-radius: 2.2vh; box-shadow: 0 4vh 10vh rgba(0,0,0,.75), 0 0 8vh rgba(232,203,145,.45); border: .5vh solid rgba(232,203,145,.85); animation: gcIn 1.4s cubic-bezier(.2,1.3,.3,1) both, gcFloat 4s 1.4s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+.gift-card.multi img { width: 44vh; }
+.gift-card.n6 img { width: 38vh; }
+.gift-card.out { animation: gcOut .8s ease forwards; }
+@keyframes gcBg { from { opacity: 0; } }
+@keyframes gcIn { from { opacity: 0; transform: rotateY(-75deg) rotateX(18deg) scale(.4) translateZ(-40vh); } to { opacity: 1; transform: none; } }
+@keyframes gcFloat { from { transform: translateY(0) rotateX(0); } to { transform: translateY(-1.5vh) rotateX(4deg) rotateY(-3deg); } }
+@keyframes gcOut { to { opacity: 0; transform: scale(1.06); } }
+.gift-card.n4, .gift-card.n6, .gift-card.n2 { display: grid; align-content: center; justify-content: center; }
+.gift-card.n2 { grid-template-columns: repeat(2, auto); }
+.gift-card.n4 { grid-template-columns: repeat(2, auto); }
+.gift-card.n4 img { width: 40vh; }
+.gift-card.n6 { grid-template-columns: repeat(3, auto); }

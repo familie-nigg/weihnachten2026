@@ -92,10 +92,24 @@ export function renderGifts(c) {
       const wwx = c.L.querySelector('#ww'); if (wwx) { wwx.classList.remove('spinning'); wwx.classList.add('won'); } c.burst('fireworks');
       c.L.querySelector('#gwk').textContent = `Geschenk ${g.order.length} von ${giftPool(S).length}`;
       c.L.querySelector('#gwn').innerHTML = letters(name, 0, 0.08); c.burst('confetti'); chime('victory');
+      if (now() - sp.at - sp.dur < 12000) showGiftCard(c, sp.pid);
       if (now() - sp.at - sp.dur < 4000) { const grp = GIFT_GROUPS.find((x) => x.id === sp.pid); c.voice(grp ? 'giftgroup' : 'gift', 'gift:' + sp.at, grp ? `Ein Geschenk für ${grp.full}! Packt es gemeinsam aus. Frohe Weihnachten!` : `${name}! Du bist an der Reihe. Frohe Weihnachten, ${name}!`, { name }); }
       return;
     }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame); void tick; void say; void drawn;
+}
+
+// Grosse Namenskarte beim Gewinner des Glücksrads (Bilder in img/gifts/<name>.jpg)
+const CARD = { mama: 'mama', papa: 'papa', joel: 'joel', levin: 'levin', timon: 'timon', micha: 'micha' };
+const GROUP_MEMBERS = { 'g:kids': ['joel', 'levin', 'timon', 'micha'], 'g:parents': ['mama', 'papa'], 'g:family': ['mama', 'papa', 'joel', 'levin', 'timon', 'micha'] };
+function showGiftCard(c, pid) {
+  document.getElementById('giftCard')?.remove();
+  const p = c.S.participants.find((x) => x.id === pid); const key = p && CARD[p.name.toLowerCase()];
+  const imgs = key ? [key] : GROUP_MEMBERS[pid] || []; if (!imgs.length) return;
+  const el = document.createElement('div'); el.id = 'giftCard'; el.className = 'gift-card' + (imgs.length > 1 ? ' multi n' + imgs.length : '');
+  el.innerHTML = imgs.map((k, i) => `<img src="img/gifts/${k}.jpg" alt="" style="animation-delay:${0.15 + i * 0.18}s">`).join('');
+  el.onclick = () => el.remove(); document.body.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 900); }, 9000);
 }
