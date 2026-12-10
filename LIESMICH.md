@@ -106,3 +106,11 @@ Fotos und Videos von Personen bitte nur mit deren Einverständnis verwenden.
 - `ESCAPE_ROOM_SOLUTIONS.md` – Lösungsheft (nur Gastgeber!)
 - `MEDIA_GUIDE.md`, `TEST_CHECKLIST.md`, `ARCHITECTURE.md`
 - `QUESTIONS.json`, `MISSIONS.json`, `FILM_MANIFEST.json`
+
+## Am 24. über die GitHub-Webseite (ohne Laptop-Server)
+1. Am Laptop die Webseite öffnen → **Regie** (Admin-Passwort). Die Regie ist jetzt der «Server»: Solange dieser Tab offen ist, laufen Handys und TV.
+2. **Vorbereitung → «Medienordner wählen»** → Ordner `weihnachten2026/media` wählen. Film, Stimmen und Hintergründe bleiben privat in diesem Browser.
+3. **TV-Fenster öffnen** und per HDMI auf den Fernseher ziehen (Vollbild).
+4. Handys scannen den **QR-Code** (Regie oder TV) und werden in der Regie mit «Zulassen» freigegeben.
+- Verbindung: Supabase Realtime (Projekt grizzlys-live, nur ein geheimer Kanal – keine Tabellen, keine Grizzlys-Daten). Jede Nachricht ist verschlüsselt (ECDH + AES-GCM); der QR-Code enthält den Fingerabdruck der Regie.
+- Urkunde: Der Sieger tippt am Handy auf «Urkunde teilen / speichern».

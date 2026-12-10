@@ -235,7 +235,7 @@ export function startHost(conn) {
     const rows = [];
     const add = (ok, label, detail = '') => rows.push(`<li><span class="${ok === true ? 'ok' : ok === 'warn' ? 'warn' : 'bad'}">${ok === true ? '✓' : ok === 'warn' ? '!' : '✗'}</span> ${label} ${detail ? `<span class="muted">– ${detail}</span>` : ''}</li>`);
     const tvOk = S.tv.lastSeen && conn.now() - S.tv.lastSeen < 6000;
-    add(conn.mode === 'server' ? true : 'warn', 'Server-Modus', conn.mode === 'server' ? 'Handys können beitreten' : 'Einzelgerätemodus: Handys können nicht beitreten (Server starten, siehe Anleitung)');
+    add(conn.mode === 'server' || conn.mode === 'relay-host' ? true : 'warn', 'Verbindung für Handys', conn.mode === 'server' ? 'Laptop-Server – Handys im WLAN' : conn.mode === 'relay-host' ? 'Über Internet (Supabase) – Handys per QR-Code' : 'Keine Verbindung zu Supabase – Internet prüfen');
     add(tvOk ? true : false, 'TV verbunden', tvOk ? (S.tv.audioUnlocked ? 'Ton aktiv' : 'Ton am TV einmal aktivieren') : 'TV-Fenster öffnen');
     add(Object.keys(O?.players || {}).length ? true : 'warn', 'Handys verbunden', `${Object.keys(O?.players || {}).length} von ${S.participants.length}`);
     add(location.protocol === 'https:' || location.hostname === 'localhost' ? true : 'warn', 'Sichere Verbindung (für PWA-Installation)', location.protocol === 'https:' ? 'HTTPS aktiv' : 'Im WLAN ohne HTTPS funktioniert alles, nur die Installation als App ist eingeschränkt');
@@ -255,6 +255,10 @@ export function startHost(conn) {
     add('warn', 'Netflix-Verfügbarkeit', 'Filme vor Weihnachten in der Schweiz prüfen (Links öffnen Netflix-Suche)');
     add(S.selectedFilm >= 0 ? true : 'warn', 'Netflix-Film ausgewählt', S.films[S.selectedFilm]?.title || 'noch nicht – kann auch live gewählt werden');
     const okN = rows.filter((r) => r.includes('class="ok"')).length; m.innerHTML = `<div class="panel"><h2>🎄 Weihnachts-Readiness-Check · ${Math.round(100 * okN / rows.length)} % bereit</h2><p class="muted">✓ bereit · ! empfohlen · ✗ fehlt noch</p><ul class="check-list" style="list-style:none;padding:0">${rows.join('')}</ul><div class="row" style="margin-top:12px"><button class="hb" id="rechk">Erneut prüfen</button></div></div>`;
+    if (conn.mode !== 'server') {
+      m.insertAdjacentHTML('afterbegin', `<div class="panel"><h2>📁 Medien auf diesen Laptop laden</h2><p class="muted">Film, Stimmen, Hintergründe und Musik bleiben privat in diesem Browser – sie werden nicht ins Internet hochgeladen. Wähle den Ordner <b>weihnachten2026/media</b>. Der Fernseher muss an diesem Laptop hängen (HDMI) oder im gleichen Browser laufen.</p><div class="row"><label class="hb gold">Medienordner wählen<input type="file" id="mediaDir" webkitdirectory multiple hidden></label><span id="mediaProg" class="muted"></span></div></div>`);
+      $('#mediaDir').onchange = async (e) => { const { importMediaFiles } = await import('./net.js'); const pr = $('#mediaProg'); const r = await importMediaFiles(e.target.files, (n, t, f) => { pr.textContent = `${n} / ${t} · ${f}`; }); pr.textContent = `✓ ${r.n} Dateien (${Math.round(r.bytes / 1e6)} MB) geladen`; toast('Medien geladen'); setTimeout(() => drawPrep(), 1500); };
+    }
     $('#rechk').onclick = () => drawPrep();
   }
 
@@ -449,7 +453,7 @@ export function startHost(conn) {
       <div class="row" style="margin-top:12px">${B('Test beenden & zurücksetzen', 'evening:stop', undefined, 'red')}</div>
       <h3>Ton & Stimme (an diesem Gerät)</h3><div class="row"><button class="hb" id="tBell">Glocke testen</button><button class="hb" id="tVoice">Stimme testen</button></div>
       <h3>Effekte auf dem TV</h3><div class="row">${B('Konfetti', 'fx', { name: 'confetti' })}${B('Feuerwerk', 'fx', { name: 'fireworks' })}${B('Trophäe', 'fx', { name: 'trophy' })}${B('Moderator-Test', 'say', { text: 'Test, Test. Hier spricht der Weihnachtsmoderator.' })}</div>
-      <h3>Verbindungsprüfung</h3><div class="kv"><span>Modus</span><span>${conn.mode === 'server' ? 'Server (Mehrgeräte)' : 'Einzelgerät'}</span><span>Handys online</span><span>${Object.keys(O?.players || {}).length}</span><span>TV</span><span>${S.tv.lastSeen && conn.now() - S.tv.lastSeen < 6000 ? 'online' : 'offline'}</span><span>Uhrzeit Server</span><span>${new Date(conn.now()).toLocaleTimeString('de-CH')}</span></div></div>`;
+      <h3>Verbindungsprüfung</h3><div class="kv"><span>Modus</span><span>${conn.mode === 'server' ? 'Server (Mehrgeräte)' : conn.mode === 'relay-host' ? 'Internet (Supabase)' : 'Einzelgerät'}</span><span>Handys online</span><span>${Object.keys(O?.players || {}).length}</span><span>TV</span><span>${S.tv.lastSeen && conn.now() - S.tv.lastSeen < 6000 ? 'online' : 'offline'}</span><span>Uhrzeit Server</span><span>${new Date(conn.now()).toLocaleTimeString('de-CH')}</span></div></div>`;
     $('#tBell').onclick = async () => { await unlockAudio(); bell(659.25, 0, 0.2); bell(784, 0.15, 0.2); };
     $('#tVoice').onclick = () => speak('Liebe Familie Nigg. Willkommen zu einem ganz besonderen Weihnachtsabend.', { voice: S.settings.voice });
   }

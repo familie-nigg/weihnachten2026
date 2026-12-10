@@ -86,11 +86,11 @@ export function resetRelay() { rset(null); }
 
 export async function startRelayHost({ getState, setState, apply, viewFor, onChange }) {
   if (navigator.locks) { // nur ein Tab ist der Server
-    let got = false; await navigator.locks.request('xmas26-relay-host', { ifAvailable: true }, (l) => { got = !!l; if (l) return new Promise(() => {}); });
+    const got = await new Promise((ok) => { navigator.locks.request('xmas26-relay-host', { ifAvailable: true }, (l) => { ok(!!l); if (l) return new Promise(() => {}); }); });
     if (!got) { navigator.locks.request('xmas26-relay-host', () => { location.reload(); return new Promise(() => {}); }); return null; }
   }
   let cfg = await relayConfig(); const kp = await loadKeyPair(cfg.kp); const tvKey = await aesKeyFromRaw(unb64u(cfg.tvKey));
-  const keys = new Map(), seen = new Map(); let tvSeen = 0;
+  const keys = new Map(), seen = new Map(); let tvSeen = 0, lastTvPush = 0;
   const devKey = async (id) => { if (keys.has(id)) return keys.get(id); const d = cfg.devices[id]; if (!d) return null; const k = await sharedKey(kp.privateKey, await importPub(d.pub), cfg.ch + id); keys.set(id, k); return k; };
   const save = () => { const cur = rget() || cfg; cfg = { ...cur, devices: cfg.devices }; rset(cfg); };
   const online = () => { const o = { players: {}, tv: Date.now() - tvSeen < 25000 ? 1 : 0, hosts: 1 }; for (const [id, t] of seen) if (Date.now() - t < 25000 && cfg.devices[id]?.approved) o.players[cfg.devices[id].pid] = true; return o; };
@@ -133,8 +133,8 @@ export async function startRelayHost({ getState, setState, apply, viewFor, onCha
     }
     if (m.k === 'tvx') { // Fernseher (eigenes Gerät)
       const body = await open(tvKey, m.b); if (!body) return; tvSeen = Date.now();
-      if (body.t === 'act' && typeof body.type === 'string' && body.type.startsWith('tv:')) { const s = getState(); const r = apply(s, { type: body.type, payload: body.payload }, { role: 'tv', now: Date.now() }); if (r.ok) setState(s, true); }
-      if (body.t === 'ping' || body.t === 'act') pushAll();
+      if (body.t === 'act' && typeof body.type === 'string' && body.type.startsWith('tv:')) { const s = getState(); const r = apply(s, { type: body.type, payload: body.payload }, { role: 'tv', now: Date.now() }); if (r.ok) setState(s, r.silent ? 'tv' : false); }
+      if (body.t === 'ping' || !lastTvPush || Date.now() - lastTvPush > 10000) { lastTvPush = Date.now(); pushAll(); }
     }
   }, (st) => { if (st === 'online') pushAll(); });
   setInterval(pushAll, 12000);

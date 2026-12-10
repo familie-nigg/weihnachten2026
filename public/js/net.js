@@ -44,6 +44,7 @@ export function relayParams() {
 }
 
 function serverConn(role, info, opts) {
+  SERVER_MODE = true;
   const subs = new Set(); let es = null; let offset = 0; let alive = true;
   const c = { mode: 'server', info, state: null, online: null, you: null, status: 'connecting', lastMsg: 0 };
   const key = role === 'host' || role === 'tv' ? hostKey() : null;
@@ -89,11 +90,15 @@ async function localConn(role) {
   const emit = () => {
     const s = read(); c.state = viewFor(s, role === 'host' ? 'host' : 'tv'); c.you = { role };
     if (relay && role === 'host') { Object.assign(c.state, relay.lists()); c.online = relay.online(); }
-    subs.forEach((f) => f(c)); relay?.push();
+    subs.forEach((f) => f(c)); if (!emit.quiet) relay?.push();
   };
   bc && (bc.onmessage = emit); addEventListener('storage', (e) => { if (e.key === LS_STATE) emit(); });
   c.now = () => Date.now();
-  const write = (ns, silent) => { localStorage.setItem(LS_STATE, JSON.stringify(ns)); bc?.postMessage(1); if (!silent) emit(); else relay?.push(); };
+  const write = (ns, silent) => {
+    localStorage.setItem(LS_STATE, JSON.stringify(ns)); bc?.postMessage(1);
+    if (silent === 'tv') { emit.quiet = true; emit(); emit.quiet = false; } // TV-Status: nur Regie aktualisieren
+    else if (!silent) emit(); else relay?.push();
+  };
   c.send = async (type, payload) => {
     if (relay && ['join:approve', 'join:deny', 'device:remove'].includes(type)) return relay.hostAction(type, payload);
     const s = read(); const r = apply(s, { type, payload }, { role: type.startsWith('tv:') ? 'tv' : 'host', now: Date.now() });
@@ -121,14 +126,29 @@ const idb = () => new Promise((ok, no) => { const r = indexedDB.open('xmas26-med
 async function idbPut(k, v) { const db = await idb(); return new Promise((ok, no) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(v, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); }
 async function idbGet(k) { const db = await idb(); return new Promise((ok) => { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
 const urlCache = new Map();
+// Ohne Laptop-Server (GitHub-Webseite) liegen die Medien privat im Browser des Laptops (IndexedDB), importiert über «Medienordner importieren»
+let SERVER_MODE = false;
+export const setServerMode = (v) => { SERVER_MODE = v; };
+const localKey = (src) => { if (src.startsWith('idb:') || src.startsWith('http') || src.startsWith('blob:') || src.startsWith('data:')) return null; return 'idb:media/' + src.replace(/^\/?(media\/)?/, ''); };
 export async function mediaUrl(src) {
   if (!src) return '';
+  if (!SERVER_MODE) { const k = localKey(src); if (k) src = k; }
   if (!src.startsWith('idb:')) return src.startsWith('/') || src.startsWith('http') || src.startsWith('blob:') ? src : '/media/' + src;
   if (urlCache.has(src)) return urlCache.get(src);
   const b = await idbGet(src); if (!b) return ''; const u = URL.createObjectURL(b); urlCache.set(src, u); return u;
 }
+export async function importMediaFiles(files, onProgress = () => {}) {
+  let n = 0, bytes = 0; const list = [...files].filter((f) => /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|vtt|jpg|jpeg|png|webp)$/i.test(f.name) && !/film-raw|\/raw\/|_sample_|_cand_/.test(f.webkitRelativePath || f.name));
+  for (const f of list) {
+    const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name; // Ordnername «media» abschneiden
+    await idbPut('idb:media/' + rel, f); urlCache.delete('idb:media/' + rel); n++; bytes += f.size; onProgress(n, list.length, rel);
+  }
+  return { n, bytes };
+}
 export async function mediaExists(src) {
   if (!src) return false;
+  if (!SERVER_MODE && !src.startsWith('blob:')) { const k = localKey(src); if (k) src = k; }
+  if (src.startsWith('blob:')) return true;
   if (src.startsWith('idb:')) return !!(await idbGet(src));
   try { const r = await fetch(await mediaUrl(src), { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
 }

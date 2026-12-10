@@ -29,7 +29,7 @@ export async function startTV(conn, { home = false } = {}) {
     if (!(type in bgOk)) bgOk[type] = type !== 'film' && type !== 'intro' && await mediaExists(src);
     if (bgWant !== type) return;
     bgOn = bgOk[type];
-    if (bgOn) { if (!bgv.src.endsWith(src)) { bgv.src = src; bgv.load(); } bgv.play().catch(() => {}); bgv.classList.add('on'); document.body.classList.add('bgon'); stage.set('clear'); }
+    if (bgOn) { if (bgv.dataset.k !== src) { bgv.dataset.k = src; bgv.src = await mediaUrl(src); bgv.load(); } bgv.play().catch(() => {}); bgv.classList.add('on'); document.body.classList.add('bgon'); stage.set('clear'); }
     else { bgv.classList.remove('on'); document.body.classList.remove('bgon'); setTimeout(() => { if (!bgOn) bgv.pause(); }, 1600); }
   }
   const bgOff = () => { bgWant = ''; bgOn = false; bgv.classList.remove('on'); document.body.classList.remove('bgon'); };
@@ -51,7 +51,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   const send = (t, p) => conn.send(t, p).catch(() => {});
   function report(extra) { Object.assign(statusExtra, extra); }
-  setInterval(() => { if (conn.mode === 'server' || conn.mode === 'local') send('tv:status', { audioUnlocked: unlocked, ...statusExtra, mediaTime: mediaEl?.currentTime || songAudio?.currentTime || 0, mediaDur: mediaEl?.duration || songAudio?.duration || 0, mediaPlaying: !!((mediaEl && !mediaEl.paused) || (songAudio && !songAudio.paused)) }); }, 1500);
+  setInterval(() => { if (['server', 'local', 'relay'].includes(conn.mode)) send('tv:status', { audioUnlocked: unlocked, ...statusExtra, mediaTime: mediaEl?.currentTime || songAudio?.currentTime || 0, mediaDur: mediaEl?.duration || songAudio?.duration || 0, mediaPlaying: !!((mediaEl && !mediaEl.paused) || (songAudio && !songAudio.paused)) }); }, 1500);
 
   // Mauszeiger nur bei Bewegung zeigen
   let mt; addEventListener('mousemove', () => { document.querySelectorAll('.tv').forEach((e) => e.classList.add('cursor')); clearTimeout(mt); mt = setTimeout(() => document.querySelectorAll('.tv').forEach((e) => e.classList.remove('cursor')), 2500); });
@@ -411,7 +411,7 @@ export async function startTV(conn, { home = false } = {}) {
     // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
     if (!clip && !custom) clip = '/media/voice/mod/' + (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_') + '.mp3';
     if (clip) {
-      mediaUrl(clip).then(async (u) => { if (!u || (u.startsWith('/media/voice/mod/') && !(await mediaExists(u)))) return S.settings.tts ? say(text) : null; const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; a.onended = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); }; a.play().catch(() => S.settings.tts && say(text)); });
+      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) return S.settings.tts ? say(text) : null; const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; a.onended = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); }; a.play().catch(() => S.settings.tts && say(text)); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {
