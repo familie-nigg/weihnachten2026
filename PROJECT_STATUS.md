@@ -12,13 +12,19 @@
 - **Weihnachts-Readiness-Check** mit Prozentanzeige.
 - Sicherheit: Admin-Passwort (scrypt/PBKDF2), Geräte-Freigabe, 6-stellige PIN mit Sperre, CSP, kein Tracking, keine Werbung, Daten löschbar.
 
+## Neu (10.12.)
+- Stimmen: 130 Filmsätze + 22 Moderator-Ansagen mit ElevenLabs (media/film-raw/voice, media/voice/mod), automatisch verwendet
+- Glücksrad in 3D-Optik mit 9 Feldern (6 Personen + Die Jungs, Die Eltern, Ganze Familie)
+- Spielshow im Premium-Look, Countdown-Ring, 3D-Podest
+- Echte Video-Hintergründe für den Fernseher (media/bg, werden auf dem Mac erzeugt)
+- Bildschirme bleiben wach, Spickzettel zum Drucken
+- Entscheid: kein Supabase – Handys verbinden sich über den Laptop im WLAN
+
 ## Fehlt noch (braucht Material)
 | Was | Von wem |
 |---|---|
 | 4 Instrumental-Aufnahmen der Lieder + Zeitmarken | Nutzer schickt Aufnahmen, Zeitmarken setzen wir im Tab «Lieder & Timecodes» |
 | Eigene Hintergrundmusik (MP3) | Nutzer lädt in der Musikbibliothek hoch |
 | Film «CHRISTMAS: 23:59» – 32 Szenen | KI-Video-Dienste im Browser (Nutzer meldet sich an). Bis die Szenen da sind, zeigt die App ehrlich «Szene fehlt». |
-| Moderator-Stimme (17 Aufnahmen) | ElevenLabs (Nutzer meldet sich an) |
-| Handys über die GitHub-Webseite (ohne Laptop-Server) | Supabase-Konto (Nutzer meldet sich an) |
 | Familienquiz-Fragen persönlich anpassen, Lösungen der 2 eigenen Schätzfragen | Nutzer, heimlich in der Regie |
 | Titel des Weihnachtsbuchs | Nutzer, sobald bekannt |
