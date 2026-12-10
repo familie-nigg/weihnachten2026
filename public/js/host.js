@@ -5,6 +5,8 @@ import { mediaUrl, mediaExists, hostKey, store, logout, pbkdf2 } from './net.js'
 import { currentItem } from './engine.js';
 import { bell, speak, voices, unlockAudio } from './audio.js';
 import { MUSIC_CATEGORIES } from './defaults.js';
+import { RIDDLES as ESC_RIDDLES, current as escCurrent } from './escape.js';
+import { printCertificate } from './cert.js';
 
 export function startHost(conn) {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -77,10 +79,12 @@ export function startHost(conn) {
       <div class="prog" style="margin:6px 0"><i style="width:${S.tv.musicDur ? (S.tv.musicTime / S.tv.musicDur) * 100 : 0}%"></i></div>
       <div class="row">${B('⏮', 'music', { cmd: 'prev' }, 'sm')}${B(m.playing ? '❚❚' : '▶', 'music', { cmd: 'toggle' }, 'sm gold')}${B('⏭', 'music', { cmd: 'next' }, 'sm')}${B('Zufall', 'music', { cmd: 'shuffle' }, 'sm ' + (m.shuffle ? 'on' : ''))}${B('Wiederholen', 'music', { cmd: 'repeat' }, 'sm ' + (m.repeat ? 'on' : ''))}</div>
       <div class="row"><select class="f" id="mcat">${MUSIC_CATEGORIES.map((c) => `<option value="${c.id}" ${c.id === m.category ? 'selected' : ''}>${c.name} (${lib.filter((t) => t.cat === c.id).length})</option>`).join('')}</select></div>
-      <div class="row"><span class="muted">Lautstärke</span><input type="range" id="mvol" min="0" max="1" step="0.05" value="${m.volume}" style="flex:1"></div>
+      <div class="row"><span class="muted" style="width:90px">🎵 Musik</span><input type="range" id="mvol" min="0" max="1" step="0.05" value="${m.volume}" style="flex:1"></div>
+      ${[['voice', '🎙 Stimmen', 1], ['fx', '✨ Effekte', 0.8], ['ambience', '🔥 Atmosphäre', 0.5], ['film', '🎬 Filmton', 1], ['rate', '⏩ Sprechtempo', 1]].map(([k, l, d]) => `<div class="row"><span class="muted" style="width:90px">${l}</span><input type="range" class="vch" data-k="${k}" min="${k === 'rate' ? 0.7 : 0}" max="${k === 'rate' ? 1.3 : 1}" step="0.05" value="${S.volumes?.[k] ?? d}" style="flex:1"></div>`).join('')}
       ${S.spotify[m.category] ? `<div class="row"><a class="hb sm" href="${esc(S.spotify[m.category])}" target="_blank" rel="noopener">Spotify-Playlist öffnen ↗</a><span class="muted">läuft extern, nicht über die App</span></div>` : ''}`;
     $('#mcat').onchange = (e) => send('music', { cmd: 'category', value: e.target.value });
     $('#mvol').onchange = (e) => send('music', { cmd: 'volume', value: +e.target.value });
+    $$('.vch').forEach((el) => (el.onchange = () => send('config:set', { key: 'volumes', value: { ...(S.volumes || {}), [el.dataset.k]: +el.value } })));
   }
 
   // ---------- Hauptbereich ----------
@@ -107,9 +111,9 @@ export function startHost(conn) {
   const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
   const LIVE = {
     intro: () => `<h2>Intro</h2><p>${S.intro.video ? 'Importiertes Intro-Video wird abgespielt.' : 'Programmierte Kinosequenz (ca. 90 s) läuft – mit Glocken, Kamerafahrt, Namen, Titel und Begrüssung.'}</p><p class="muted">Überspringen = «Nächster Programmpunkt».</p>`,
-    missions: () => `<h2>Missionen</h2><div class="row">${B('Neu verteilen', 'missions:deal', undefined, '', 'data-confirm="Alle Missionen neu verteilen?"')}</div>
-      <h3>Zuteilung (nur für dich sichtbar)</h3>${S.participants.map((p) => `<div class="pl"><b style="width:80px">${esc(p.name)}</b><span style="flex:1">${esc(S.missions.assigned[p.id] || '—')}</span><span class="${O?.players?.[p.id] ? 'ok' : 'muted'}">${O?.players?.[p.id] ? 'Handy ✓' : 'kein Handy'}</span></div>`).join('')}
-      <p class="muted">Wer kein Handy hat: Mission diskret vorlesen oder aufschreiben.</p>`,
+    missions: () => `<h2>Missionen</h2><p>Jede Person erhält 3 geheime Missionen aus 3 verschiedenen Kategorien. Sie stehen privat auf dem Handy.</p><div class="row">${B('Neu verteilen', 'missions:deal', undefined, '', 'data-confirm="Alle Missionen neu verteilen?"')}</div>
+      ${S.game.hostPlays ? '<p class="muted">Spieler-Modus aktiv: Zuteilung ausgeblendet (du spielst mit).</p>' : `<h3>Zuteilung (nur für dich sichtbar)</h3>${S.participants.map((p) => `<div class="pl" style="align-items:flex-start"><b style="width:80px">${esc(p.name)}</b><span style="flex:1">${(S.missions.assigned[p.id] || []).map((m) => esc(String(m).split('|').pop().trim())).join('<br>') || '—'}</span><span class="${O?.players?.[p.id] ? 'ok' : 'muted'}">${O?.players?.[p.id] ? 'Handy ✓' : 'kein Handy'}</span></div>`).join('')}`}
+      <p class="muted">Wer kein Handy hat: Missionen diskret vorlesen oder aufschreiben.</p>`,
     netflix: () => { const f = S.films[S.selectedFilm]; return `<h2>Netflix-Film</h2><div class="row">${S.films.map((x, i) => B(esc(x.title), 'film:select', { index: i }, i === S.selectedFilm ? 'on' : '')).join('')}</div>
       ${f ? `<div class="row" style="margin-top:12px"><a class="hb gold" href="${esc(f.url)}" target="_blank" rel="noopener">Auf Netflix öffnen ↗</a>${B('Film läuft – Musik aus', 'film:started')}</div><p class="muted">Der Film läuft direkt in Netflix (TV-App oder Browser). Die App steuert Netflix nicht. Nach dem Film hier «Nächster Programmpunkt» drücken.</p>` : '<p class="muted">Film auswählen – wird auf dem TV hervorgehoben.</p>'}`; },
     apero: () => '<h2>Apéro</h2><p>Gemütliche Weihnachtswelt mit Musik («Modern Christmas»). Kategorie rechts anpassbar.</p>',
@@ -133,38 +137,88 @@ export function startHost(conn) {
       <div class="row">${B('Film neu starten', 'movie:restart', undefined, 'red sm', 'data-confirm="Film von vorn beginnen?"')}<select class="f" id="jump" style="width:auto"><option value="">Zu Szene springen …</option>${Object.entries(st.nodes).map(([id, x]) => `<option value="${id}">${id} · ${esc(x.title)}</option>`).join('')}</select></div>`; },
     review: () => `<h2>Jahresrückblick</h2><p>${S.review.video ? 'Fertig geschnittener Film wird abgespielt.' : `${S.review.items.length} Fotos/Videos als animierte Diashow.`}</p><div class="row">${B('Neu starten', 'review:restart')}</div>`,
     gameshow: () => gameCtrl(),
-    escape: () => { const e = S.escape; return `<h2>Escape-Room</h2><p>${e.stage < 0 ? 'Einleitung läuft.' : e.stage >= e.riddles.length ? '<span class="ok">Gelöst!</span>' : `Rätsel ${e.stage + 1}: <b>${esc(e.riddles[e.stage].title)}</b> – Lösung: <code>${esc(e.riddles[e.stage].answer)}</code>`}</p>
-      <div class="row">${e.stage < 0 ? B('Escape-Room starten', 'escape:start', undefined, 'gold') : ''}${e.stage >= 0 && e.stage < e.riddles.length ? B(e.showHint ? 'Hinweis ausblenden' : 'Hinweis zeigen', 'escape:hint') + B('Rätsel überspringen', 'escape:stage', { stage: e.stage + 1 }) : ''}${B('Neu beginnen', 'escape:stage', { stage: -1 }, 'sm')}</div>
-      <div class="row"><input class="f" id="code" placeholder="Lösung eingeben (für alle ohne Handy)" style="flex:1"><button class="hb" id="codeBtn">Prüfen</button></div>
-      <h3>Versuche</h3>${e.tries.map((t) => `<div class="muted">${esc(t.who === 'host' ? 'Regie' : nameOf(t.who))}: ${esc(t.value)}</div>`).join('') || '<p class="muted">—</p>'}<p class="muted">Hinweise genutzt: ${e.hints}</p>`; },
-    reveal: () => { const i = S.missions.revealIndex, p = S.participants[i]; return `<h2>Missionen auflösen</h2><div class="row">${B('‹', 'missions:reveal', { index: i - 1 })}${B('Nächste Person ›', 'missions:reveal', { index: i + 1 }, 'gold')}</div>
-      ${p ? `<p style="font-size:16px;margin-top:12px"><b>${esc(p.name)}</b>: ${esc(S.missions.assigned[p.id] || '')}</p><div class="row">${B('✓ Erfüllt (+300)', 'missions:mark', { pid: p.id, done: true }, 'gold')}${B('✗ Nicht erfüllt', 'missions:mark', { pid: p.id, done: false }, 'red')}</div>` : '<p class="muted">Titelbild läuft.</p>'}`; },
-    gifts: () => `<h2>Bescherung</h2><p>${S.gifts.index < 0 ? 'Titel' : S.gifts.index >= S.gifts.order.length ? 'Abschluss «Frohe Weihnachten»' : `An der Reihe: <b>${esc(nameOf(S.gifts.order[S.gifts.index]))}</b>`}</p>
-      <div class="row">${B('‹', 'gifts:prev')}${B('Nächste Person ›', 'gifts:next', undefined, 'gold')}${B('Reihenfolge mischen', 'gifts:shuffle', undefined, 'sm')}</div><p class="muted">Reihenfolge: ${S.gifts.order.map(nameOf).join(' → ')}</p>`,
+    escape: () => escapeCtrl(),
+    reveal: () => { const mi = S.missions, i = mi.revealIndex, p = S.participants[i]; const list = p ? mi.assigned[p.id] || [] : []; const done = p ? mi.done[p.id] || [] : []; const self = p ? mi.self?.[p.id] || [] : [];
+      return `<h2>Missionen auflösen</h2><div class="row">${B('‹ Person', 'missions:reveal', { index: i - 1 })}${B('Nächste Person ›', 'missions:reveal', { index: i + 1 }, 'gold')}</div>
+      ${p ? `<p style="font-size:18px;margin-top:12px"><b>${esc(p.name)}</b> · Umschläge offen: ${mi.envelope}/3</p><div class="row">${mi.envelope < 3 ? B(`✉ Umschlag ${mi.envelope + 1} öffnen`, 'missions:envelope', { n: mi.envelope + 1 }, 'gold') : ''}${B('Alle schliessen', 'missions:envelope', { n: 0 }, 'sm')}</div>
+        ${list.map((m, k) => `<div class="pl" style="align-items:flex-start"><span style="flex:1">${k + 1}. ${esc(String(m).split('|').pop().trim())} ${self[k] ? '<span class="muted">(selbst als erledigt markiert)</span>' : ''}</span>${B('✓ Erfüllt +100', 'missions:mark', { pid: p.id, i: k, done: true }, done[k] === true ? 'on sm' : 'sm gold')}${B('✗', 'missions:mark', { pid: p.id, i: k, done: false }, done[k] === false ? 'on sm' : 'sm red')}</div>`).join('')}` : '<p class="muted">Titelbild läuft. «Nächste Person» startet die Auflösung.</p>'}`; },
+    gifts: () => { const g = S.gifts; const left = S.participants.filter((p) => !g.order.includes(p.id)); const spinning = g.spin && conn.now() < g.spin.at + g.spin.dur;
+      return `<h2>Bescherung · Glücksrad</h2><p>Gezogen: ${g.order.map((id, k) => `<b>${k + 1}. ${esc(nameOf(id))}</b>`).join(' → ') || '—'}</p>
+      <div class="row">${left.length ? B(spinning ? 'Rad dreht …' : '🎡 Glücksrad drehen', 'gifts:spin', undefined, 'gold') : ''}${g.order.length ? B('↶ Letzte Ziehung rückgängig', 'gifts:undo', undefined, 'sm', 'data-confirm="Letzte Ziehung zurücknehmen?"') : ''}${B('Neu beginnen', 'gifts:reset', undefined, 'sm red', 'data-confirm="Bescherung neu beginnen?"')}</div>
+      ${left.length ? `<h3>Manuell wählen (Rad landet auf dieser Person)</h3><div class="row">${left.map((p) => B(esc(p.name), 'gifts:spin', { pid: p.id }, 'sm')).join('')}</div>` : ''}
+      <div class="row" style="margin-top:12px">${B(g.finale ? 'Abschluss ausblenden' : '✨ «Frohe Weihnachten, ' + esc(S.settings.family) + '» + Kaminmodus', 'gifts:finale', { on: !g.finale }, g.finale ? 'sm' : 'gold')}</div>`; },
   };
+  function escapeCtrl() {
+    const e = S.escape; const ri = escCurrent(e); const r = ESC_RIDDLES[ri];
+    if (!e.started) return `<h2>Escape-Room «Der verschlossene Weihnachtskoffer»</h2><p>Gespielt wird am Fernseher mit Maus/Trackpad. 8 Rätsel, ca. 25–30 Minuten. Die Lösungen stehen in ESCAPE_ROOM_SOLUTIONS.md.</p><div class="row">${B('Escape-Room starten', 'escape:start', undefined, 'gold')}</div>`;
+    const solved = ESC_RIDDLES.filter((x) => e.flags[x.id]).length;
+    return `<h2>Escape-Room</h2><p>${e.solvedAt ? '<span class="ok">Gelöst!</span>' : `Gelöst: ${solved}/8 · Aktuell: <b>${esc(r?.title || '')}</b>`} · Zeit: ${fmt((conn.now() - e.startedAt) / 1000)} · Hinweise: ${e.hintsUsed}</p>
+      ${e.solvedAt ? '' : `<h3>Hinweis am Fernseher zeigen</h3><div class="row">${[1, 2, 3].map((l) => B(`Stufe ${l}${l === 3 ? ' (Lösung)' : ''}`, 'escape:hint', { level: l }, e.hint.level === l && e.hint.riddle === ri ? 'on' : l === 3 ? 'sm red' : 'sm')).join('')}${B('Ausblenden', 'escape:hint', { level: 0 }, 'sm')}</div>
+      ${S.game.hostPlays ? '<p class="muted">Spieler-Modus: Lösungen ausgeblendet.</p>' : `<p class="muted">Lösung (nur Regie): ${esc(r?.hints[2] || '')}</p>`}`}
+      <p class="muted">Letzte Meldung am TV: «${esc(e.msg)}»</p><p class="muted">Inventar: ${e.inv.join(', ') || '—'}</p>
+      <div class="row">${B('Neu beginnen', 'escape:reset', undefined, 'sm red', 'data-confirm="Escape-Room zurücksetzen?"')}</div>`;
+  }
   function gameCtrl() {
-    const g = S.game, round = g.rounds[g.round], q = round?.questions[g.q], ans = g.answers[g.round + ':' + g.q] || {};
-    let h = `<h2>Spielshow</h2><div class="row">${g.rounds.map((r, i) => B(esc(r.title), 'game:round', { round: i }, i === g.round ? 'on' : '')).join('')}${B('🏆 Finale', 'game:final', undefined, 'gold', 'data-confirm="Siegerehrung zeigen?"')}</div>
-      <div class="row">${g.teams.on ? B('Teams aus', 'game:teamsOff', undefined, 'sm') + `<span class="muted">${esc(g.teams.names.A)}: ${g.teams.A.map(nameOf).join(', ')} · ${esc(g.teams.names.B)}: ${g.teams.B.map(nameOf).join(', ')}</span>` : B('Zwei Teams auslosen', 'game:teams', undefined, 'sm')}</div>`;
-    if (round) h += `<h3>${esc(round.title)} – Fragen</h3><div class="row">${round.questions.map((x, i) => B(String(i + 1), 'game:question', { q: i }, i === g.q ? 'on' : '')).join('')}</div>`;
-    if (q) {
-      h += `<div class="panel" style="margin-top:12px"><p style="font-size:16px">${esc(q.q)}</p>`;
-      if (round.type === 'quiz') h += `<p class="muted">Richtig: ${esc(q.options[q.correct])} · ${q.points} Punkte (+50 für die schnellste richtige Antwort)</p>`;
-      if (round.type === 'estimate') h += `<p class="muted">Lösung: ${esc(q.answer)} ${esc(q.unit || '')} · ${q.points} Punkte für die beste Schätzung</p>`;
-      if (round.type === 'taboo') h += `<p class="muted">Verboten: ${esc((q.taboo || []).join(', '))}</p><div class="row">${S.participants.map((p) => B(esc(p.name), 'game:taboo', { pid: p.id, seconds: 60 }, g.tabooPlayer === p.id ? 'on' : '')).join('')}</div>`;
-      h += `<div class="row">${g.state === 'open' ? B('Schliessen', 'game:close') : (round.type !== 'taboo' ? B('Öffnen (ohne Zeit)', 'game:open', { seconds: 0 }) + B('Öffnen 20 s', 'game:open', { seconds: 20 }, 'gold') + B('Öffnen 45 s', 'game:open', { seconds: 45 }) : '')}${(round.type === 'quiz' || round.type === 'estimate' || round.type === 'taboo') && g.state !== 'revealed' ? B('Auflösen', 'game:reveal', undefined, 'gold') : ''}</div>`;
-      if (round.type === 'buzzer') h += `<h3>Buzzer-Reihenfolge</h3>${g.buzz.map((b, i) => `<div class="pl"><b style="flex:1">${i + 1}. ${esc(nameOf(b.pid))}</b>${B(`✓ +${q.points}`, 'game:award', { pid: b.pid, points: q.points, why: 'Buzzer richtig' }, 'sm gold')}${B('✗ −50', 'game:award', { pid: b.pid, points: -50, why: 'Buzzer falsch' }, 'sm red')}</div>`).join('') || '<p class="muted">Noch niemand gebuzzert.</p>'}${B('Buzzer zurücksetzen', 'game:open', { seconds: 0 }, 'sm')}`;
-      if (round.type === 'taboo' && g.tabooPlayer) h += `<div class="row">${B(`✓ Erraten: +${q.points} für ${esc(nameOf(g.tabooPlayer))}`, 'game:award', { pid: g.tabooPlayer, points: q.points, why: 'Tabu erklärt' }, 'gold')}</div>`;
-      if (round.type === 'quiz' || round.type === 'estimate') h += `<h3>Antworten (privat)</h3>${S.participants.map((p) => `<div class="pl"><span style="width:80px">${esc(p.name)}</span><span style="flex:1">${ans[p.id] ? esc(round.type === 'quiz' ? 'ABCD'[ans[p.id].value] + ' · ' + q.options[ans[p.id].value] : ans[p.id].value) : `<span class="muted">—</span>`}</span>${!ans[p.id] && g.state === 'open' ? (round.type === 'quiz' ? q.options.map((_, i) => B('ABCD'[i], 'answer', { pid: p.id, value: i }, 'sm')).join('') : `<input class="f est" data-pid="${p.id}" style="width:90px" placeholder="Zahl">`) : ''}</div>`).join('')}<p class="muted">Ohne Handy: Antwort hier stellvertretend eintragen.</p>`;
-      h += '</div>';
+    const g = S.game, round = g.rounds[g.round], hp = g.hostPlays; const sol = (x) => (hp ? '<span class="muted">(ausgeblendet – Spieler-Modus)</span>' : x);
+    let h = `<h2>Spielshow</h2><div class="row">${g.rounds.map((r, i) => B(`${i + 1}. ${esc(r.title)}`, 'game:round', { round: i }, i === g.round ? 'on' : '')).join('')}</div>
+      <div class="row">${B('🏆 Siegerehrung', 'game:final', undefined, 'gold', 'data-confirm="Siegerehrung starten?"')}${g.state === 'final' ? B(`Nächster Platz aufdecken (${g.finalStep}/${S.participants.length})`, 'game:finalStep', { step: (g.finalStep || 0) + 1 }, 'gold') + `<button class="hb" id="urk">🖨 Siegerurkunde</button>` : ''}
+      <label class="muted" style="margin-left:auto"><input type="checkbox" id="hostPlays" ${hp ? 'checked' : ''}> Spieler-Modus (ich spiele mit – Lösungen verstecken)</label></div>
+      <div class="row">${g.teams.on ? `<span class="muted">${esc(g.teams.names.A)}: ${g.teams.A.map(nameOf).join(', ')} · ${esc(g.teams.names.B)}: ${g.teams.B.map(nameOf).join(', ')}</span>${B('Neu auslosen', 'game:teams', undefined, 'sm')}${B('Teams aus', 'game:teamsOff', undefined, 'sm')}` : B('Zwei Teams auslosen', 'game:teams', undefined, 'sm')}</div>`;
+    if (round && g.state !== 'final') {
+      h += `<div class="panel" style="margin-top:12px"><h3 style="margin-top:0">${esc(round.title)}</h3>`;
+      if (round.type === 'quiz' || round.type === 'estimate' || round.type === 'buzzer') {
+        const q = round.questions[g.q]; const ans = g.answers[g.round + ':' + g.q] || {};
+        h += `<div class="row">${B('🎲 Nächste Frage (zufällig)', 'game:nextq', undefined, 'gold')}<span class="muted">${round.count || round.questions.length} Fragen im Pool · empfohlen ${round.plan} pro Abend</span></div>`;
+        if (q) {
+          const opts = q.players ? S.participants.map((p) => p.name) : q.options || [];
+          h += `<p style="font-size:17px">${esc(q.q)}</p>`;
+          if (round.type === 'quiz' && !q.free && !q.players) h += `<p class="muted">Richtig: ${sol(esc(opts[q.correct]))}${q.ref ? ' · ' + esc(q.ref) : ''}</p>`;
+          if (round.type === 'estimate') h += `<p class="muted">Lösung: ${sol(`${esc(q.answer)} ${esc(q.unit || '')}`)}${!q.answer ? ' <span class="warn">Lösung fehlt – unter «Inhalte» eintragen</span>' : ''}</p>`;
+          h += `<div class="row">${g.state === 'open' ? B('Schliessen', 'game:close') : g.state !== 'revealed' ? B('Öffnen 30 s', 'game:open', { seconds: 30 }, 'gold') + B('Öffnen 60 s', 'game:open', { seconds: 60 }) + B('Ohne Zeit', 'game:open', { seconds: 0 }, 'sm') : ''}
+            ${g.state !== 'revealed' && round.type !== 'buzzer' && !(q.players || q.free) ? B('Auflösen', 'game:reveal', undefined, 'gold') : ''}</div>`;
+          if (q.players && g.state !== 'revealed') h += `<h3>Richtige Antwort wählen & auflösen</h3><div class="row">${opts.map((o, i) => B(esc(o), 'game:reveal', { correct: i }, 'sm gold')).join('')}</div>`;
+          if (q.free && g.state !== 'revealed') h += `<div class="row">${B('Antworten zeigen', 'game:reveal', undefined, 'gold')}</div>`;
+          if (q.free && g.state === 'revealed') h += `<h3>Punkte vergeben (${round.points})</h3>${Object.entries(ans).map(([pid, a]) => `<div class="pl"><span style="flex:1"><b>${esc(nameOf(pid))}</b>: ${esc(a.value)}</span>${B('+' + round.points, 'game:award', { pid, points: round.points, why: 'Familienquiz' }, 'sm gold')}</div>`).join('')}`;
+          if (round.type === 'buzzer') h += `<h3>Buzzer</h3>${g.buzz.map((b, i) => `<div class="pl"><b style="flex:1">${i + 1}. ${esc(nameOf(b.pid))}</b>${B('✓ +100', 'game:award', { pid: b.pid, points: 100 }, 'sm gold')}</div>`).join('')}`;
+          if (round.type !== 'buzzer') h += `<h3>Antworten ${hp && g.state !== 'revealed' ? '(nur Anzahl)' : '(privat)'}</h3>${S.participants.map((p) => `<div class="pl"><span style="width:80px">${esc(p.name)}</span><span style="flex:1">${ans[p.id] ? (hp && g.state !== 'revealed' ? '✓ abgegeben' : esc(round.type === 'quiz' && !q.free ? 'ABCDEFGH'[ans[p.id].value] + ' · ' + opts[ans[p.id].value] : ans[p.id].value)) : '<span class="muted">—</span>'}</span>${!ans[p.id] && g.state === 'open' && !hp ? (round.type === 'quiz' && !q.free ? opts.map((_, i) => B('ABCDEFGH'[i], 'answer', { pid: p.id, value: i }, 'sm')).join('') : `<input class="f est" data-pid="${p.id}" style="width:110px" placeholder="eintragen ↵">`) : ''}</div>`).join('')}<p class="muted">Ohne Handy: Antwort hier stellvertretend eintragen.</p>`;
+        }
+      }
+      if (round.type === 'millionaire') {
+        const m = g.mil; const q = m && round.questions[m.qi];
+        if (!m) h += `<p>Wähle einen Kandidaten. Jede Person kommt höchstens einmal dran (${g.milDone.length} gespielt).</p><div class="row">${B('🎲 Zufälliger Kandidat', 'mil:start', { pid: 'random' }, 'gold')}${S.participants.map((p) => B(esc(p.name) + (g.milDone.includes(p.id) ? ' ✓' : ''), 'mil:start', { pid: p.id }, 'sm')).join('')}</div>`;
+        else {
+          h += `<p><b>${esc(nameOf(m.pid))}</b> · Stufe ${m.level + 1} · Status: ${({ ask: 'antwortet', locked: 'eingeloggt', right: 'richtig', wrong: 'falsch', won: 'gewonnen', stopped: 'ausgestiegen' })[m.state]}</p><p style="font-size:16px">${esc(q?.q || '')}</p>
+            <p class="muted">Richtig: ${sol(esc(q?.options[q.correct] || ''))}</p>
+            <div class="row">${m.state === 'ask' ? q.options.map((o, i) => m.hidden.includes(i) ? '' : B(`${'ABCD'[i]}: ${esc(o)}`, 'mil:answer', { value: i }, 'sm', 'data-confirm="Antwort für den Kandidaten einloggen?"')).join('') : ''}</div>
+            <div class="row">${m.state === 'locked' ? B('Auflösen', 'mil:reveal', undefined, 'gold') : ''}${m.state === 'right' ? B('Nächste Stufe ›', 'mil:next', undefined, 'gold') : ''}${m.state === 'ask' ? ['fifty', 'family', 'swap'].map((k) => m.jokers[k] ? B({ fifty: '50:50', family: 'Familienjoker', swap: 'Frage tauschen' }[k], 'mil:joker', { kind: k }, 'sm') : '').join('') + (m.level ? B(`Aussteigen (${round.ladder[m.level - 1]})`, 'mil:stop', undefined, 'sm', 'data-confirm="Kandidat steigt aus?"') : '') : ''}${['right', 'wrong', 'won', 'stopped'].includes(m.state) || m.state === 'ask' ? B('Kandidat beenden', 'mil:end', undefined, 'sm red', 'data-confirm="Kandidat beenden?"') : ''}</div>`;
+        }
+      }
+      if (round.type === 'taboo') {
+        const tb = g.taboo; const card = tb && round.questions[tb.card];
+        h += `<div class="row">${tb?.state === 'run' ? '' : B(`▶ ${esc(g.teams.names.A)} startet (60 s)`, 'taboo:turn', { team: 'A' }, 'gold') + B(`▶ ${esc(g.teams.names.B)} startet (60 s)`, 'taboo:turn', { team: 'B' }, 'gold')}</div>`;
+        if (tb?.state === 'run') h += `<p><b>${esc(nameOf(tb.explainer))}</b> erklärt · <span id="tbt"></span> · ${tb.turnPts} erraten</p>${hp ? '' : `<p style="font-size:18px">Karte: <b>${esc(card?.q || '')}</b> <span class="muted">– verboten: ${esc((card?.taboo || []).join(', '))}</span></p>`}
+          <div class="row">${B('✓ Erraten (+25 je Teammitglied)', 'taboo:correct', undefined, 'gold')}${B('Überspringen / Tabu-Wort', 'taboo:skip')}${B('Runde beenden', 'taboo:end', undefined, 'sm red')}</div>`;
+        if (tb) h += `<p class="muted">Ergebnis: ${esc(g.teams.names.A)} ${tb.results.A} · ${esc(g.teams.names.B)} ${tb.results.B} (Teampunkte)</p>`;
+      }
+      if (round.type === 'fivesec') {
+        const f = g.five; const q = f && round.questions[f.qi];
+        h += `<div class="row">${B('Nächste Person & Aufgabe ›', 'five:next', undefined, 'gold')}${S.participants.map((p) => B(esc(p.name), 'five:next', { pid: p.id }, 'sm')).join('')}</div>`;
+        if (f?.pid) h += `<p><b>${esc(nameOf(f.pid))}</b>: ${esc(q?.q || '')}</p><div class="row">${f.state === 'ready' ? B('▶ 5 Sekunden starten', 'five:go', undefined, 'gold') : ''}${['run', 'ready'].includes(f.state) ? B('✓ Geschafft +50', 'five:judge', { ok: true }, 'gold') + B('✗ Nicht geschafft', 'five:judge', { ok: false }, 'red') : ''}</div>`;
+      }
+      h += `<div class="row" style="margin-top:10px">${B('Zur Rundenübersicht am TV', 'game:round', { round: g.round }, 'sm')}</div></div>`;
     }
-    h += `<h3>Punkte anpassen</h3>${S.participants.map((p) => `<div class="pl"><span style="flex:1">${esc(p.name)}</span><b style="width:50px">${g.scores[p.id] || 0}</b>${B('+100', 'game:award', { pid: p.id, points: 100 }, 'sm')}${B('+50', 'game:award', { pid: p.id, points: 50 }, 'sm')}${B('−50', 'game:award', { pid: p.id, points: -50 }, 'sm')}</div>`).join('')}<div class="row">${B('Alle Punkte zurücksetzen', 'game:resetScores', undefined, 'sm red', 'data-confirm="Wirklich alle Punkte löschen?"')}</div>`;
+    h += `<h3>Punkte (manuell korrigierbar)</h3>${S.participants.map((p) => `<div class="pl"><span style="flex:1">${esc(p.name)}</span><input class="f scoreIn" data-pid="${p.id}" value="${g.scores[p.id] || 0}" style="width:80px">${B('+50', 'game:award', { pid: p.id, points: 50 }, 'sm')}${B('−50', 'game:award', { pid: p.id, points: -50 }, 'sm')}</div>`).join('')}
+      <div class="row">${B('Alle Punkte zurücksetzen', 'game:resetScores', undefined, 'sm red', 'data-confirm="Wirklich alle Punkte löschen?"')}</div>
+      <h3>Verlauf</h3><div class="muted" style="max-height:140px;overflow:auto">${g.log.slice(0, 15).map((l) => `${esc(nameOf(l.pid))}: ${l.pts > 0 ? '+' : ''}${l.pts} · ${esc(l.why)}`).join('<br>')}</div>`;
     return h;
   }
   function bindLive(it) {
     $('#jump') && ($('#jump').onchange = (e) => e.target.value && send('movie:jump', { node: e.target.value }));
-    $('#codeBtn') && ($('#codeBtn').onclick = async () => { const r = await send('escape:try', { value: $('#code').value }); if (r?.ok) toast(r.correct ? 'Richtig!' : 'Leider falsch'); });
     $$('.est').forEach((inp) => inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send('answer', { pid: inp.dataset.pid, value: inp.value }); }));
+    $$('.scoreIn').forEach((inp) => inp.addEventListener('change', () => send('game:setScore', { pid: inp.dataset.pid, value: inp.value })));
+    $('#hostPlays') && ($('#hostPlays').onchange = (e) => send('game:hostPlays', { on: e.target.checked }));
+    $('#urk') && ($('#urk').onclick = () => printCertificate(S));
+    if ($('#tbt')) { clearInterval(window._tbt); window._tbt = setInterval(() => { const el = $('#tbt'); if (!el || !S.game.taboo) return clearInterval(window._tbt); el.textContent = Math.max(0, Math.ceil((S.game.taboo.endsAt - conn.now()) / 1000)) + ' s'; }, 250); }
     // Eingabefelder nicht durch Live-Updates zerstören
     $$('#main input, #main select').forEach((el) => el.addEventListener('focus', () => (ctrlKey.lock = true)));
   }
@@ -185,11 +239,17 @@ export function startHost(conn) {
     add(S.intro.video ? (await check(S.intro.video)) : 'warn', 'Intro-Video', S.intro.video ? '' : 'optional – sonst läuft die programmierte Kinosequenz');
     const nodes = Object.entries(S.story?.nodes || {}); const miss = []; for (const [id, n] of nodes) if (!(await check(n.video))) miss.push(id);
     add(!miss.length, `Kinofilm 23:59 – Videos`, miss.length ? `${miss.length} von ${nodes.length} Szenen fehlen: ${miss.join(', ')}` : 'alle vorhanden');
-    add(S.review.video || S.review.items.length ? true : false, 'Jahresrückblick', S.review.video ? 'fertiger Film' : `${S.review.items.length} Fotos/Videos`);
+    const mk = modKeys(); const clips = mk.filter(([k]) => S.moderator?.clips?.[k]).length;
+    add(clips === mk.length ? true : 'warn', 'Moderator-Stimme (ElevenLabs-Aufnahmen)', `${clips} von ${mk.length} Aufnahmen – fehlende spricht die Computerstimme`);
+    const fam = S.game.rounds[0]?.questions || []; add(fam.length >= 6 ? true : 'warn', 'Familienquiz-Fragen', `${fam.length} Fragen`);
+    const own = (S.game.rounds[2]?.questions || []).filter((q) => q.q.startsWith('Unsere Frage')); add(own.every((q) => q.answer) ? true : 'warn', 'Eigene Schätzfragen', own.every((q) => q.answer) ? 'Lösungen eingetragen' : 'Lösungen am Abend unter «Inhalte» eintragen (z. B. Lichter am Baum)');
+    add((S.missions.pool || []).length >= S.participants.length * 3 ? true : false, 'Geheime Missionen', `${(S.missions.pool || []).length} im Pool, ${S.participants.length * 3} nötig`);
+    add(S.program.at(-1)?.type === 'gifts' ? true : false, 'Bescherung als letzter Programmpunkt');
+    add(S.participants.length >= 2 ? true : false, 'Teilnehmende', S.participants.map((p) => p.name).join(', '));
     add(S.book.pages.some((p) => p.text || p.image) ? true : 'warn', 'Weihnachtsbuch', 'Bilder/Texte zur Geschichte optional');
     add('warn', 'Netflix-Verfügbarkeit', 'Filme vor Weihnachten in der Schweiz prüfen (Links öffnen Netflix-Suche)');
     add(S.selectedFilm >= 0 ? true : 'warn', 'Netflix-Film ausgewählt', S.films[S.selectedFilm]?.title || 'noch nicht – kann auch live gewählt werden');
-    m.innerHTML = `<div class="panel"><h2>Vorbereitung</h2><ul class="check-list" style="list-style:none;padding:0">${rows.join('')}</ul><div class="row" style="margin-top:12px"><button class="hb" id="rechk">Erneut prüfen</button></div></div>`;
+    const okN = rows.filter((r) => r.includes('class="ok"')).length; m.innerHTML = `<div class="panel"><h2>🎄 Weihnachts-Readiness-Check · ${Math.round(100 * okN / rows.length)} % bereit</h2><p class="muted">✓ bereit · ! empfohlen · ✗ fehlt noch</p><ul class="check-list" style="list-style:none;padding:0">${rows.join('')}</ul><div class="row" style="margin-top:12px"><button class="hb" id="rechk">Erneut prüfen</button></div></div>`;
     $('#rechk').onclick = () => drawPrep();
   }
 
@@ -198,6 +258,13 @@ export function startHost(conn) {
   async function upload(file, dir) { toast('Lade hoch: ' + file.name); try { const src = await conn.upload(file, dir); toast('Hochgeladen'); return src; } catch (e) { toast('Fehler: ' + e.message); return null; } }
   const fileBtn = (id, accept, multi) => `<input type="file" id="${id}" accept="${accept}" ${multi ? 'multiple' : ''} style="max-width:260px">`;
 
+  // Moderator-Anlässe: [Schlüssel, Beschriftung, automatischer Text]
+  function modKeys() {
+    const types = [['intro', 'Begrüssung / Intro'], ['missions', 'Missionen'], ['netflix', 'Weihnachtsfilm'], ['apero', 'Apéro'], ['book', 'Weihnachtsgeschichte'], ['dessert', 'Dessert'], ['gameshow', 'Spielshow'], ['escape', 'Escape-Room'], ['reveal', 'Missionen-Auflösung'], ['gifts', 'Bescherung (Intro)']];
+    return [...types.map(([t, l]) => { const it = S.program.find((x) => x.type === t); return ['item_' + t, l, it ? `${it.title}. ${it.subtitle}.` : '']; }),
+      ...S.participants.map((p) => ['gift:' + p.name, 'Glücksrad: ' + p.name, `${p.name}! Du bist an der Reihe. Frohe Weihnachten, ${p.name}!`]),
+      ['finale', 'Schluss «Frohe Weihnachten»', `Frohe Weihnachten, ${S.settings.family}. Was für ein wundervoller Abend.`]];
+  }
   function drawContent() {
     const m = $('#main');
     m.innerHTML = `
@@ -206,16 +273,17 @@ export function startHost(conn) {
     <div class="panel"><h2>Netflix-Filme</h2><div id="films">${S.films.map((f, i) => `<div class="row" style="border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:8px"><input class="f ff" data-i="${i}" data-k="title" value="${esc(f.title)}" style="flex:1"><input class="f ff" data-i="${i}" data-k="duration" value="${esc(f.duration)}" style="width:110px"><input class="f ff" data-i="${i}" data-k="url" value="${esc(f.url)}" style="flex:1.4"><textarea class="f ff" data-i="${i}" data-k="desc" style="min-height:44px">${esc(f.desc)}</textarea><input class="f ff" data-i="${i}" data-k="cover" value="${esc(f.cover)}" placeholder="Cover-Bild-URL oder Upload" style="flex:1">${fileBtn('cov' + i, 'image/*')}<button class="hb sm red" data-rmf="${i}">Entfernen</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="hb" id="addFilm">+ Film</button><button class="hb gold" id="svFilms">Filme speichern</button></div><p class="muted">Cover-Bilder bitte nur aus eigener, rechtmässiger Quelle verwenden.</p></div>
     <div class="panel"><h2>Weihnachtsbuch</h2><label class="l">Titel</label><input class="f" id="bookT" value="${esc(S.book.title)}"><div id="pages">${S.book.pages.map((p, i) => `<div style="border-top:1px solid rgba(255,255,255,.08);margin-top:10px;padding-top:8px"><div class="row"><b>Seite ${i + 1}</b><input class="f bp" data-i="${i}" data-k="title" value="${esc(p.title)}" style="flex:1"><button class="hb sm red" data-rmp="${i}">✕</button></div><textarea class="f bp" data-i="${i}" data-k="text">${esc(p.text)}</textarea><div class="row">Bild/Video: ${fileBtn('pg' + i, 'image/*,video/*')}<span class="muted">${esc(p.image || '—')}</span></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="hb" id="addPage">+ Seite</button><button class="hb gold" id="svBook">Buch speichern</button></div></div>
     <div class="panel"><h2>Gebet</h2><label class="l">Bibelstelle (optional)</label><textarea class="f" id="pv">${esc(S.prayer.verse)}</textarea><input class="f" id="pr" value="${esc(S.prayer.ref)}" placeholder="Stellenangabe"><div class="row" style="margin-top:10px"><button class="hb gold" id="svPrayer">Speichern</button></div></div>
-    <div class="panel"><h2>Jahresrückblick 2026</h2><label class="l">Eröffnung</label><input class="f" id="ro" value="${esc(S.review.opening)}"><label class="l">Abschluss</label><input class="f" id="rc" value="${esc(S.review.closing)}">
-      <label class="l">Fotos & Videos (mehrere möglich)</label>${fileBtn('revFiles', 'image/*,video/*', true)}
-      <div id="revItems">${S.review.items.map((x, i) => `<div class="row"><span style="width:28px">${i + 1}</span><span class="muted" style="width:160px;overflow:hidden">${esc(x.src.split('/').pop())}</span><input class="f ri" data-i="${i}" data-k="caption" value="${esc(x.caption || '')}" placeholder="Bildunterschrift" style="flex:1"><input class="f ri" data-i="${i}" data-k="season" value="${esc(x.season || '')}" placeholder="z. B. Frühling" style="width:120px"><button class="hb sm" data-mvr="${i}">↑</button><button class="hb sm red" data-rmr="${i}">✕</button></div>`).join('')}</div>
-      <label class="l">Musik für die Diashow</label><div class="row">${fileBtn('revMus', 'audio/*')}<span class="muted">${esc(S.review.music || '—')}</span></div>
-      <label class="l">Oder: fertig geschnittener Film (ersetzt die Diashow)</label><div class="row">${fileBtn('revVid', 'video/*')}<span class="muted">${esc(S.review.video || '—')}</span>${S.review.video ? '<button class="hb sm red" id="revVidClr">entfernen</button>' : ''}</div>
-      <div class="row" style="margin-top:10px"><button class="hb gold" id="svRev">Rückblick speichern</button></div></div>
     <div class="panel"><h2>Geheime Missionen</h2><label class="l">Eine Mission pro Zeile</label><textarea class="f" id="mpool" style="min-height:180px">${esc((S.missions.pool || []).join('\n'))}</textarea><div class="row" style="margin-top:10px"><button class="hb gold" id="svMis">Speichern</button>${B('Jetzt neu verteilen', 'missions:deal', undefined, '', 'data-confirm="Missionen neu verteilen?"')}</div></div>
-    <div class="panel"><h2>Spielshow (JSON)</h2><p class="muted">Rundentypen: <code>quiz</code> (options, correct = Index ab 0), <code>estimate</code> (answer, unit), <code>buzzer</code>, <code>taboo</code> (taboo-Wörter). Punkte pro Frage in <code>points</code>.</p><textarea class="f" id="gjson" style="min-height:260px;font-family:monospace;font-size:12px">${esc(JSON.stringify(S.game.rounds, null, 2))}</textarea><div class="row" style="margin-top:10px"><button class="hb gold" id="svGame">Speichern</button></div></div>
-    <div class="panel"><h2>Escape-Room (JSON)</h2><textarea class="f" id="ejson" style="min-height:220px;font-family:monospace;font-size:12px">${esc(JSON.stringify({ intro: S.escape.intro, outro: S.escape.outro, riddles: S.escape.riddles }, null, 2))}</textarea><div class="row" style="margin-top:10px"><button class="hb gold" id="svEsc">Speichern</button></div></div>`;
-    const prog = JSON.parse(JSON.stringify(S.program)), films = JSON.parse(JSON.stringify(S.films)), book = JSON.parse(JSON.stringify(S.book)), review = JSON.parse(JSON.stringify(S.review));
+    <div class="panel"><h2>Persönliches Familienquiz</h2><p class="muted">Eine Frage pro Zeile. Normale Zeile = Antworten sind die Namen der Familie (richtige Person wählst du beim Auflösen). «frei:» am Anfang = freie Antwort, du vergibst die Punkte. Am besten heimlich ausfüllen!</p>
+      <textarea class="f" id="famq" style="min-height:200px">${esc(S.game.rounds[0].questions.map((q) => (q.free ? 'frei: ' : '') + q.q).join('\n'))}</textarea>
+      <h3>Unsere eigenen Schätzfragen (Lösung erst am Abend eintragen)</h3>${S.game.rounds[2].questions.map((q, i) => (q.q.startsWith('Unsere Frage') ? `<div class="row"><span style="flex:1">${esc(q.q.replace(/ \(Lösung.*\)/, ''))}</span><input class="f estA" data-i="${i}" value="${q.answer || ''}" placeholder="Lösung" style="width:110px"></div>` : '')).join('')}
+      <div class="row" style="margin-top:10px"><button class="hb gold" id="svFam">Speichern</button></div></div>
+    <div class="panel"><h2>Moderator</h2><p class="muted">Emotionale Stimme: Lade pro Anlass eine Sprachaufnahme hoch (z. B. von ElevenLabs, MP3). Ohne Aufnahme spricht die Computerstimme den Text. Bei Essen, Gebet, Liedern und Film schweigt der Moderator immer.</p>
+      <label class="row"><input type="checkbox" id="modOn" ${S.moderator?.enabled !== false ? 'checked' : ''}> Moderator eingeschaltet</label>
+      ${modKeys().map(([k, label, def]) => `<div class="row" style="border-top:1px solid rgba(255,255,255,.06);padding-top:6px"><b style="width:170px">${esc(label)}</b><input class="f modT" data-k="${k}" value="${esc(S.moderator?.texts?.[k] || '')}" placeholder="${esc(def)}" style="flex:1">${fileBtn('mod_' + k.replace(/[^a-z0-9]/gi, '_'), 'audio/*')}<span class="${S.moderator?.clips?.[k] ? 'ok' : 'muted'}">${S.moderator?.clips?.[k] ? '🎙 Aufnahme ✓' : 'keine Aufnahme'}</span>${S.moderator?.clips?.[k] ? `<button class="hb sm red" data-modclr="${esc(k)}">✕</button>` : ''}</div>`).join('')}
+      <div class="row" style="margin-top:10px"><button class="hb gold" id="svMod">Texte speichern</button></div></div>
+    <details class="panel"><summary><b>Alle Spielshow-Fragen bearbeiten (JSON – zeigt alle Lösungen!)</b></summary><p class="muted">Nicht öffnen, wenn du mitspielst. Typen: quiz (options, correct = Index ab 0, ref), millionaire (level 1–10), estimate (answer, unit), taboo (taboo-Wörter), fivesec.</p><textarea class="f" id="gjson" style="min-height:260px;font-family:monospace;font-size:12px">${esc(JSON.stringify(S.game.rounds, null, 1))}</textarea><div class="row" style="margin-top:10px"><button class="hb gold" id="svGame">Speichern</button></div></details>`;
+    const prog = JSON.parse(JSON.stringify(S.program)), films = JSON.parse(JSON.stringify(S.films)), book = JSON.parse(JSON.stringify(S.book));
     $$('.pt').forEach((el) => (el.oninput = () => (prog[el.dataset.i][el.dataset.k] = el.value)));
     $('#svProg').onclick = () => saveCfg('program', prog);
     $('#introVid').onchange = async (e) => { const s = await upload(e.target.files[0], 'intro'); if (s) saveCfg('intro', { ...S.intro, welcome: $('#welcome').value, video: s }); };
@@ -233,17 +301,18 @@ export function startHost(conn) {
     $('#addPage').onclick = () => { book.pages.push({ title: 'Kapitel ' + (book.pages.length), text: '', image: '' }); saveCfg('book', book).then(drawContent); };
     $('#svBook').onclick = () => saveCfg('book', book);
     $('#svPrayer').onclick = () => saveCfg('prayer', { verse: $('#pv').value, ref: $('#pr').value });
-    $$('.ri').forEach((el) => (el.oninput = () => (review.items[el.dataset.i][el.dataset.k] = el.value)));
-    $$('[data-rmr]').forEach((b) => (b.onclick = () => { review.items.splice(+b.dataset.rmr, 1); saveCfg('review', review).then(drawContent); }));
-    $$('[data-mvr]').forEach((b) => (b.onclick = () => { const i = +b.dataset.mvr; if (i > 0) { [review.items[i - 1], review.items[i]] = [review.items[i], review.items[i - 1]]; saveCfg('review', review).then(drawContent); } }));
-    $('#revFiles').onchange = async (e) => { for (const f of e.target.files) { const s = await upload(f, 'review'); if (s) review.items.push({ src: s, caption: '', season: '' }); } saveCfg('review', review).then(drawContent); };
-    $('#revMus').onchange = async (e) => { const s = await upload(e.target.files[0], 'review'); if (s) { review.music = s; saveCfg('review', review).then(drawContent); } };
-    $('#revVid').onchange = async (e) => { const s = await upload(e.target.files[0], 'review'); if (s) { review.video = s; saveCfg('review', review).then(drawContent); } };
-    $('#revVidClr') && ($('#revVidClr').onclick = () => { review.video = ''; saveCfg('review', review).then(drawContent); });
-    $('#svRev').onclick = () => { review.opening = $('#ro').value; review.closing = $('#rc').value; saveCfg('review', review); };
     $('#svMis').onclick = () => saveCfg('missionPool', $('#mpool').value.split('\n').map((x) => x.trim()).filter(Boolean));
+    $('#svFam').onclick = () => {
+      const rounds = JSON.parse(JSON.stringify(S.game.rounds));
+      rounds[0].questions = $('#famq').value.split('\n').map((x) => x.trim()).filter(Boolean).map((x) => (/^frei:/i.test(x) ? { q: x.replace(/^frei:\s*/i, ''), free: true } : { q: x, players: true }));
+      $$('.estA').forEach((el) => { const v = Number(String(el.value).replace(',', '.')); rounds[2].questions[+el.dataset.i].answer = isFinite(v) ? v : 0; });
+      saveCfg('gameRounds', rounds);
+    };
+    $('#svMod').onclick = () => { const texts = {}; $$('.modT').forEach((el) => { if (el.value.trim()) texts[el.dataset.k] = el.value.trim(); }); saveCfg('moderator', { ...S.moderator, enabled: $('#modOn').checked, texts }); };
+    $('#modOn').onchange = (e) => saveCfg('moderator', { ...S.moderator, enabled: e.target.checked });
+    modKeys().forEach(([k]) => { const el = $('#mod_' + k.replace(/[^a-z0-9]/gi, '_')); if (el) el.onchange = async (e) => { const src = await upload(e.target.files[0], 'voice'); if (src) saveCfg('moderator', { ...S.moderator, clips: { ...(S.moderator?.clips || {}), [k]: src } }).then(drawContent); }; });
+    $$('[data-modclr]').forEach((b) => (b.onclick = () => { const clips = { ...(S.moderator?.clips || {}) }; delete clips[b.dataset.modclr]; saveCfg('moderator', { ...S.moderator, clips }).then(drawContent); }));
     $('#svGame').onclick = () => { try { const v = JSON.parse($('#gjson').value); if (!Array.isArray(v)) throw 0; saveCfg('gameRounds', v); } catch { toast('JSON ist ungültig'); } };
-    $('#svEsc').onclick = () => { try { const v = JSON.parse($('#ejson').value); if (!Array.isArray(v.riddles)) throw 0; saveCfg('escapeData', v); } catch { toast('JSON ist ungültig'); } };
   }
 
   // ---------- Lieder & Timecode-Editor ----------

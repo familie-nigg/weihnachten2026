@@ -1,10 +1,13 @@
 // TV-Modus: die Hauptbühne. Rein zustandsgesteuert; keine sichtbaren Bedienelemente während laufender Inhalte.
 import { Stage } from './fx.js';
-import { MusicPlayer, unlockAudio, introScore, speak, chime } from './audio.js';
+import { MusicPlayer, unlockAudio, introScore, speak, chime, setChannels, ambience } from './audio.js';
 import { mediaUrl, mediaExists } from './net.js';
 import { $, esc, letters, pad, fmt, zurichDate, SCENE_FOR, TYPE_LABEL, joinUrl, TROPHY_SVG } from './ui.js';
 import { qrSVG } from './qr.js';
 import { currentItem } from './engine.js';
+import { gameKey, renderGame } from './tv-game.js';
+import { escapeKey, renderEscape } from './tv-escape.js';
+import { revealKey, renderReveal, giftsKey, renderGifts } from './tv-extra.js';
 
 export async function startTV(conn, { home = false } = {}) {
   let fwTimer = null;
@@ -51,6 +54,8 @@ export async function startTV(conn, { home = false } = {}) {
 
   function onState(c) {
     stage.setMode(S.settings.graphics, S.settings.reducedMotion);
+    setChannels(S.volumes || {}); if (mediaEl) mediaEl.volume = Math.min(1, S.volumes?.film ?? 1);
+    if (unlocked) { const it0 = currentItem(S); const fire = (it0 && ['apero', 'fondue', 'dessert', 'escape'].includes(it0.type)) || (it0?.type === 'gifts' && S.gifts.finale); ambience(S.evening.phase === 'running' && fire ? 'fire' : ''); }
     music.setLibrary(S.library); music.shuffle = S.music.shuffle; music.repeat = S.music.repeat; music.setVolume(S.music.volume);
     if (lastFx !== null && S.fx.seq !== lastFx) { stage.burst(S.fx.name); if (unlocked) chime(S.fx.name); }
     lastFx = S.fx.seq;
@@ -89,10 +94,10 @@ export async function startTV(conn, { home = false } = {}) {
     if (it.type === 'songs') sub = S.song.index;
     if (it.type === 'film') sub = S.movie.node + ':' + S.movie.awaitChoice + ':' + S.movie.ended;
     if (it.type === 'netflix') sub = S.selectedFilm + ':' + !!S.tv.netflix;
-    if (it.type === 'gameshow') { const g = S.game; sub = [g.round, g.q, g.state, g.tabooPlayer, g.state === 'revealed' ? JSON.stringify(g.answers) : ''].join(':'); }
-    if (it.type === 'escape') sub = S.escape.stage + ':' + S.escape.showHint;
-    if (it.type === 'reveal') sub = S.missions.revealIndex + ':' + JSON.stringify(S.missions.done);
-    if (it.type === 'gifts') sub = S.gifts.index;
+    if (it.type === 'gameshow') sub = gameKey(S, conn.now());
+    if (it.type === 'escape') sub = escapeKey(S);
+    if (it.type === 'reveal') sub = revealKey(S);
+    if (it.type === 'gifts') sub = giftsKey(S);
     if (it.type === 'book') sub = JSON.stringify(S.book.pages.map((p) => [p.title, p.image]));
     if (it.type === 'prayer') sub = S.prayerShowVerse;
     if (it.type === 'review') sub = S.reviewSeq;
@@ -182,7 +187,7 @@ export async function startTV(conn, { home = false } = {}) {
       <h1 class="title-xl gold reveal-letters" style="margin-top:2vh;max-width:90vw">${letters(it.title, 1, 0.05)}</h1>
       <div class="ornament fade-in" style="animation-delay:2.2s"></div>
       <div class="sub fade-up" style="animation-delay:2.6s">${esc(it.subtitle)}</div></div>`;
-    if (unlocked) { chime('reveal'); if (S.settings.tts && ['missions', 'netflix', 'apero', 'film', 'review', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert'].includes(it.type)) setTimeout(() => say(`${it.title}. ${it.subtitle}.`), 2600); }
+    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`), 2600); } }
     const left = S.evening.announceUntil - conn.now(); setTimeout(() => render(), Math.max(200, left + 50));
   }
 
@@ -380,71 +385,28 @@ export async function startTV(conn, { home = false } = {}) {
     step(); tick = setInterval(step, 200);
   }
 
-  // ---------- Spielshow ----------
-  function scoreboard() {
-    const g = S.game; let rows;
-    if (g.teams.on) rows = ['A', 'B'].map((t) => ({ n: g.teams.names[t], p: g.teams[t].reduce((s, pid) => s + (g.scores[pid] || 0), 0), sub: g.teams[t].map(nameOf).join(' · ') }));
-    else rows = S.participants.map((p) => ({ n: p.name, p: g.scores[p.id] || 0 }));
-    const max = Math.max(...rows.map((r) => r.p));
-    return `<div class="scoreboard">${rows.map((r) => `<div class="glass score ${r.p === max && max > 0 ? 'lead' : ''}"><div class="n">${esc(r.n)}</div><div class="p">${r.p}</div>${r.sub ? `<div style="font-size:1.3vh;opacity:.6">${esc(r.sub)}</div>` : ''}</div>`).join('')}</div>`;
+  // ---------- Spielshow, Escape-Room, Missionen, Bescherung (eigene Module) ----------
+  const uiStore = {}; const spoken = new Set();
+  // Moderator: clip = Anlass (z. B. «item_gameshow», «gift», «finale»), uniq verhindert Wiederholungen
+  function voice(clipKey, uniq, text, vars = {}) {
+    if (!unlocked || spoken.has(uniq) || S.moderator?.enabled === false) return; spoken.add(uniq);
+    if (['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
+    const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
+    const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
+    const clip = vars.name ? S.moderator?.clips?.[clipKey + ':' + vars.name] : S.moderator?.clips?.[clipKey];
+    if (clip) {
+      mediaUrl(clip).then((u) => { if (!u) return say(text); const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; a.onended = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); }; a.play().catch(() => say(text)); });
+    } else if (S.settings.tts) say(text);
   }
-  function rGame() {
-    const g = S.game, round = g.rounds[g.round], q = round?.questions[g.q];
-    if (g.state === 'final') {
-      stage.set('gold'); const ranking = Object.entries(g.scores).sort((a, b) => b[1] - a[1]);
-      const winner = g.teams.on ? (() => { const a = g.teams.A.reduce((s, p) => s + (g.scores[p] || 0), 0), b = g.teams.B.reduce((s, p) => s + (g.scores[p] || 0), 0); return a === b ? 'Unentschieden!' : g.teams.names[a > b ? 'A' : 'B']; })() : (ranking[0] ? nameOf(ranking[0][0]) : '');
-      L.innerHTML = `<div class="center">${TROPHY_SVG}<div class="kicker fade-up">Sieger der Spielshow</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 4vh">${letters(winner, 0.5, 0.08)}</h1>${scoreboard()}</div>`;
-      stage.burst('trophy'); return;
-    }
-    if (!q || g.state === 'idle') {
-      L.innerHTML = `<div class="center">${round ? `<div class="kicker fade-up">Runde ${g.round + 1}</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 5vh">${letters(round.title, 0.3, 0.06)}</h1>` : ''}${scoreboard()}</div>`;
-      return;
-    }
-    const ans = g.answers[g.round + ':' + g.q] || {};
-    let body = '';
-    if (round.type === 'quiz') body = `<div class="opts4">${q.options.map((o, i) => `<div class="${g.state === 'revealed' ? (i === q.correct ? 'right' : 'wrong') : ''}"><b>${'ABCD'[i]}</b>${esc(o)}${g.state === 'revealed' ? `<span style="margin-left:auto;font-size:2vh;opacity:.8">${Object.entries(ans).filter(([, a]) => a.value === i).map(([p]) => esc(nameOf(p))).join(', ')}</span>` : ''}</div>`).join('')}</div>`;
-    if (round.type === 'estimate') body = g.state === 'revealed' ? `<div style="margin-top:3vh"><div class="title-l gold">${esc(q.answer)} ${esc(q.unit || '')}</div><div class="scoreboard" style="margin-top:3vh">${Object.entries(ans).sort((a, b) => Math.abs(a[1].value - q.answer) - Math.abs(b[1].value - q.answer)).map(([p, a], i) => `<div class="glass score ${i === 0 ? 'lead' : ''}"><div class="n">${esc(nameOf(p))}</div><div class="p" style="font-size:3vh">${esc(a.value)}</div></div>`).join('')}</div></div>` : '';
-    if (round.type === 'buzzer') body = `<div class="buzz-list" style="justify-content:center">${g.buzz.map((b) => `<div>${esc(nameOf(b.pid))}</div>`).join('')}</div>`;
-    if (round.type === 'taboo') body = g.state === 'revealed' ? `<div class="title-l gold" style="margin-top:3vh">${esc(q.q)}</div>` : `<div class="sub" style="margin-top:3vh">${g.tabooPlayer ? `<b class="gold">${esc(nameOf(g.tabooPlayer))}</b> erklärt – der Begriff steht nur auf dem Handy` : 'Wer erklärt als Nächstes?'}</div>`;
-    const qText = round.type === 'taboo' ? 'Geheime Tabu-Karte' : esc(q.q);
-    L.innerHTML = `<div class="center"><div class="kicker fade-up">${esc(round.title)} · Frage ${g.q + 1}/${round.questions.length}</div>
-      <div class="glass q-card fade-up" style="margin-top:3vh"><div class="q">${qText}</div>${body}
-      <div class="row" style="justify-content:center;gap:4vh;margin-top:3vh"><div class="timer" id="tm"></div><div id="ac" style="font-size:2vh;opacity:.7"></div></div></div></div>`;
-    tick = setInterval(updGame, 200); updGame();
+  function ctx() {
+    return { get S() { return S; }, L, nameOf, stage, now: () => conn.now(), ui: uiStore,
+      tick: (fn, ms) => { clearInterval(tick); tick = setInterval(fn, ms); fn(); },
+      chime: (k) => unlocked && chime(k), send, rerender: () => render(true), fireworks: fireworksLoop, stopFireworks: () => clearInterval(fwTimer), burst: (n) => stage.burst(n), voice, say };
   }
-  function updGame() {
-    const g = S.game, tm = $('#tm'), ac = $('#ac'); if (!tm) return;
-    if (g.state === 'open' && g.endsAt) { const s = Math.max(0, Math.ceil((g.endsAt - conn.now()) / 1000)); tm.textContent = s; if (s !== lastSec && s <= 5 && s > 0 && unlocked) chime('tick'); lastSec = s; } else tm.textContent = '';
-    const round = g.rounds[g.round];
-    if (ac && round && (round.type === 'quiz' || round.type === 'estimate')) ac.textContent = g.state === 'open' || g.state === 'closed' ? `${g.answerCount ?? Object.keys(g.answers[g.round + ':' + g.q] || {}).length} von ${S.participants.length} haben geantwortet` : '';
-  }
-
-  // ---------- Escape-Room ----------
-  function rEscape() {
-    const e = S.escape, n = e.riddles.length;
-    const locks = `<div class="locks">${e.riddles.map((_, i) => `<div class="lock ${i < e.stage ? 'open' : ''}">${i < e.stage ? '✓' : i + 1}</div>`).join('')}</div>`;
-    if (e.stage < 0) { L.innerHTML = `<div class="center"><div class="kicker fade-up">Weihnachts-Escape-Room</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 3vh">${letters('Die stehende Zeit', 0.3, 0.06)}</h1><div class="glass riddle fade-up" style="animation-delay:1.6s"><p>${esc(e.intro)}</p></div></div>`; return; }
-    if (e.stage >= n) { const mins = Math.round((e.solvedAt - e.startedAt) / 60000); L.innerHTML = `<div class="center">${locks}<div class="kicker fade-up">Geschafft in ${mins} Minuten</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 3vh">${letters('Die Zeit läuft wieder', 0.3, 0.06)}</h1><div class="sub fade-up" style="animation-delay:2s;max-width:70vw">${esc(e.outro)}</div></div>`; fireworksLoop(); return; }
-    const r = e.riddles[e.stage];
-    L.innerHTML = `<div class="center">${locks}<div class="kicker fade-up">Rätsel ${e.stage + 1} von ${n}</div><h1 class="title-l gold fade-up" style="margin:2vh 0 3vh">${esc(r.title)}</h1><div class="glass riddle fade-up" style="animation-delay:.6s"><p>${esc(r.text)}</p>${r.hint ? `<div class="hint fade-in">Hinweis: ${esc(r.hint)}</div>` : ''}<div style="margin-top:3vh;font-size:1.8vh;opacity:.6;letter-spacing:.2em">LÖSUNG AM HANDY EINGEBEN</div></div></div><div class="lower"><span class="chip" id="et"></span><span></span></div>`;
-    tick = setInterval(() => { const el = $('#et'); if (el) el.textContent = '⏱ ' + fmt((conn.now() - e.startedAt) / 1000); }, 1000);
-  }
-
-  // ---------- Missionen-Auflösung ----------
-  function rReveal() {
-    const i = S.missions.revealIndex, p = S.participants[i];
-    if (!p) { L.innerHTML = `<div class="center"><div class="kicker fade-up">Der Moment der Wahrheit</div><h1 class="title-xl gold reveal-letters" style="margin-top:2vh">${letters('Die geheimen Missionen', 0.3, 0.05)}</h1><div class="envelopes" style="margin-top:5vh">${S.participants.map((x, k) => `<div class="env" style="--r:${(k % 2 ? 1 : -1) * 3}deg;animation-delay:${1 + k * 0.15}s"><b>${esc(x.name)}</b><div style="height:9vh"></div></div>`).join('')}</div></div>`; return; }
-    const done = S.missions.done[p.id];
-    L.innerHTML = `<div class="center"><div class="kicker fade-up">Mission ${i + 1} von ${S.participants.length}</div><div class="glass mission-reveal fade-up" style="margin-top:3vh"><div class="who gold">${esc(p.name)}</div><div class="what">«${esc(S.missions.assigned[p.id] || '')}»</div>${done === true ? '<div class="stamp ok">Erfüllt</div>' : done === false ? '<div class="stamp no">Nicht erfüllt</div>' : ''}</div></div>`;
-  }
-
-  // ---------- Bescherung ----------
-  function rGifts() {
-    const g = S.gifts, i = g.index;
-    if (i < 0) { L.innerHTML = `<div class="center" style="justify-content:flex-start;padding-top:12vh"><div class="kicker fade-up">Der Höhepunkt des Abends</div><h1 class="title-xl gold reveal-letters" style="margin-top:2vh;font-size:11vh">${letters('Bescherung', 0.4, 0.09)}</h1></div>`; fireworksLoop(); return; }
-    if (i >= g.order.length) { L.innerHTML = `<div class="center" style="justify-content:flex-start;padding-top:10vh"><div class="kicker fade-up">${esc(S.settings.family)}</div><h1 class="title-xl gold reveal-letters" style="margin-top:2vh">${letters('Frohe Weihnachten', 0.3, 0.08)}</h1><div class="sub fade-up" style="animation-delay:2s">Gesegnete Weihnachten – und danke für diesen wundervollen Abend</div></div>`; fireworksLoop(); return; }
-    L.innerHTML = `<div class="center" style="justify-content:flex-start;padding-top:12vh"><div class="kicker fade-up">Jetzt packt aus</div><h1 class="title-xl gold reveal-letters" style="margin-top:2vh;font-size:12vh">${letters(nameOf(g.order[i]), 0.2, 0.1)}</h1><div class="sub fade-up" style="animation-delay:1.4s">${i + 1} von ${g.order.length}</div></div>`;
-  }
+  const rGame = () => renderGame(ctx());
+  const rEscape = () => renderEscape(ctx());
+  const rReveal = () => renderReveal(ctx());
+  const rGifts = () => renderGifts(ctx());
 
   function updateDynamic() {
     const it = currentItem(S);

@@ -11,9 +11,11 @@ function reverb(ac, secs = 3.5) {
   for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
   const cv = ac.createConvolver(); cv.buffer = b; return cv;
 }
-let FX = null;
+let FX = null, FXVOL = 0.8, VOICE = { rate: 1, vol: 1 };
+// Lautstärke-Kanäle: Soundeffekte (dieser Bus), Stimmen (Sprachausgabe/Moderator), Atmosphäre (Kaminknistern)
+export function setChannels(v = {}) { FXVOL = v.fx ?? 0.8; if (FX) FX.gain.value = FXVOL; VOICE.vol = v.voice ?? 1; VOICE.rate = v.rate ?? 1; if (AMB) AMB.gain.value = (v.ambience ?? 0.5) * 0.5; AMBVOL = v.ambience ?? 0.5; }
 function fxBus() {
-  if (FX) return FX; const ac = audioCtx(); const out = ac.createGain(); out.gain.value = 0.8; const rv = reverb(ac); const wet = ac.createGain(); wet.gain.value = 0.45;
+  if (FX) return FX; const ac = audioCtx(); const out = ac.createGain(); out.gain.value = FXVOL; const rv = reverb(ac); const wet = ac.createGain(); wet.gain.value = 0.45;
   out.connect(ac.destination); out.connect(rv); rv.connect(wet); wet.connect(ac.destination); FX = out; return out;
 }
 export function bell(freq = 523.25, when = 0, vol = 0.25, dur = 5) {
@@ -32,6 +34,26 @@ export function chime(kind) {
   if (kind === 'points') bell(N.E5, 0, 0.1, 1.5);
   if (kind === 'buzz') { const ac = audioCtx(), o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = 196; g.gain.setValueAtTime(0.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.5); o.connect(g); g.connect(fxBus()); o.start(); o.stop(ac.currentTime + 0.5); }
   if (kind === 'tick') bell(1760, 0, 0.04, 0.3);
+  if (kind === 'right' || kind === 'ding') { bell(N.E5, 0, 0.12, 2); bell(N.G5, 0.1, 0.12, 2.5); }
+  if (kind === 'wrong') tone(155, 0.7, 'square', 0.12, 110);
+  if (kind === 'lock') { tone(330, 0.15, 'triangle', 0.15); tone(440, 0.4, 'triangle', 0.12, 440, 0.18); }
+  if (kind === 'joker') [N.C6, N.G5, N.E5].forEach((f, i) => bell(f, i * 0.07, 0.1, 1.5));
+  if (kind === 'round' || kind === 'countdown') { [N.G5, N.C6].forEach((f, i) => bell(f, i * 0.18, 0.11, 2.5)); }
+  if (kind === 'drum') { for (let i = 0; i < 24; i++) noiseHit(i * 0.08, 0.05 + i * 0.004); }
+  if (kind === 'wheeltick') tone(2200, 0.03, 'square', 0.05);
+  if (kind === 'melody' || kind === 'chime') MELODY_HZ.forEach((_, i) => bell(MELODY_HZ[[3, 1, 2, 4, 0][i]], i * 0.55, 0.16, 2.5));
+  const b = /^bell(\d)$/.exec(kind || ''); if (b) bell(MELODY_HZ[+b[1]], 0, 0.18, 2.5);
+}
+export const MELODY_HZ = [523.25, 587.33, 659.25, 783.99, 880]; // Glocken am Baum: tief → hoch
+function tone(freq, dur, type = 'sine', vol = 0.1, to = null, when = 0) {
+  const ac = audioCtx(), t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(fxBus()); o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseHit(when, vol) {
+  const ac = audioCtx(), t = ac.currentTime + when, len = ac.sampleRate * 0.12, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; f.type = 'lowpass'; f.frequency.value = 400; g.gain.value = vol * 4;
+  src.connect(f); f.connect(g); g.connect(fxBus()); src.start(t);
 }
 // Weihnachtliche Glockenfolge + Klangteppich für das programmierte Intro (lizenzfrei synthetisiert)
 export function introScore() {
@@ -56,9 +78,30 @@ export function introScore() {
 export function voices() { return speechSynthesis?.getVoices().filter((v) => v.lang.startsWith('de')) || []; }
 export function speak(text, { voice, onstart, onend } = {}) {
   if (!('speechSynthesis' in window) || !text) { onend?.(); return; }
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-CH'; u.rate = 0.92; u.pitch = 0.95;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'de-CH'; u.rate = 0.92 * VOICE.rate; u.pitch = 0.95; u.volume = VOICE.vol;
   const vs = voices(); u.voice = vs.find((v) => v.name === voice) || vs.find((v) => v.lang === 'de-CH') || vs.find((v) => /Google|Neural|Premium|Enhanced/i.test(v.name)) || vs[0] || null;
   u.onstart = () => onstart?.(); u.onend = () => onend?.(); u.onerror = () => onend?.(); speechSynthesis.speak(u);
+}
+
+// ---------- Atmosphäre: Kaminknistern und Wind (live erzeugt) ----------
+let AMB = null, AMBVOL = 0.5, AMBKIND = '', ambTimer = null;
+export function ambience(kind) {
+  if (kind === AMBKIND) return; AMBKIND = kind; clearInterval(ambTimer); ambTimer = null;
+  const ac = audioCtx(); if (!AMB) { AMB = ac.createGain(); AMB.gain.value = AMBVOL * 0.5; AMB.connect(ac.destination); }
+  if (AMB._wind) { try { AMB._wind.stop(); } catch {} AMB._wind = null; }
+  if (!kind) return;
+  if (kind === 'fire') ambTimer = setInterval(() => { for (let i = 0; i < 3; i++) if (Math.random() < 0.6) crackle(ac, Math.random() * 0.25); }, 260);
+  if (kind === 'wind') {
+    const len = ac.sampleRate * 4, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    const src = ac.createBufferSource(); src.buffer = b; src.loop = true; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; src.connect(f); f.connect(AMB); src.start(); AMB._wind = src;
+  }
+}
+function crackle(ac, when) {
+  const t = ac.currentTime + when, len = Math.floor(ac.sampleRate * (0.005 + Math.random() * 0.02)), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = b; f.type = 'highpass'; f.frequency.value = 1500 + Math.random() * 3000; g.gain.value = 0.2 + Math.random() * 0.5;
+  src.connect(f); f.connect(g); g.connect(AMB); src.start(t);
 }
 
 // ---------- Musikplayer (TV) ----------

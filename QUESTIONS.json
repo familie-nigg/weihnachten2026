@@ -1,0 +1,2339 @@
+{
+ "hinweis": "Alle Spielshow-Fragen. In der Regie unter «Inhalte» bearbeitbar. Achtung: enthält alle Lösungen!",
+ "familienquiz": [
+  {
+   "q": "Wer von uns braucht am Morgen am längsten im Bad?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns hat 2026 die meisten Fotos gemacht?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns isst beim Fondue Chinoise am meisten Fleisch?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns ist zuletzt an einem Wecker vorbeigeschlafen?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns singt unter der Dusche am lautesten?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns hat als Kind am meisten Unfug angestellt?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns findet immer zuerst die Schokolade im Haus?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns hat das ordentlichste Zimmer?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns wird heute Abend als Erstes müde?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns hat den lustigsten Lacher?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns erzählt die meisten Witze?",
+   "players": true
+  },
+  {
+   "q": "Wer von uns packt Geschenke am schönsten ein?",
+   "players": true
+  },
+  {
+   "q": "Freie Frage: Was war das schönste gemeinsame Erlebnis 2026?",
+   "free": true
+  },
+  {
+   "q": "Freie Frage: Wohin sollte unsere nächste Familienreise gehen?",
+   "free": true
+  }
+ ],
+ "millionaer": {
+  "punkte_leiter": [
+   10,
+   20,
+   40,
+   60,
+   80,
+   100,
+   130,
+   170,
+   220,
+   300
+  ],
+  "sicherheitsstufen_nach": [
+   3,
+   6
+  ],
+  "fragen": [
+   {
+    "q": "Welche Farbe hat der Mantel des Samichlaus traditionell?",
+    "options": [
+     "Rot",
+     "Blau",
+     "Grün",
+     "Gelb"
+    ],
+    "correct": 0,
+    "level": 1
+   },
+   {
+    "q": "Wie viele Tage hat der Dezember?",
+    "options": [
+     "30",
+     "31",
+     "29",
+     "32"
+    ],
+    "correct": 1,
+    "level": 1
+   },
+   {
+    "q": "Was hängt man traditionell an den Weihnachtsbaum?",
+    "options": [
+     "Kugeln",
+     "Socken",
+     "Teller",
+     "Schuhe"
+    ],
+    "correct": 0,
+    "level": 1
+   },
+   {
+    "q": "Welche Tiere ziehen den Schlitten des Weihnachtsmanns?",
+    "options": [
+     "Rentiere",
+     "Pferde",
+     "Hunde",
+     "Ziegen"
+    ],
+    "correct": 0,
+    "level": 1
+   },
+   {
+    "q": "An welchem Datum ist der Stephanstag?",
+    "options": [
+     "24. Dezember",
+     "25. Dezember",
+     "26. Dezember",
+     "6. Januar"
+    ],
+    "correct": 2,
+    "level": 1
+   },
+   {
+    "q": "Welche Stadt ist die Bundesstadt der Schweiz?",
+    "options": [
+     "Zürich",
+     "Bern",
+     "Genf",
+     "Basel"
+    ],
+    "correct": 1,
+    "level": 1
+   },
+   {
+    "q": "Wie viele Kerzen hat ein klassischer Adventskranz?",
+    "options": [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    "correct": 1,
+    "level": 2
+   },
+   {
+    "q": "Welches Guetzli backt man in der Schweiz traditionell zu Weihnachten?",
+    "options": [
+     "Mailänderli",
+     "Croissant",
+     "Bagel",
+     "Donut"
+    ],
+    "correct": 0,
+    "level": 2
+   },
+   {
+    "q": "Wie heisst der Begleiter des Samichlaus in der Schweiz?",
+    "options": [
+     "Schmutzli",
+     "Rupert",
+     "Krampus",
+     "Pelzmärtel"
+    ],
+    "correct": 0,
+    "level": 2
+   },
+   {
+    "q": "Was feiert man am 6. Januar?",
+    "options": [
+     "Dreikönigstag",
+     "Silvester",
+     "Pfingsten",
+     "Auffahrt"
+    ],
+    "correct": 0,
+    "level": 2
+   },
+   {
+    "q": "Welcher Planet ist der Sonne am nächsten?",
+    "options": [
+     "Venus",
+     "Merkur",
+     "Mars",
+     "Erde"
+    ],
+    "correct": 1,
+    "level": 2
+   },
+   {
+    "q": "Wie viele Kantone hat die Schweiz?",
+    "options": [
+     "23",
+     "25",
+     "26",
+     "28"
+    ],
+    "correct": 2,
+    "level": 2
+   },
+   {
+    "q": "Welcher Komponist schrieb das Ballett «Der Nussknacker»?",
+    "options": [
+     "Tschaikowski",
+     "Mozart",
+     "Bach",
+     "Vivaldi"
+    ],
+    "correct": 0,
+    "level": 3
+   },
+   {
+    "q": "In welchem Land entstand der Brauch des Adventskranzes?",
+    "options": [
+     "Deutschland",
+     "Italien",
+     "Schweden",
+     "USA"
+    ],
+    "correct": 0,
+    "level": 3
+   },
+   {
+    "q": "Was ist die chemische Formel von Wasser?",
+    "options": [
+     "H₂O",
+     "CO₂",
+     "O₂",
+     "NaCl"
+    ],
+    "correct": 0,
+    "level": 3
+   },
+   {
+    "q": "Wie viele Spieler einer Fussballmannschaft stehen gleichzeitig auf dem Feld?",
+    "options": [
+     "10",
+     "11",
+     "12",
+     "9"
+    ],
+    "correct": 1,
+    "level": 3
+   },
+   {
+    "q": "Welche ist die bevölkerungsreichste Stadt der Schweiz?",
+    "options": [
+     "Genf",
+     "Basel",
+     "Zürich",
+     "Bern"
+    ],
+    "correct": 2,
+    "level": 3
+   },
+   {
+    "q": "Wie viele Zacken hat ein Schneekristall typischerweise?",
+    "options": [
+     "4",
+     "5",
+     "6",
+     "8"
+    ],
+    "correct": 2,
+    "level": 3
+   },
+   {
+    "q": "Wer schrieb «Eine Weihnachtsgeschichte» (A Christmas Carol)?",
+    "options": [
+     "Charles Dickens",
+     "Mark Twain",
+     "Jane Austen",
+     "Oscar Wilde"
+    ],
+    "correct": 0,
+    "level": 4
+   },
+   {
+    "q": "Wie heisst der geizige Hauptcharakter in «Eine Weihnachtsgeschichte»?",
+    "options": [
+     "Ebenezer Scrooge",
+     "Jacob Marley",
+     "Bob Cratchit",
+     "Tiny Tim"
+    ],
+    "correct": 0,
+    "level": 4
+   },
+   {
+    "q": "In welchem Jahr wurde «Stille Nacht» zum ersten Mal gesungen?",
+    "options": [
+     "1818",
+     "1848",
+     "1792",
+     "1900"
+    ],
+    "correct": 0,
+    "level": 4
+   },
+   {
+    "q": "Wie heisst der höchste Berggipfel der Schweiz?",
+    "options": [
+     "Matterhorn",
+     "Dufourspitze",
+     "Eiger",
+     "Jungfrau"
+    ],
+    "correct": 1,
+    "level": 4
+   },
+   {
+    "q": "Welche Stadt erhält jedes Jahr als Dank einen Weihnachtsbaum aus Oslo?",
+    "options": [
+     "London",
+     "Paris",
+     "Berlin",
+     "Rom"
+    ],
+    "correct": 0,
+    "level": 4
+   },
+   {
+    "q": "Wie viele Knochen hat ein erwachsener Mensch ungefähr?",
+    "options": [
+     "106",
+     "206",
+     "306",
+     "406"
+    ],
+    "correct": 1,
+    "level": 4
+   },
+   {
+    "q": "Welcher Fluss fliesst durch Basel?",
+    "options": [
+     "Rhein",
+     "Rhone",
+     "Aare",
+     "Limmat"
+    ],
+    "correct": 0,
+    "level": 5
+   },
+   {
+    "q": "Wie heisst das jüdische Lichterfest, das oft im Dezember gefeiert wird?",
+    "options": [
+     "Chanukka",
+     "Pessach",
+     "Jom Kippur",
+     "Purim"
+    ],
+    "correct": 0,
+    "level": 5
+   },
+   {
+    "q": "Welches Gas nehmen Pflanzen für die Fotosynthese auf?",
+    "options": [
+     "Kohlendioxid",
+     "Sauerstoff",
+     "Stickstoff",
+     "Helium"
+    ],
+    "correct": 0,
+    "level": 5
+   },
+   {
+    "q": "Wer malte die «Mona Lisa»?",
+    "options": [
+     "Leonardo da Vinci",
+     "Michelangelo",
+     "Raffael",
+     "Rembrandt"
+    ],
+    "correct": 0,
+    "level": 5
+   },
+   {
+    "q": "In welchem Land ist es Tradition, an Weihnachten Fried Chicken zu essen?",
+    "options": [
+     "Japan",
+     "USA",
+     "Brasilien",
+     "Indien"
+    ],
+    "correct": 0,
+    "level": 5
+   },
+   {
+    "q": "Welches Element hat das chemische Symbol «Au»?",
+    "options": [
+     "Gold",
+     "Silber",
+     "Aluminium",
+     "Argon"
+    ],
+    "correct": 0,
+    "level": 5
+   },
+   {
+    "q": "Was bedeutet das lateinische Wort «adventus»?",
+    "options": [
+     "Ankunft",
+     "Warten",
+     "Licht",
+     "Freude"
+    ],
+    "correct": 0,
+    "level": 6
+   },
+   {
+    "q": "Welcher Heilige ist das Vorbild für den Samichlaus?",
+    "options": [
+     "Nikolaus von Myra",
+     "Franz von Assisi",
+     "Martin von Tours",
+     "Benedikt von Nursia"
+    ],
+    "correct": 0,
+    "level": 6
+   },
+   {
+    "q": "In welcher Schweizer Stadt hat das Internationale Olympische Komitee seinen Sitz?",
+    "options": [
+     "Lausanne",
+     "Genf",
+     "Zürich",
+     "Luzern"
+    ],
+    "correct": 0,
+    "level": 6
+   },
+   {
+    "q": "Wie lautet der internationale Währungscode des Schweizer Frankens?",
+    "options": [
+     "CHF",
+     "SFR",
+     "SWF",
+     "CHE"
+    ],
+    "correct": 0,
+    "level": 6
+   },
+   {
+    "q": "In welchem Jahr fiel die Berliner Mauer?",
+    "options": [
+     "1987",
+     "1989",
+     "1991",
+     "1990"
+    ],
+    "correct": 1,
+    "level": 6
+   },
+   {
+    "q": "Wie viele Sterne hat die Flagge der Europäischen Union?",
+    "options": [
+     "10",
+     "12",
+     "15",
+     "27"
+    ],
+    "correct": 1,
+    "level": 6
+   },
+   {
+    "q": "Wie viele Geschenke werden im Lied «The Twelve Days of Christmas» insgesamt verschenkt?",
+    "options": [
+     "78",
+     "144",
+     "364",
+     "12"
+    ],
+    "correct": 2,
+    "level": 7
+   },
+   {
+    "q": "Welcher Schweizer gründete das Rote Kreuz?",
+    "options": [
+     "Henri Dunant",
+     "Guillaume-Henri Dufour",
+     "Alfred Escher",
+     "Johann Heinrich Pestalozzi"
+    ],
+    "correct": 0,
+    "level": 7
+   },
+   {
+    "q": "Wie lange braucht das Sonnenlicht ungefähr bis zur Erde?",
+    "options": [
+     "8 Sekunden",
+     "8 Minuten",
+     "8 Stunden",
+     "8 Tage"
+    ],
+    "correct": 1,
+    "level": 7
+   },
+   {
+    "q": "Welche Stadt ist berühmt für ihren Christstollen?",
+    "options": [
+     "Dresden",
+     "Köln",
+     "Bremen",
+     "Graz"
+    ],
+    "correct": 0,
+    "level": 7
+   },
+   {
+    "q": "Mit welchem Instrument wurde «Stille Nacht» bei der Uraufführung 1818 begleitet?",
+    "options": [
+     "Gitarre",
+     "Orgel",
+     "Harfe",
+     "Klavier"
+    ],
+    "correct": 0,
+    "level": 7
+   },
+   {
+    "q": "Welche Farbe haben die liturgischen Gewänder im Advent traditionell?",
+    "options": [
+     "Violett",
+     "Rot",
+     "Grün",
+     "Weiss"
+    ],
+    "correct": 0,
+    "level": 7
+   },
+   {
+    "q": "In welchem Jahr wurde die Schweiz zum modernen Bundesstaat?",
+    "options": [
+     "1291",
+     "1648",
+     "1848",
+     "1874"
+    ],
+    "correct": 2,
+    "level": 8
+   },
+   {
+    "q": "Welcher Papst führte 1582 den heutigen Kalender ein?",
+    "options": [
+     "Gregor XIII.",
+     "Gregor I.",
+     "Johannes XXIII.",
+     "Pius IX."
+    ],
+    "correct": 0,
+    "level": 8
+   },
+   {
+    "q": "Wie heisst die Heilige, deren Gedenktag am 4. Dezember ist und nach der Zweige benannt sind, die an Weihnachten blühen?",
+    "options": [
+     "Barbara",
+     "Lucia",
+     "Katharina",
+     "Agnes"
+    ],
+    "correct": 0,
+    "level": 8
+   },
+   {
+    "q": "Welcher Monat trägt im Namen die Zahl «zehn», weil er im alten römischen Kalender der zehnte war?",
+    "options": [
+     "Dezember",
+     "Oktober",
+     "November",
+     "September"
+    ],
+    "correct": 0,
+    "level": 8
+   },
+   {
+    "q": "Welches ist laut Guinness-Buch die meistverkaufte Single aller Zeiten?",
+    "options": [
+     "White Christmas",
+     "Last Christmas",
+     "All I Want for Christmas Is You",
+     "Jingle Bells"
+    ],
+    "correct": 0,
+    "level": 8
+   },
+   {
+    "q": "Welche Pflanze, die zu Weihnachten beliebt ist, stammt ursprünglich aus Mexiko?",
+    "options": [
+     "Weihnachtsstern",
+     "Mistel",
+     "Christrose",
+     "Stechpalme"
+    ],
+    "correct": 0,
+    "level": 8
+   },
+   {
+    "q": "Wer komponierte das Oratorium «Messias» mit dem berühmten «Halleluja»?",
+    "options": [
+     "Georg Friedrich Händel",
+     "Johann Sebastian Bach",
+     "Joseph Haydn",
+     "Felix Mendelssohn"
+    ],
+    "correct": 0,
+    "level": 9
+   },
+   {
+    "q": "Wer schrieb den Text von «Stille Nacht»?",
+    "options": [
+     "Joseph Mohr",
+     "Franz Xaver Gruber",
+     "Martin Luther",
+     "Paul Gerhardt"
+    ],
+    "correct": 0,
+    "level": 9
+   },
+   {
+    "q": "Welcher Reformator wirkte ab 1519 am Grossmünster in Zürich?",
+    "options": [
+     "Huldrych Zwingli",
+     "Johannes Calvin",
+     "Martin Luther",
+     "Heinrich Bullinger"
+    ],
+    "correct": 0,
+    "level": 9
+   },
+   {
+    "q": "Wer gilt als Erfinder des ersten gedruckten Adventskalenders?",
+    "options": [
+     "Gerhard Lang",
+     "Johann Hinrich Wichern",
+     "Heinrich Hoffmann",
+     "Friedrich Fröbel"
+    ],
+    "correct": 0,
+    "level": 9
+   },
+   {
+    "q": "In welchem Jahr wurde der erste elektrisch beleuchtete Weihnachtsbaum vorgestellt?",
+    "options": [
+     "1882",
+     "1902",
+     "1850",
+     "1925"
+    ],
+    "correct": 0,
+    "level": 9
+   },
+   {
+    "q": "In welchem Jahrhundert ist das Weihnachtsfest am 25. Dezember in Rom zum ersten Mal belegt?",
+    "options": [
+     "2. Jahrhundert",
+     "4. Jahrhundert",
+     "6. Jahrhundert",
+     "9. Jahrhundert"
+    ],
+    "correct": 1,
+    "level": 9
+   },
+   {
+    "q": "In welchem Schweizer Ort findet am Vorabend des Nikolaustags das berühmte «Klausjagen» mit leuchtenden Iffelen statt?",
+    "options": [
+     "Küssnacht am Rigi",
+     "Zermatt",
+     "Appenzell",
+     "Einsiedeln"
+    ],
+    "correct": 0,
+    "level": 10
+   },
+   {
+    "q": "Wie heisst der Brauch in Appenzell Ausserrhoden, bei dem «Chläuse» auch am 13. Januar unterwegs sind?",
+    "options": [
+     "Silvesterchlausen",
+     "Sechseläuten",
+     "Fasnacht",
+     "Räbeliechtli"
+    ],
+    "correct": 0,
+    "level": 10
+   },
+   {
+    "q": "Wie hoch ist die Dufourspitze?",
+    "options": [
+     "4634 m",
+     "4478 m",
+     "4810 m",
+     "4158 m"
+    ],
+    "correct": 0,
+    "level": 10
+   },
+   {
+    "q": "Welcher Evangelist berichtet von den Weisen aus dem Morgenland?",
+    "options": [
+     "Matthäus",
+     "Lukas",
+     "Markus",
+     "Johannes"
+    ],
+    "correct": 0,
+    "level": 10
+   },
+   {
+    "q": "Wie viele Strophen hatte «Stille Nacht» im Original von Joseph Mohr?",
+    "options": [
+     "3",
+     "4",
+     "6",
+     "8"
+    ],
+    "correct": 2,
+    "level": 10
+   },
+   {
+    "q": "Welches Ereignis feiert die Kirche am 2. Februar, 40 Tage nach Weihnachten?",
+    "options": [
+     "Darstellung des Herrn (Lichtmess)",
+     "Taufe Jesu",
+     "Verkündigung",
+     "Himmelfahrt"
+    ],
+    "correct": 0,
+    "level": 10
+   }
+  ]
+ },
+ "schaetzen": [
+  {
+   "q": "Wie viele Sekunden hat ein Jahr mit 365 Tagen?",
+   "answer": 31536000,
+   "unit": "Sekunden"
+  },
+  {
+   "q": "Wie viele Kilometer misst der Erdumfang am Äquator?",
+   "answer": 40075,
+   "unit": "km"
+  },
+  {
+   "q": "Wie viele Minuten hat ein Monat mit 30 Tagen?",
+   "answer": 43200,
+   "unit": "Minuten"
+  },
+  {
+   "q": "Wie hoch ist das Matterhorn?",
+   "answer": 4478,
+   "unit": "m"
+  },
+  {
+   "q": "Wie lang ist der Rhein?",
+   "answer": 1233,
+   "unit": "km"
+  },
+  {
+   "q": "Wie viele Stunden hat ein Jahr mit 365 Tagen?",
+   "answer": 8760,
+   "unit": "Stunden"
+  },
+  {
+   "q": "Wie viele Tasten hat ein normales Klavier?",
+   "answer": 88,
+   "unit": "Tasten"
+  },
+  {
+   "q": "Wie hoch ist der Eiffelturm heute inklusive Antennen?",
+   "answer": 330,
+   "unit": "m"
+  },
+  {
+   "q": "Wie weit ist der Mond im Durchschnitt von der Erde entfernt?",
+   "answer": 384400,
+   "unit": "km"
+  },
+  {
+   "q": "Wie oft schlägt ein Herz mit 70 Schlägen pro Minute an einem Tag?",
+   "answer": 100800,
+   "unit": "Schläge"
+  },
+  {
+   "q": "Wie viele Zähne hat ein Erwachsener inklusive Weisheitszähne?",
+   "answer": 32,
+   "unit": "Zähne"
+  },
+  {
+   "q": "Wie lang ist der Gotthard-Basistunnel?",
+   "answer": 57,
+   "unit": "km"
+  },
+  {
+   "q": "Wie gross ist die Fläche der Schweiz?",
+   "answer": 41285,
+   "unit": "km²"
+  },
+  {
+   "q": "Wie heiss ist die Oberfläche der Sonne ungefähr?",
+   "answer": 5500,
+   "unit": "°C"
+  },
+  {
+   "q": "In welchem Jahr wurde das Rote Kreuz gegründet?",
+   "answer": 1863,
+   "unit": ""
+  },
+  {
+   "q": "Wie lang ist der Zürichsee ungefähr?",
+   "answer": 40,
+   "unit": "km"
+  },
+  {
+   "q": "Wie tief ist der Zürichsee an der tiefsten Stelle?",
+   "answer": 136,
+   "unit": "m"
+  },
+  {
+   "q": "Wie hoch ist der Säntis?",
+   "answer": 2502,
+   "unit": "m"
+  },
+  {
+   "q": "Wie viele Kilometer legt Licht in einer Sekunde zurück?",
+   "answer": 299792,
+   "unit": "km"
+  },
+  {
+   "q": "Wie viele Mitgliedstaaten haben die Vereinten Nationen?",
+   "answer": 193,
+   "unit": "Staaten"
+  },
+  {
+   "q": "Wie weit ist es in Luftlinie von Zürich nach Bern?",
+   "answer": 95,
+   "unit": "km"
+  },
+  {
+   "q": "In welchem Jahr wurde der Gotthard-Strassentunnel eröffnet?",
+   "answer": 1980,
+   "unit": ""
+  },
+  {
+   "q": "Wie viele Kalorien haben 100 g Milchschokolade ungefähr?",
+   "answer": 535,
+   "unit": "kcal"
+  },
+  {
+   "q": "Wie viele Felder hat ein Schachbrett?",
+   "answer": 64,
+   "unit": "Felder"
+  },
+  {
+   "q": "Wie viele Karten hat ein Jassspiel?",
+   "answer": 36,
+   "unit": "Karten"
+  },
+  {
+   "q": "Wie viele Liter Blut hat ein erwachsener Mensch ungefähr?",
+   "answer": 5,
+   "unit": "Liter"
+  },
+  {
+   "q": "Wie lang ist ein Marathon?",
+   "answer": 42.195,
+   "unit": "km"
+  },
+  {
+   "q": "Wie viele Bücher hat die Bibel (evangelische Zählung)?",
+   "answer": 66,
+   "unit": "Bücher"
+  },
+  {
+   "q": "Wie viele Psalmen gibt es in der Bibel?",
+   "answer": 150,
+   "unit": "Psalmen"
+  },
+  {
+   "q": "Wie viele Kapitel hat das Lukasevangelium?",
+   "answer": 24,
+   "unit": "Kapitel"
+  },
+  {
+   "q": "Wie lang ist die Chinesische Mauer mit allen Abschnitten (Vermessung 2012)?",
+   "answer": 21196,
+   "unit": "km"
+  },
+  {
+   "q": "Wie hoch ist der Burj Khalifa in Dubai?",
+   "answer": 828,
+   "unit": "m"
+  },
+  {
+   "q": "Wie viele Sekunden hat ein Tag?",
+   "answer": 86400,
+   "unit": "Sekunden"
+  },
+  {
+   "q": "Wie lang ist ein Fussballfeld für internationale Spiele (Empfehlung FIFA)?",
+   "answer": 105,
+   "unit": "m"
+  },
+  {
+   "q": "Wie kalt ist der absolute Nullpunkt?",
+   "answer": -273.15,
+   "unit": "°C"
+  },
+  {
+   "q": "Wie viele Strassenkilometer sind es ungefähr von Zürich nach Genf?",
+   "answer": 280,
+   "unit": "km"
+  },
+  {
+   "q": "Wie viele Atemzüge macht ein Erwachsener in Ruhe ungefähr pro Minute?",
+   "answer": 15,
+   "unit": "Atemzüge"
+  },
+  {
+   "q": "Wie viel wiegt ein Schweizer Fünfliber?",
+   "answer": 13.2,
+   "unit": "g"
+  },
+  {
+   "q": "Wie hoch ist der Gipfel Pilatus-Esel?",
+   "answer": 2118,
+   "unit": "m"
+  },
+  {
+   "q": "Wie viele Minuten hat eine Woche?",
+   "answer": 10080,
+   "unit": "Minuten"
+  },
+  {
+   "q": "Unsere Frage: Wie viele Lichter hat unser Christbaum? (Lösung vorher in der Regie eintragen)",
+   "answer": 0,
+   "unit": "Lichter"
+  },
+  {
+   "q": "Unsere Frage: Wie viele Geschenke liegen unter dem Baum? (Lösung vorher in der Regie eintragen)",
+   "answer": 0,
+   "unit": "Geschenke"
+  }
+ ],
+ "tabu": [
+  {
+   "q": "Weihnachtsbaum",
+   "taboo": [
+    "Tanne",
+    "Kugeln",
+    "grün",
+    "Geschenke"
+   ]
+  },
+  {
+   "q": "Krippe",
+   "taboo": [
+    "Jesus",
+    "Stall",
+    "Maria",
+    "Josef"
+   ]
+  },
+  {
+   "q": "Schneemann",
+   "taboo": [
+    "Schnee",
+    "Karotte",
+    "Winter",
+    "bauen"
+   ]
+  },
+  {
+   "q": "Fondue Chinoise",
+   "taboo": [
+    "Fleisch",
+    "Brühe",
+    "Gabel",
+    "Saucen"
+   ]
+  },
+  {
+   "q": "Samichlaus",
+   "taboo": [
+    "Bart",
+    "rot",
+    "Schmutzli",
+    "6. Dezember"
+   ]
+  },
+  {
+   "q": "Adventskranz",
+   "taboo": [
+    "Kerzen",
+    "vier",
+    "Sonntag",
+    "Tannenzweige"
+   ]
+  },
+  {
+   "q": "Rentier",
+   "taboo": [
+    "Schlitten",
+    "Rudolph",
+    "Nase",
+    "Geweih"
+   ]
+  },
+  {
+   "q": "Lebkuchen",
+   "taboo": [
+    "Gewürz",
+    "Herz",
+    "Honig",
+    "backen"
+   ]
+  },
+  {
+   "q": "Glühwein",
+   "taboo": [
+    "warm",
+    "Wein",
+    "Zimt",
+    "Markt"
+   ]
+  },
+  {
+   "q": "Engel",
+   "taboo": [
+    "Flügel",
+    "Himmel",
+    "Gabriel",
+    "weiss"
+   ]
+  },
+  {
+   "q": "Stern von Bethlehem",
+   "taboo": [
+    "Himmel",
+    "leuchten",
+    "Weise",
+    "folgen"
+   ]
+  },
+  {
+   "q": "Geschenkpapier",
+   "taboo": [
+    "einpacken",
+    "Schleife",
+    "bunt",
+    "Schere"
+   ]
+  },
+  {
+   "q": "Christkind",
+   "taboo": [
+    "Geschenke",
+    "Engel",
+    "bringen",
+    "Kind"
+   ]
+  },
+  {
+   "q": "Weihnachtsmarkt",
+   "taboo": [
+    "Stände",
+    "Glühwein",
+    "Zürich",
+    "Lichter"
+   ]
+  },
+  {
+   "q": "Mailänderli",
+   "taboo": [
+    "Guetzli",
+    "Butter",
+    "ausstechen",
+    "Eigelb"
+   ]
+  },
+  {
+   "q": "Schlitten",
+   "taboo": [
+    "Schnee",
+    "fahren",
+    "Hügel",
+    "Kufen"
+   ]
+  },
+  {
+   "q": "Mistelzweig",
+   "taboo": [
+    "küssen",
+    "Pflanze",
+    "hängen",
+    "Tür"
+   ]
+  },
+  {
+   "q": "Kamin",
+   "taboo": [
+    "Feuer",
+    "Holz",
+    "Rauch",
+    "warm"
+   ]
+  },
+  {
+   "q": "Schneeflocke",
+   "taboo": [
+    "weiss",
+    "kalt",
+    "Kristall",
+    "fallen"
+   ]
+  },
+  {
+   "q": "Lametta",
+   "taboo": [
+    "glitzern",
+    "Baum",
+    "silbern",
+    "Fäden"
+   ]
+  },
+  {
+   "q": "Adventskalender",
+   "taboo": [
+    "Türchen",
+    "24",
+    "Schokolade",
+    "öffnen"
+   ]
+  },
+  {
+   "q": "Hirten",
+   "taboo": [
+    "Schafe",
+    "Feld",
+    "Engel",
+    "Herde"
+   ]
+  },
+  {
+   "q": "Heilige Drei Könige",
+   "taboo": [
+    "Gold",
+    "Weihrauch",
+    "Myrrhe",
+    "Stern"
+   ]
+  },
+  {
+   "q": "Weihnachtsgeschichte",
+   "taboo": [
+    "Lukas",
+    "Bibel",
+    "Jesus",
+    "vorlesen"
+   ]
+  },
+  {
+   "q": "Kerze",
+   "taboo": [
+    "Wachs",
+    "Docht",
+    "Flamme",
+    "anzünden"
+   ]
+  },
+  {
+   "q": "Zimtstern",
+   "taboo": [
+    "Guetzli",
+    "Glasur",
+    "Mandeln",
+    "Stern"
+   ]
+  },
+  {
+   "q": "Nussknacker",
+   "taboo": [
+    "Nüsse",
+    "Holzfigur",
+    "Ballett",
+    "Tschaikowski"
+   ]
+  },
+  {
+   "q": "Skifahren",
+   "taboo": [
+    "Piste",
+    "Schnee",
+    "Lift",
+    "Berg"
+   ]
+  },
+  {
+   "q": "Eislaufen",
+   "taboo": [
+    "Schlittschuhe",
+    "Eis",
+    "Pirouette",
+    "Halle"
+   ]
+  },
+  {
+   "q": "Weihnachtslied",
+   "taboo": [
+    "singen",
+    "Stille Nacht",
+    "Musik",
+    "Chor"
+   ]
+  },
+  {
+   "q": "Bescherung",
+   "taboo": [
+    "Geschenke",
+    "auspacken",
+    "Abend",
+    "Baum"
+   ]
+  },
+  {
+   "q": "Tannenzapfen",
+   "taboo": [
+    "Baum",
+    "Wald",
+    "braun",
+    "Samen"
+   ]
+  },
+  {
+   "q": "Lichterkette",
+   "taboo": [
+    "Strom",
+    "leuchten",
+    "Lampen",
+    "Baum"
+   ]
+  },
+  {
+   "q": "Schokolade",
+   "taboo": [
+    "süss",
+    "Kakao",
+    "braun",
+    "Tafel"
+   ]
+  },
+  {
+   "q": "Weihnachtsessen",
+   "taboo": [
+    "Familie",
+    "Tisch",
+    "Braten",
+    "Fest"
+   ]
+  },
+  {
+   "q": "Heiligabend",
+   "taboo": [
+    "24.",
+    "Dezember",
+    "Abend",
+    "Feier"
+   ]
+  },
+  {
+   "q": "Silvester",
+   "taboo": [
+    "Feuerwerk",
+    "Jahr",
+    "Mitternacht",
+    "Neujahr"
+   ]
+  },
+  {
+   "q": "Handschuhe",
+   "taboo": [
+    "Hände",
+    "warm",
+    "Finger",
+    "Wolle"
+   ]
+  },
+  {
+   "q": "Mütze",
+   "taboo": [
+    "Kopf",
+    "Wolle",
+    "warm",
+    "Bommel"
+   ]
+  },
+  {
+   "q": "Schal",
+   "taboo": [
+    "Hals",
+    "Wolle",
+    "warm",
+    "stricken"
+   ]
+  },
+  {
+   "q": "Iglu",
+   "taboo": [
+    "Eis",
+    "Haus",
+    "Schnee",
+    "Inuit"
+   ]
+  },
+  {
+   "q": "Eiszapfen",
+   "taboo": [
+    "Dach",
+    "hängen",
+    "gefroren",
+    "spitz"
+   ]
+  },
+  {
+   "q": "Schneeballschlacht",
+   "taboo": [
+    "werfen",
+    "Schnee",
+    "Kugel",
+    "Spass"
+   ]
+  },
+  {
+   "q": "Tee",
+   "taboo": [
+    "heiss",
+    "Kanne",
+    "trinken",
+    "Beutel"
+   ]
+  },
+  {
+   "q": "Fondue",
+   "taboo": [
+    "Käse",
+    "Brot",
+    "Caquelon",
+    "Gabel"
+   ]
+  },
+  {
+   "q": "Raclette",
+   "taboo": [
+    "Käse",
+    "Kartoffeln",
+    "schmelzen",
+    "Pfännchen"
+   ]
+  },
+  {
+   "q": "Bibel",
+   "taboo": [
+    "Buch",
+    "Gott",
+    "Testament",
+    "lesen"
+   ]
+  },
+  {
+   "q": "Gebet",
+   "taboo": [
+    "beten",
+    "Gott",
+    "Hände",
+    "Amen"
+   ]
+  },
+  {
+   "q": "Kirche",
+   "taboo": [
+    "Gottesdienst",
+    "Glocken",
+    "Pfarrer",
+    "Turm"
+   ]
+  },
+  {
+   "q": "Glocke",
+   "taboo": [
+    "läuten",
+    "Kirche",
+    "Klang",
+    "Turm"
+   ]
+  },
+  {
+   "q": "Weihnachtsstern",
+   "taboo": [
+    "Pflanze",
+    "rot",
+    "Blätter",
+    "Mexiko"
+   ]
+  },
+  {
+   "q": "Christbaumständer",
+   "taboo": [
+    "Baum",
+    "Wasser",
+    "halten",
+    "Fuss"
+   ]
+  },
+  {
+   "q": "Wunschzettel",
+   "taboo": [
+    "schreiben",
+    "Geschenke",
+    "Liste",
+    "Christkind"
+   ]
+  },
+  {
+   "q": "Pyjama",
+   "taboo": [
+    "schlafen",
+    "Nacht",
+    "Bett",
+    "Anzug"
+   ]
+  },
+  {
+   "q": "Gans",
+   "taboo": [
+    "Vogel",
+    "Braten",
+    "Federn",
+    "Ente"
+   ]
+  },
+  {
+   "q": "Weihnachtsfilm",
+   "taboo": [
+    "Fernseher",
+    "Netflix",
+    "schauen",
+    "Kino"
+   ]
+  },
+  {
+   "q": "Familienfoto",
+   "taboo": [
+    "Kamera",
+    "lächeln",
+    "alle",
+    "Bild"
+   ]
+  },
+  {
+   "q": "Winterjacke",
+   "taboo": [
+    "warm",
+    "anziehen",
+    "Kälte",
+    "Reissverschluss"
+   ]
+  },
+  {
+   "q": "Schneeschaufel",
+   "taboo": [
+    "Schnee",
+    "räumen",
+    "Weg",
+    "Werkzeug"
+   ]
+  },
+  {
+   "q": "Gondelbahn",
+   "taboo": [
+    "Berg",
+    "Seil",
+    "Kabine",
+    "hinauf"
+   ]
+  },
+  {
+   "q": "Wintersonne",
+   "taboo": [
+    "Licht",
+    "Himmel",
+    "warm",
+    "scheinen"
+   ]
+  },
+  {
+   "q": "Neujahrsvorsatz",
+   "taboo": [
+    "Silvester",
+    "Plan",
+    "Jahr",
+    "vornehmen"
+   ]
+  },
+  {
+   "q": "Geschenkband",
+   "taboo": [
+    "Schleife",
+    "binden",
+    "Paket",
+    "Farbe"
+   ]
+  },
+  {
+   "q": "Zimt",
+   "taboo": [
+    "Gewürz",
+    "braun",
+    "Stange",
+    "Duft"
+   ]
+  },
+  {
+   "q": "Mandarine",
+   "taboo": [
+    "Frucht",
+    "orange",
+    "schälen",
+    "Samichlaus"
+   ]
+  },
+  {
+   "q": "Erdnüsse",
+   "taboo": [
+    "Schale",
+    "knacken",
+    "Samichlaus",
+    "Nuss"
+   ]
+  },
+  {
+   "q": "Grittibänz",
+   "taboo": [
+    "Teig",
+    "Mann",
+    "Samichlaus",
+    "backen"
+   ]
+  },
+  {
+   "q": "Weihnachtskarte",
+   "taboo": [
+    "Post",
+    "schreiben",
+    "Grüsse",
+    "Briefkasten"
+   ]
+  },
+  {
+   "q": "Laterne",
+   "taboo": [
+    "Licht",
+    "tragen",
+    "Kerze",
+    "Umzug"
+   ]
+  },
+  {
+   "q": "Berghütte",
+   "taboo": [
+    "Holz",
+    "Alpen",
+    "übernachten",
+    "Hütte"
+   ]
+  },
+  {
+   "q": "Lawine",
+   "taboo": [
+    "Schnee",
+    "Berg",
+    "Gefahr",
+    "rutschen"
+   ]
+  },
+  {
+   "q": "Nordpol",
+   "taboo": [
+    "Norden",
+    "Eis",
+    "Weihnachtsmann",
+    "Arktis"
+   ]
+  },
+  {
+   "q": "Elfen",
+   "taboo": [
+    "Helfer",
+    "Weihnachtsmann",
+    "klein",
+    "Ohren"
+   ]
+  },
+  {
+   "q": "Pinguin",
+   "taboo": [
+    "Vogel",
+    "schwarz",
+    "Eis",
+    "watscheln"
+   ]
+  },
+  {
+   "q": "Eisbär",
+   "taboo": [
+    "weiss",
+    "Arktis",
+    "Bär",
+    "Eis"
+   ]
+  },
+  {
+   "q": "Uhr",
+   "taboo": [
+    "Zeit",
+    "Zeiger",
+    "ticken",
+    "Stunde"
+   ]
+  },
+  {
+   "q": "Mitternacht",
+   "taboo": [
+    "12",
+    "Uhr",
+    "Nacht",
+    "Null"
+   ]
+  },
+  {
+   "q": "Schlüssel",
+   "taboo": [
+    "Schloss",
+    "öffnen",
+    "Tür",
+    "Bund"
+   ]
+  },
+  {
+   "q": "Zug",
+   "taboo": [
+    "Bahn",
+    "Schienen",
+    "SBB",
+    "fahren"
+   ]
+  },
+  {
+   "q": "Feuerwerk",
+   "taboo": [
+    "Raketen",
+    "Silvester",
+    "knallen",
+    "Himmel"
+   ]
+  }
+ ],
+ "bibelquiz": [
+  {
+   "q": "In welcher Stadt wurde Jesus geboren?",
+   "options": [
+    "Nazareth",
+    "Bethlehem",
+    "Jerusalem",
+    "Kapernaum"
+   ],
+   "correct": 1,
+   "ref": "Lukas 2,4–7",
+   "level": 1
+  },
+  {
+   "q": "Wie hiess die Mutter von Jesus?",
+   "options": [
+    "Maria",
+    "Martha",
+    "Elisabeth",
+    "Anna"
+   ],
+   "correct": 0,
+   "ref": "Lukas 1,26–31",
+   "level": 1
+  },
+  {
+   "q": "Wohin legte Maria das neugeborene Kind?",
+   "options": [
+    "In eine Wiege",
+    "In eine Krippe",
+    "In ein Bett",
+    "In einen Korb"
+   ],
+   "correct": 1,
+   "ref": "Lukas 2,7",
+   "level": 1
+  },
+  {
+   "q": "Wem erschienen in der Heiligen Nacht Engel auf dem Feld?",
+   "options": [
+    "Fischern",
+    "Hirten",
+    "Soldaten",
+    "Händlern"
+   ],
+   "correct": 1,
+   "ref": "Lukas 2,8–9",
+   "level": 1
+  },
+  {
+   "q": "Welche drei Gaben brachten die Weisen?",
+   "options": [
+    "Gold, Weihrauch, Myrrhe",
+    "Gold, Silber, Bronze",
+    "Brot, Wein, Öl",
+    "Wolle, Leinen, Seide"
+   ],
+   "correct": 0,
+   "ref": "Matthäus 2,11",
+   "level": 1
+  },
+  {
+   "q": "Wer baute die Arche?",
+   "options": [
+    "Mose",
+    "Noah",
+    "Abraham",
+    "David"
+   ],
+   "correct": 1,
+   "ref": "1. Mose 6,13–14",
+   "level": 1
+  },
+  {
+   "q": "Wer besiegte den Riesen Goliat?",
+   "options": [
+    "Saul",
+    "Samson",
+    "David",
+    "Jonathan"
+   ],
+   "correct": 2,
+   "ref": "1. Samuel 17,49–50",
+   "level": 1
+  },
+  {
+   "q": "Wer wurde von einem grossen Fisch verschluckt?",
+   "options": [
+    "Jona",
+    "Petrus",
+    "Elia",
+    "Daniel"
+   ],
+   "correct": 0,
+   "ref": "Jona 2,1",
+   "level": 1
+  },
+  {
+   "q": "Wie viele Jünger berief Jesus in den engeren Kreis?",
+   "options": [
+    "7",
+    "10",
+    "12",
+    "40"
+   ],
+   "correct": 2,
+   "ref": "Markus 3,14",
+   "level": 1
+  },
+  {
+   "q": "Wer führte das Volk Israel aus Ägypten?",
+   "options": [
+    "Josua",
+    "Mose",
+    "Aaron",
+    "Josef"
+   ],
+   "correct": 1,
+   "ref": "2. Mose 3,10",
+   "level": 1
+  },
+  {
+   "q": "In wie vielen Tagen erschuf Gott laut Schöpfungsbericht die Welt, bevor er ruhte?",
+   "options": [
+    "5",
+    "6",
+    "7",
+    "10"
+   ],
+   "correct": 1,
+   "ref": "1. Mose 2,2",
+   "level": 1
+  },
+  {
+   "q": "Welches Gebet lehrte Jesus seine Jünger?",
+   "options": [
+    "Das Unservater",
+    "Das Ave Maria",
+    "Das Glaubensbekenntnis",
+    "Den Psalm 23"
+   ],
+   "correct": 0,
+   "ref": "Matthäus 6,9–13",
+   "level": 1
+  },
+  {
+   "q": "Wer verriet Jesus?",
+   "options": [
+    "Petrus",
+    "Judas",
+    "Thomas",
+    "Johannes"
+   ],
+   "correct": 1,
+   "ref": "Matthäus 26,47–49",
+   "level": 1
+  },
+  {
+   "q": "Was feiern Christen an Ostern?",
+   "options": [
+    "Die Geburt Jesu",
+    "Die Auferstehung Jesu",
+    "Die Taufe Jesu",
+    "Den Heiligen Geist"
+   ],
+   "correct": 1,
+   "ref": "Matthäus 28,5–6",
+   "level": 1
+  },
+  {
+   "q": "Was feiern Christen an Pfingsten?",
+   "options": [
+    "Die Himmelfahrt",
+    "Die Sendung des Heiligen Geistes",
+    "Das letzte Abendmahl",
+    "Die Geburt Jesu"
+   ],
+   "correct": 1,
+   "ref": "Apostelgeschichte 2,1–4",
+   "level": 1
+  },
+  {
+   "q": "Wie hiess der Mann von Maria?",
+   "options": [
+    "Josef",
+    "Zacharias",
+    "Joachim",
+    "Johannes"
+   ],
+   "correct": 0,
+   "ref": "Matthäus 1,18–19",
+   "level": 1
+  },
+  {
+   "q": "Welcher Engel kündigte Maria die Geburt Jesu an?",
+   "options": [
+    "Michael",
+    "Raphael",
+    "Gabriel",
+    "Uriel"
+   ],
+   "correct": 2,
+   "ref": "Lukas 1,26–27",
+   "level": 2
+  },
+  {
+   "q": "Welcher Kaiser ordnete die Volkszählung zur Zeit der Geburt Jesu an?",
+   "options": [
+    "Nero",
+    "Augustus",
+    "Tiberius",
+    "Julius Caesar"
+   ],
+   "correct": 1,
+   "ref": "Lukas 2,1",
+   "level": 2
+  },
+  {
+   "q": "Welcher König wollte das neugeborene Kind töten lassen?",
+   "options": [
+    "Herodes",
+    "Pilatus",
+    "Saul",
+    "Salomo"
+   ],
+   "correct": 0,
+   "ref": "Matthäus 2,16",
+   "level": 2
+  },
+  {
+   "q": "Wohin floh die Familie Jesu vor Herodes?",
+   "options": [
+    "Nach Rom",
+    "Nach Ägypten",
+    "Nach Babylon",
+    "Nach Damaskus"
+   ],
+   "correct": 1,
+   "ref": "Matthäus 2,13–14",
+   "level": 2
+  },
+  {
+   "q": "In welcher Stadt wuchs Jesus auf?",
+   "options": [
+    "Bethlehem",
+    "Nazareth",
+    "Jericho",
+    "Kana"
+   ],
+   "correct": 1,
+   "ref": "Lukas 2,39–40",
+   "level": 2
+  },
+  {
+   "q": "Wer taufte Jesus im Jordan?",
+   "options": [
+    "Petrus",
+    "Johannes der Täufer",
+    "Paulus",
+    "Andreas"
+   ],
+   "correct": 1,
+   "ref": "Markus 1,9",
+   "level": 2
+  },
+  {
+   "q": "Was war das erste Wunder Jesu laut Johannesevangelium?",
+   "options": [
+    "Brotvermehrung",
+    "Wasser zu Wein in Kana",
+    "Heilung eines Blinden",
+    "Gang über das Wasser"
+   ],
+   "correct": 1,
+   "ref": "Johannes 2,1–11",
+   "level": 2
+  },
+  {
+   "q": "Wie viele Menschen (Männer) wurden bei der Speisung mit fünf Broten und zwei Fischen satt?",
+   "options": [
+    "500",
+    "1000",
+    "5000",
+    "12 000"
+   ],
+   "correct": 2,
+   "ref": "Matthäus 14,21",
+   "level": 2
+  },
+  {
+   "q": "Welcher Jünger verleugnete Jesus dreimal?",
+   "options": [
+    "Johannes",
+    "Petrus",
+    "Jakobus",
+    "Thomas"
+   ],
+   "correct": 1,
+   "ref": "Lukas 22,54–62",
+   "level": 2
+  },
+  {
+   "q": "Welcher Jünger zweifelte an der Auferstehung, bis er die Wunden sah?",
+   "options": [
+    "Thomas",
+    "Philippus",
+    "Matthäus",
+    "Andreas"
+   ],
+   "correct": 0,
+   "ref": "Johannes 20,24–28",
+   "level": 2
+  },
+  {
+   "q": "Wie hiessen die beiden ersten Menschen?",
+   "options": [
+    "Kain und Abel",
+    "Adam und Eva",
+    "Abraham und Sara",
+    "Isaak und Rebekka"
+   ],
+   "correct": 1,
+   "ref": "1. Mose 3,20",
+   "level": 2
+  },
+  {
+   "q": "Wie viele Gebote empfing Mose auf dem Berg Sinai?",
+   "options": [
+    "7",
+    "10",
+    "12",
+    "15"
+   ],
+   "correct": 1,
+   "ref": "2. Mose 20,1–17",
+   "level": 2
+  },
+  {
+   "q": "Wer war der älteste Mensch der Bibel?",
+   "options": [
+    "Noah",
+    "Methusalem",
+    "Abraham",
+    "Adam"
+   ],
+   "correct": 1,
+   "ref": "1. Mose 5,27",
+   "level": 2
+  },
+  {
+   "q": "In welchem Gleichnis kehrt ein Sohn nach Hause zurück und wird mit einem Fest empfangen?",
+   "options": [
+    "Vom verlorenen Sohn",
+    "Vom Sämann",
+    "Vom barmherzigen Samariter",
+    "Von den Talenten"
+   ],
+   "correct": 0,
+   "ref": "Lukas 15,11–32",
+   "level": 2
+  },
+  {
+   "q": "Welcher Mann half im Gleichnis dem Überfallenen am Wegrand?",
+   "options": [
+    "Ein Priester",
+    "Ein Levit",
+    "Ein Samariter",
+    "Ein Römer"
+   ],
+   "correct": 2,
+   "ref": "Lukas 10,30–37",
+   "level": 2
+  },
+  {
+   "q": "Wie beginnt Psalm 23?",
+   "options": [
+    "«Der Herr ist mein Hirte»",
+    "«Lobe den Herrn, meine Seele»",
+    "«Ich hebe meine Augen auf»",
+    "«Gott ist unsre Zuversicht»"
+   ],
+   "correct": 0,
+   "ref": "Psalm 23,1",
+   "level": 2
+  },
+  {
+   "q": "Wer wurde in die Löwengrube geworfen?",
+   "options": [
+    "Daniel",
+    "Jeremia",
+    "Elia",
+    "Josef"
+   ],
+   "correct": 0,
+   "ref": "Daniel 6,17",
+   "level": 2
+  },
+  {
+   "q": "Wie hiess die Frau von Abraham?",
+   "options": [
+    "Rahel",
+    "Sara",
+    "Lea",
+    "Ruth"
+   ],
+   "correct": 1,
+   "ref": "1. Mose 17,15",
+   "level": 2
+  },
+  {
+   "q": "Welcher Prophet kündigte an: «Denn uns ist ein Kind geboren»?",
+   "options": [
+    "Jesaja",
+    "Jeremia",
+    "Hesekiel",
+    "Amos"
+   ],
+   "correct": 0,
+   "ref": "Jesaja 9,5",
+   "level": 3
+  },
+  {
+   "q": "Welcher Prophet nannte Bethlehem als Geburtsort des Herrschers?",
+   "options": [
+    "Micha",
+    "Hosea",
+    "Joel",
+    "Maleachi"
+   ],
+   "correct": 0,
+   "ref": "Micha 5,1",
+   "level": 3
+  },
+  {
+   "q": "Wie hiess der alte Mann, der das Jesuskind im Tempel in die Arme nahm?",
+   "options": [
+    "Simeon",
+    "Zacharias",
+    "Eli",
+    "Nikodemus"
+   ],
+   "correct": 0,
+   "ref": "Lukas 2,25–28",
+   "level": 3
+  },
+  {
+   "q": "Wie hiess die Prophetin, die im Tempel das Jesuskind sah?",
+   "options": [
+    "Hanna",
+    "Debora",
+    "Mirjam",
+    "Hulda"
+   ],
+   "correct": 0,
+   "ref": "Lukas 2,36–38",
+   "level": 3
+  },
+  {
+   "q": "Wie hiess der Vater von Johannes dem Täufer?",
+   "options": [
+    "Zacharias",
+    "Josef",
+    "Simeon",
+    "Jakob"
+   ],
+   "correct": 0,
+   "ref": "Lukas 1,13",
+   "level": 3
+  },
+  {
+   "q": "Welches Evangelium beginnt mit «Im Anfang war das Wort»?",
+   "options": [
+    "Matthäus",
+    "Markus",
+    "Lukas",
+    "Johannes"
+   ],
+   "correct": 3,
+   "ref": "Johannes 1,1",
+   "level": 3
+  },
+  {
+   "q": "Wie alt war Jesus laut Lukas, als er im Tempel mit den Lehrern sprach?",
+   "options": [
+    "8",
+    "12",
+    "15",
+    "30"
+   ],
+   "correct": 1,
+   "ref": "Lukas 2,42–46",
+   "level": 3
+  },
+  {
+   "q": "Wie alt war Jesus ungefähr, als er öffentlich zu wirken begann?",
+   "options": [
+    "20",
+    "25",
+    "30",
+    "40"
+   ],
+   "correct": 2,
+   "ref": "Lukas 3,23",
+   "level": 3
+  },
+  {
+   "q": "Welcher Zöllner stieg auf einen Baum, um Jesus zu sehen?",
+   "options": [
+    "Zachäus",
+    "Matthäus",
+    "Levi",
+    "Bartimäus"
+   ],
+   "correct": 0,
+   "ref": "Lukas 19,1–4",
+   "level": 3
+  },
+  {
+   "q": "Wie hiess der Bruder von Mose?",
+   "options": [
+    "Aaron",
+    "Josua",
+    "Kaleb",
+    "Levi"
+   ],
+   "correct": 0,
+   "ref": "2. Mose 4,14",
+   "level": 3
+  },
+  {
+   "q": "Welches Buch ist das letzte der Bibel?",
+   "options": [
+    "Offenbarung",
+    "Maleachi",
+    "Judas",
+    "Apostelgeschichte"
+   ],
+   "correct": 0,
+   "ref": "Offenbarung 22,21",
+   "level": 3
+  },
+  {
+   "q": "Wohin war Saulus (Paulus) unterwegs, als ihm Jesus in einem hellen Licht begegnete?",
+   "options": [
+    "Nach Damaskus",
+    "Nach Antiochia",
+    "Nach Korinth",
+    "Nach Ephesus"
+   ],
+   "correct": 0,
+   "ref": "Apostelgeschichte 9,3",
+   "level": 3
+  },
+  {
+   "q": "Welche Frau sagte zu ihrer Schwiegermutter: «Wo du hingehst, da will ich auch hingehen»?",
+   "options": [
+    "Ruth",
+    "Esther",
+    "Naomi",
+    "Rebekka"
+   ],
+   "correct": 0,
+   "ref": "Ruth 1,16",
+   "level": 3
+  },
+  {
+   "q": "Wie heisst der Abschnitt in Matthäus 5–7 mit den Seligpreisungen?",
+   "options": [
+    "Bergpredigt",
+    "Feldrede",
+    "Abschiedsrede",
+    "Endzeitrede"
+   ],
+   "correct": 0,
+   "ref": "Matthäus 5,1–12",
+   "level": 3
+  },
+  {
+   "q": "Was riefen die Engel den Hirten zu?",
+   "options": [
+    "«Ehre sei Gott in der Höhe»",
+    "«Halleluja, der Herr ist auferstanden»",
+    "«Heilig, heilig, heilig»",
+    "«Hosianna dem Sohn Davids»"
+   ],
+   "correct": 0,
+   "ref": "Lukas 2,14",
+   "level": 3
+  },
+  {
+   "q": "Welche Namen gibt Jesaja dem verheissenen Kind unter anderem?",
+   "options": [
+    "Wunder-Rat, Gott-Held, Ewig-Vater, Friede-Fürst",
+    "Löwe, Lamm, Stern, Licht",
+    "König, Priester, Prophet, Richter",
+    "Hirte, Fels, Burg, Schild"
+   ],
+   "correct": 0,
+   "ref": "Jesaja 9,5",
+   "level": 3
+  }
+ ],
+ "fuenf_sekunden": [
+  "Nenne drei Weihnachtslieder.",
+  "Nenne drei Fondue-Chinoise-Saucen.",
+  "Nenne drei Personen aus der Bibel.",
+  "Nenne drei Dinge, die man im Schnee machen kann.",
+  "Nenne drei Sorten Weihnachtsguetzli.",
+  "Nenne drei Schweizer Kantone.",
+  "Nenne drei Dinge, die an einem Christbaum hängen.",
+  "Nenne drei Rentiere des Weihnachtsmanns.",
+  "Nenne drei Wintersportarten.",
+  "Nenne drei Schweizer Berge.",
+  "Nenne drei Dinge, die man an Silvester macht.",
+  "Nenne drei Bücher der Bibel.",
+  "Nenne drei Käsesorten.",
+  "Nenne drei Weihnachtsfilme.",
+  "Nenne drei Dinge, die rot sind.",
+  "Nenne drei Gewürze.",
+  "Nenne drei Tiere, die im Winter schlafen.",
+  "Nenne drei Länder in Europa.",
+  "Nenne drei Musikinstrumente.",
+  "Nenne drei Dinge, die in einen Koffer gehören.",
+  "Nenne drei Jünger von Jesus.",
+  "Nenne drei Schweizer Seen.",
+  "Nenne drei Dinge, die man auf einem Weihnachtsmarkt kaufen kann.",
+  "Nenne drei Getränke, die man heiss trinkt.",
+  "Nenne drei Farben auf Weihnachtskugeln.",
+  "Nenne drei Dinge mit Rädern.",
+  "Nenne drei Schweizer Städte.",
+  "Nenne drei Sorten Schokolade.",
+  "Nenne drei Dinge, die man in der Küche braucht.",
+  "Nenne drei Sportarten mit Ball.",
+  "Nenne drei Vögel.",
+  "Nenne drei Dinge, die leuchten.",
+  "Nenne drei Fächer in der Schule.",
+  "Nenne drei Berufe.",
+  "Nenne drei Frühstücksspeisen.",
+  "Nenne drei Dinge, die man am Strand findet.",
+  "Nenne drei Tiere im Stall.",
+  "Nenne drei Dinge, die kalt sind.",
+  "Nenne drei Brettspiele oder Kartenspiele.",
+  "Nenne drei Früchte.",
+  "Nenne drei Gemüsesorten.",
+  "Nenne drei Hauptstädte.",
+  "Nenne drei Dinge, die man verschenken kann.",
+  "Nenne drei Kleidungsstücke für den Winter.",
+  "Nenne drei Märchen.",
+  "Nenne drei Planeten.",
+  "Nenne drei Automarken.",
+  "Nenne drei Dinge, die man im Badezimmer findet.",
+  "Nenne drei Engel oder Figuren aus der Weihnachtsgeschichte.",
+  "Nenne drei Feiertage im Jahr.",
+  "Nenne drei Dinge, die süss sind.",
+  "Nenne drei Tiere mit Fell.",
+  "Nenne drei Sachen, die man mit Papier machen kann.",
+  "Nenne drei Dinge, die ticken oder klingeln.",
+  "Nenne drei Pizzabeläge.",
+  "Nenne drei Apps auf dem Handy.",
+  "Nenne drei Dinge, die man im Wald findet.",
+  "Nenne drei Länder, in denen es schneit.",
+  "Nenne drei Gegenstände aus Holz.",
+  "Nenne drei Dinge, für die du dankbar bist."
+ ]
+}

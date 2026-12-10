@@ -85,7 +85,7 @@ function secHeaders(req, res) {
   if (req.socket.encrypted || req.headers['x-forwarded-proto'] === 'https') { res.setHeader('Strict-Transport-Security', 'max-age=15552000'); res.setHeader('Cross-Origin-Opener-Policy', 'same-origin'); }
 }
 const UPLOAD_EXT = new Set(['.mp3', '.m4a', '.aac', '.wav', '.ogg', '.oga', '.flac', '.mp4', '.m4v', '.webm', '.mov', '.vtt', '.jpg', '.jpeg', '.png', '.webp', '.gif']);
-const UPLOAD_DIRS = new Set(['music', 'songs', 'film', 'review', 'book', 'intro', 'covers', 'misc']);
+const UPLOAD_DIRS = new Set(['music', 'songs', 'film', 'book', 'intro', 'covers', 'voice', 'misc']);
 const MAX_UPLOAD = 4 * 1024 ** 3; // 4 GB pro Datei
 const MAX_CLIENTS = 60, MAX_PER_IP = 12;
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };

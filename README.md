@@ -67,7 +67,7 @@ Alles lässt sich in der Regie hochladen. Alternativ legst du die Dateien direkt
 | Lieder (O du fröhliche, Ihr Kinderlein kommet, Kommet ihr Hirten, Stille Nacht) | Regie → Lieder & Timecodes | Instrumental-Aufnahme hochladen, danach im **Timecode-Editor** jede Zeile antippen (Leertaste) |
 | Kinofilm «CHRISTMAS: 23:59» | `media/film/<id>.mp4` (+ `<id>.vtt` Untertitel) | 29 Clips (c01–c10, d1a/d1b … d9a/d9b, e11a/e12a, e11b/e12b); Liste in Regie → Kinofilm 23:59; Struktur in `public/story.json` |
 | Intro-Video (optional) | Regie → Inhalte → Intro | ohne Video läuft das programmierte Kino-Intro (ca. 90 s) |
-| Jahresrückblick | Regie → Inhalte → Jahresrückblick | Fotos (Ken-Burns-Effekt) oder ein fertiges Video |
+| Moderator-Stimme | Regie → Inhalte → Moderator | eine MP3 pro Anlass (z. B. ElevenLabs) |
 | Weihnachtsbuch | Regie → Inhalte → Buch | Seitenbilder/Texte (optional, ihr lest aus dem echten Buch) |
 
 Fotos und Videos von Personen bitte nur mit deren Einverständnis verwenden.
@@ -100,3 +100,9 @@ Fotos und Videos von Personen bitte nur mit deren Einverständnis verwenden.
 - `data/secret.json` enthält den Host-Schlüssel. Diese Datei nicht weitergeben.
 - Unter Regie → Einstellungen gibt es Export, Import und Zurücksetzen.
 - Den Ablauf ohne Familie kannst du im **Testmodus** durchspielen.
+
+## 8. Weitere Dokumente
+- `PROJECT_STATUS.md` – was fertig ist und was noch fehlt
+- `ESCAPE_ROOM_SOLUTIONS.md` – Lösungsheft (nur Gastgeber!)
+- `MEDIA_GUIDE.md`, `TEST_CHECKLIST.md`, `ARCHITECTURE.md`
+- `QUESTIONS.json`, `MISSIONS.json`, `FILM_MANIFEST.json`

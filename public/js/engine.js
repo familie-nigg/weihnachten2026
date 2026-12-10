@@ -1,5 +1,8 @@
 // Gemeinsame Zustands-Engine. Läuft identisch auf dem Node-Server und im Einzelgerätemodus im Browser.
 import * as D from './defaults.js';
+import { gameState, applyGame, viewGame } from './game.js';
+import { MISSIONS_FULL } from './content.js';
+import { escapeState, escapeAct, RIDDLES, current as escCurrent } from './escape.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const rid = (n = 6) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -26,7 +29,7 @@ export function createState(story) {
     v: 1,
     rev: 0,
     room: { code: rid(4), pin: newPin() },
-    settings: { family: 'Familie Nigg', title: 'CHRISTMAS EXPERIENCE 2026', subtitle: 'Ein Abend voller Wunder', date: '2026-12-24', startTime: '17:00', graphics: 'high', reducedMotion: false, tts: true, voice: '', publicUrl: '' },
+    settings: { family: 'Familie Nigg', title: 'CHRISTMAS EXPERIENCE 2026', subtitle: 'Ein Abend voller Wunder', date: '2026-12-24', startTime: '17:30', graphics: 'high', reducedMotion: false, tts: true, voice: '', publicUrl: '' },
     participants: D.PARTICIPANTS.map((name, i) => ({ id: 'p' + (i + 1), name, color: COLORS[i % COLORS.length] })),
     program: D.PROGRAM.map((p, i) => ({ id: 'i' + (i + 1), status: 'pending', ...p })),
     evening: { phase: 'idle', current: -1, startedAt: 0, pausedAt: 0, announceUntil: 0, itemStartedAt: 0 },
@@ -43,13 +46,13 @@ export function createState(story) {
     prayer: clone(D.PRAYER), prayerShowVerse: true,
     story: story || null, movie: { node: null, history: [], awaitChoice: false, chosen: {}, seq: 0, cmd: '' },
     review: clone(D.REVIEW), reviewSeq: 0,
-    missions: { pool: clone(D.MISSIONS), assigned: {}, done: {}, dealt: false, revealIndex: -1 },
-    game: {
-      rounds: clone(D.GAME_ROUNDS), round: 0, q: -1, state: 'idle', // idle | open | closed | revealed
-      endsAt: 0, answers: {}, buzz: [], scores: {}, teams: { on: false, A: [], B: [], names: { A: 'Team Stern', B: 'Team Schnee' } }, tabooPlayer: null, log: [],
-    },
-    escape: { ...clone(D.ESCAPE), stage: -1, startedAt: 0, solvedAt: 0, hints: 0, showHint: false, tries: [] },
-    gifts: { order: [], index: -1 },
+    missions: { pool: clone(MISSIONS_FULL), assigned: {}, done: {}, self: {}, dealt: false, revealIndex: -1, envelope: 0 },
+    game: gameState(),
+    escape: escapeState(),
+    gifts: { order: [], index: -1, spin: null, finale: false },
+    // Moderator: importierte Sprachaufnahmen (z. B. ElevenLabs) pro Anlass, sonst Sprachausgabe; schweigt bei Essen, Gebet, Liedern, Film
+    moderator: { enabled: true, clips: {}, texts: {} },
+    volumes: { voice: 1, fx: 0.8, ambience: 0.5, film: 1, rate: 1 },
   };
 }
 
@@ -76,8 +79,8 @@ function activate(s, idx, now) {
   if (it.type === 'review') s.reviewSeq++;
   if (it.type === 'missions' && !s.missions.dealt) dealMissions(s);
   if (it.type === 'reveal') s.missions.revealIndex = -1;
-  if (it.type === 'escape') { s.escape.stage = -1; s.escape.startedAt = 0; s.escape.hints = 0; s.escape.showHint = false; s.escape.tries = []; }
-  if (it.type === 'gifts') { s.gifts.order = shuffle(s.participants.map((p) => p.id)); s.gifts.index = -1; }
+
+  if (it.type === 'gifts' && !s.gifts.order.length) s.gifts = { order: [], index: -1, spin: null, finale: false };
   if (it.type === 'gameshow') { s.game.state = 'idle'; s.game.q = -1; }
 }
 
@@ -89,9 +92,16 @@ function nextIndex(s, from) {
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function dealMissions(s) {
-  const pool = shuffle(s.missions.pool);
-  s.missions.assigned = {}; s.missions.done = {};
-  s.participants.forEach((p, i) => { s.missions.assigned[p.id] = pool[i % pool.length]; });
+  // 3 Missionen pro Person, jede aus einer anderen Kategorie, keine doppelt
+  const cat = (m) => (String(m).includes('|') ? String(m).split('|')[0].trim() : '');
+  let pool = shuffle(s.missions.pool); const used = new Set();
+  s.missions.assigned = {}; s.missions.done = {}; s.missions.self = {};
+  s.participants.forEach((p) => {
+    const mine = []; const cats = new Set();
+    for (const m of pool) { if (mine.length >= 3) break; if (used.has(m) || (cat(m) && cats.has(cat(m)))) continue; mine.push(m); used.add(m); cats.add(cat(m)); }
+    for (const m of pool) { if (mine.length >= 3) break; if (!mine.includes(m)) mine.push(m); } // falls die Liste zu kurz ist
+    s.missions.assigned[p.id] = mine; s.missions.done[p.id] = [null, null, null]; s.missions.self[p.id] = [false, false, false];
+  });
   s.missions.dealt = true;
 }
 
@@ -112,40 +122,19 @@ export function apply(s, a, ctx) {
   // Einzelgeräte-Ersatz: Der Gastgeber kann Antworten/Buzzer stellvertretend eintragen
   if (host && p.pid && (t === 'answer' || t === 'buzz')) ctx = { ...ctx, pid: p.pid };
 
-  // ----- Spieler-Aktionen -----
-  if (t === 'answer') {
-    if (!ctx.pid) return err('Nicht beigetreten');
-    if (g.state !== 'open') return err('Antworten sind geschlossen');
-    if (g.endsAt && now > g.endsAt + 400) return err('Zeit abgelaufen');
-    const k = qKey(g); g.answers[k] = g.answers[k] || {};
-    if (g.answers[k][ctx.pid] !== undefined) return err('Antwort bereits gezählt');
-    const round = g.rounds[g.round];
-    let val = p.value;
-    if (round.type === 'estimate') { val = Number(String(val).replace(',', '.')); if (!isFinite(val)) return err('Bitte eine Zahl eingeben'); }
-    if (round.type === 'quiz') { val = Number(val); if (!(val >= 0 && val < round.questions[g.q].options.length)) return err('Ungültig'); }
-    g.answers[k][ctx.pid] = { value: val, at: now };
-    return ok();
+  // ----- Spielshow (Spieler- und Gastgeber-Aktionen) -----
+  { const r = applyGame(s, t, p, ctx, { now, ok, err, fx: (n) => fx(s, n, now), addScore: (pid, pts, why) => addScore(s, pid, pts, why) }); if (r) return r; }
+  if (t === 'missions:self') { // Spieler markiert privat auf dem Handy
+    if (!ctx.pid || !s.missions.self[ctx.pid]) return err('Keine Missionen');
+    const i = Number(p.i); if (!(i >= 0 && i < 3)) return err('?');
+    s.missions.self[ctx.pid][i] = !!p.done; s.rev++; return { ok: true };
   }
-  if (t === 'buzz') {
-    if (!ctx.pid) return err('Nicht beigetreten');
-    if (g.state !== 'open' || g.rounds[g.round].type !== 'buzzer') return err('Buzzer nicht aktiv');
-    if (g.buzz.find((b) => b.pid === ctx.pid)) return err('Schon gebuzzert');
-    g.buzz.push({ pid: ctx.pid, at: now });
-    if (g.buzz.length === 1) fx(s, 'buzz', now);
-    return ok();
-  }
-  if (t === 'escape:try') {
-    const e = s.escape; const r = e.riddles[e.stage];
-    if (!r) return err('Kein aktives Rätsel');
-    const who = ctx.pid || 'host';
-    e.tries.unshift({ who, value: String(p.value || '').slice(0, 40), at: now }); e.tries = e.tries.slice(0, 12);
-    if (norm(p.value) === norm(r.answer)) {
-      e.showHint = false;
-      if (e.stage >= e.riddles.length - 1) { e.stage = e.riddles.length; e.solvedAt = now; fx(s, 'victory', now); }
-      else { e.stage++; fx(s, 'unlock', now); }
-      s.rev++; return { ok: true, correct: true };
-    }
-    s.rev++; return { ok: true, correct: false };
+  if (t === 'escape:act') {
+    if (ctx.role !== 'tv' && !host) return err('Der Escape-Room wird am Fernseher gespielt');
+    const r = escapeAct(s.escape, p, now);
+    if (r.error) return err(r.error);
+    if (r.fx) fx(s, r.fx, now);
+    s.rev++; return { ok: true };
   }
   if (t === 'tv:status') {
     if (ctx.role !== 'tv' && !host) return err('Nur TV');
@@ -189,11 +178,10 @@ export function apply(s, a, ctx) {
     case 'item:live': s.evening.announceUntil = now; return ok();
     case 'item:replayIntro': s.evening.announceUntil = now + 7000; return ok();
     case 'config:set': {
-      const allowed = ['settings', 'participants', 'program', 'library', 'spotify', 'intro', 'films', 'songs', 'book', 'prayer', 'story', 'review', 'escapeData', 'missionPool', 'gameRounds', 'teams'];
+      const allowed = ['settings', 'participants', 'program', 'library', 'spotify', 'intro', 'films', 'songs', 'book', 'prayer', 'story', 'review', 'missionPool', 'gameRounds', 'teams', 'moderator', 'volumes'];
       if (!allowed.includes(p.key)) return err('Unbekannt');
       p.value = clean(p.value);
-      if (p.key === 'escapeData') { Object.assign(s.escape, { intro: p.value.intro, outro: p.value.outro, riddles: p.value.riddles }); }
-      else if (p.key === 'missionPool') s.missions.pool = p.value;
+      if (p.key === 'missionPool') s.missions.pool = p.value;
       else if (p.key === 'gameRounds') s.game.rounds = p.value;
       else if (p.key === 'teams') s.game.teams = p.value;
       else if (p.key === 'program') {
@@ -257,54 +245,38 @@ export function apply(s, a, ctx) {
 
     // Missionen
     case 'missions:deal': dealMissions(s); return ok();
-    case 'missions:reveal': s.missions.revealIndex = Math.min(s.participants.length - 1, p.index); return ok();
-    case 'missions:mark': {
-      const prev = s.missions.done[p.pid];
-      s.missions.done[p.pid] = p.done;
-      if (p.done === true && prev !== true) { addScore(s, p.pid, 300, 'Mission erfüllt'); fx(s, 'confetti', now); }
-      if (prev === true && p.done !== true) addScore(s, p.pid, -300, 'Mission korrigiert');
+    case 'missions:reveal': s.missions.revealIndex = Math.max(-1, Math.min(s.participants.length - 1, Number(p.index))); s.missions.envelope = 0; if (s.missions.revealIndex >= 0) fx(s, 'reveal', now); return ok();
+    case 'missions:envelope': s.missions.envelope = Math.max(0, Math.min(3, Number(p.n) || 0)); fx(s, 'ding', now); return ok();
+    case 'missions:mark': { // Gastgeber bestätigt: +100 Punkte pro erfüllter Mission
+      const arr = s.missions.done[p.pid]; const i = Number(p.i); if (!arr || !(i >= 0 && i < 3)) return err('?');
+      const prev = arr[i]; arr[i] = p.done;
+      if (p.done === true && prev !== true) { addScore(s, p.pid, 100, 'Mission erfüllt'); fx(s, 'confetti', now); }
+      if (prev === true && p.done !== true) addScore(s, p.pid, -100, 'Mission korrigiert');
       return ok();
     }
 
-    // Spielshow
-    case 'game:round': g.round = p.round; g.q = -1; g.state = 'idle'; g.buzz = []; g.tabooPlayer = null; return ok();
-    case 'game:question': g.q = p.q; g.state = 'shown'; g.buzz = []; g.endsAt = 0; g.tabooPlayer = null; return ok();
-    case 'game:open': g.state = 'open'; g.endsAt = p.seconds ? now + p.seconds * 1000 : 0; g.buzz = []; if (p.seconds) fx(s, 'countdown', now); return ok();
-    case 'game:close': g.state = 'closed'; g.endsAt = 0; return ok();
-    case 'game:taboo': g.tabooPlayer = p.pid; g.state = 'open'; g.endsAt = p.seconds ? now + p.seconds * 1000 : 0; return ok();
-    case 'game:reveal': {
-      const round = g.rounds[g.round]; const qq = round.questions[g.q]; const ans = g.answers[qKey(g)] || {};
-      if (g.state === 'revealed') return err('Bereits aufgelöst');
-      if (round.type === 'quiz') {
-        Object.entries(ans).filter(([, a]) => a.value === qq.correct).sort((a, b) => a[1].at - b[1].at)
-          .forEach(([pid], i) => addScore(s, pid, qq.points + (i === 0 ? 50 : 0), i === 0 ? 'Richtig & am schnellsten' : 'Richtig'));
-      }
-      if (round.type === 'estimate') {
-        const list = Object.entries(ans).map(([pid, a]) => ({ pid, d: Math.abs(a.value - qq.answer) })).sort((a, b) => a.d - b.d);
-        if (list.length) { const best = list[0].d; list.filter((x) => x.d === best).forEach((x) => addScore(s, x.pid, qq.points, 'Am nächsten dran')); }
-      }
-      g.state = 'revealed'; g.endsAt = 0; fx(s, 'reveal', now); return ok();
-    }
-    case 'game:award': addScore(s, p.pid, Number(p.points) || 0, p.why || 'Punkte vom Gastgeber'); if (p.points > 0) fx(s, 'points', now); return ok();
-    case 'game:setScore': g.scores[p.pid] = Number(p.value) || 0; return ok();
-    case 'game:resetScores': g.scores = {}; g.log = []; g.answers = {}; return ok();
-    case 'game:teams': {
-      const ids = shuffle(s.participants.map((x) => x.id)); g.teams.on = true;
-      g.teams.A = ids.filter((_, i) => i % 2 === 0); g.teams.B = ids.filter((_, i) => i % 2 === 1); return ok();
-    }
-    case 'game:teamsOff': g.teams.on = false; return ok();
-    case 'game:final': g.state = 'final'; fx(s, 'trophy', now); return ok();
-
     // Escape-Room
-    case 'escape:start': s.escape.stage = 0; s.escape.startedAt = now; s.escape.solvedAt = 0; s.escape.hints = 0; s.escape.showHint = false; s.escape.tries = []; return ok();
-    case 'escape:hint': s.escape.showHint = !s.escape.showHint; if (s.escape.showHint) s.escape.hints++; return ok();
-    case 'escape:stage': s.escape.stage = p.stage; s.escape.showHint = false; return ok();
+    case 'escape:start': s.escape = { ...escapeState(), started: true, startedAt: now }; fx(s, 'round', now); return ok();
+    case 'escape:reset': s.escape = escapeState(); return ok();
+    case 'escape:hint': { // Stufe 1–3 für das aktuelle Rätsel zeigen (0 = ausblenden)
+      const ri = escCurrent(s.escape); const lv = Math.max(0, Math.min(3, Number(p.level) || 0));
+      s.escape.hint = { riddle: ri, level: lv }; if (lv > 0) s.escape.hintsUsed++; return ok();
+    }
 
     // Bescherung
-    case 'gifts:next': s.gifts.index = Math.min(s.gifts.order.length, s.gifts.index + 1); fx(s, 'confetti', now); return ok();
-    case 'gifts:prev': s.gifts.index = Math.max(-1, s.gifts.index - 1); return ok();
-    case 'gifts:shuffle': s.gifts.order = shuffle(s.participants.map((x) => x.id)); s.gifts.index = -1; return ok();
-
+    // Bescherung: Glücksrad – jede Person wird genau einmal gezogen
+    case 'gifts:spin': {
+      const g2 = s.gifts; if (g2.spin && now < g2.spin.at + g2.spin.dur) return err('Das Rad dreht noch');
+      const left = s.participants.map((x) => x.id).filter((id) => !g2.order.includes(id));
+      if (!left.length) return err('Alle sind schon gezogen');
+      const pid = p.pid && left.includes(p.pid) ? p.pid : left[Math.floor(Math.random() * left.length)];
+      g2.order.push(pid); g2.index = g2.order.length - 1; g2.finale = false;
+      g2.spin = { pid, at: now, dur: 7000 + Math.floor(Math.random() * 1500), turns: 5 + Math.floor(Math.random() * 3), manual: !!p.pid, left };
+      fx(s, 'wheel', now); return ok();
+    }
+    case 'gifts:undo': { const g2 = s.gifts; g2.order.pop(); g2.index = g2.order.length - 1; g2.spin = null; g2.finale = false; return ok(); }
+    case 'gifts:reset': s.gifts = { order: [], index: -1, spin: null, finale: false }; return ok();
+    case 'gifts:finale': s.gifts.finale = !!(p.on ?? true); s.gifts.spin = null; if (s.gifts.finale) fx(s, 'victory', now); return ok();
     case 'reset': return { ok: true, reset: true };
   }
   return err('Unbekannte Aktion: ' + t);
@@ -329,27 +301,16 @@ export function viewFor(s, role, pid) {
   if (role === 'host') return s;
   const v = clone(s);
   delete v.room.pin;
-  const g = v.game; const k = s.game.round + ':' + s.game.q;
-  const ans = s.game.answers[k] || {};
-  if (s.game.state !== 'revealed') {
-    g.answers = {}; g.answerCount = Object.keys(ans).length;
-    if (pid && ans[pid]) g.myAnswer = ans[pid].value;
-  } else { g.answers = { [k]: ans }; g.answerCount = Object.keys(ans).length; }
-  // Lösungen erst bei Auflösung
-  g.rounds = s.game.rounds.map((r, ri) => ({ ...r, questions: r.questions.map((q, qi) => {
-    const isCur = ri === s.game.round && qi === s.game.q;
-    const out = { ...q };
-    if (!(isCur && s.game.state === 'revealed')) { delete out.correct; delete out.answer; }
-    if (r.type === 'taboo') { if (!(pid && s.game.tabooPlayer === pid && isCur)) { out.q = isCur && s.game.state === 'revealed' ? q.q : '•••'; delete out.taboo; } }
-    return out;
-  }) }));
-  v.escape.riddles = s.escape.riddles.map((r, i) => ({ title: r.title, text: r.text, hint: i === s.escape.stage && s.escape.showHint ? r.hint : '' }));
+  viewGame(v, s, pid);
   const showAllMissions = currentItem(s)?.type === 'reveal';
   v.missions.assigned = {};
   s.participants.forEach((p, i) => {
-    if (p.id === pid || (showAllMissions && i <= s.missions.revealIndex)) v.missions.assigned[p.id] = s.missions.assigned[p.id];
+    if (p.id === pid) v.missions.assigned[p.id] = s.missions.assigned[p.id];
+    else if (showAllMissions && i < s.missions.revealIndex) v.missions.assigned[p.id] = s.missions.assigned[p.id];
+    else if (showAllMissions && i === s.missions.revealIndex) v.missions.assigned[p.id] = (s.missions.assigned[p.id] || []).slice(0, s.missions.envelope);
   });
   delete v.missions.pool;
+  v.missions.self = pid && s.missions.self[pid] ? { [pid]: s.missions.self[pid] } : {};
   return v;
 }
 

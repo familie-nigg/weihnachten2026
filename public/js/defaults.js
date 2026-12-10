@@ -4,21 +4,20 @@
 export const PARTICIPANTS = ['Mama', 'Papa', 'Joel', 'Levin', 'Timon', 'Micha'];
 
 export const PROGRAM = [
-  { type: 'intro',    title: 'Weihnachtsintro',               subtitle: 'Willkommen zu einem Abend voller Wunder', time: '17:00', auto: true,  music: null },
-  { type: 'missions', title: 'Geheime Familien-Missionen',    subtitle: 'Jeder erhält einen streng geheimen Auftrag', time: '17:05', auto: false, music: 'celebration' },
-  { type: 'netflix',  title: 'Weihnachtsfilm',                subtitle: 'Popcorn bereit – der Film beginnt', time: '17:15', auto: false, music: null },
-  { type: 'apero',    title: 'Apéro',                         subtitle: 'Anstossen, plaudern, geniessen', time: '19:00', auto: false, music: 'modern' },
-  { type: 'fondue',   title: 'Fondue Chinoise',               subtitle: 'En Guete', time: '19:30', auto: false, music: 'dinner' },
-  { type: 'songs',    title: 'Weihnachtslieder',              subtitle: 'Wir singen gemeinsam', time: '20:30', auto: false, music: null },
-  { type: 'book',     title: 'Die Weihnachtsgeschichte',      subtitle: 'Aus unserem Buch vorgelesen', time: '20:50', auto: false, music: 'christian' },
-  { type: 'prayer',   title: 'Gemeinsames Gebet',             subtitle: 'Einen Moment der Stille', time: '21:05', auto: false, music: null },
-  { type: 'film',     title: 'CHRISTMAS: 23:59',              subtitle: 'Das Geheimnis der Weihnachtsnacht', time: '21:15', auto: true, music: null },
-  { type: 'review',   title: 'Jahresrückblick 2026',          subtitle: 'Ein Jahr voller Erinnerungen', time: '22:00', auto: true, music: null },
-  { type: 'dessert',  title: 'Dessert',                       subtitle: 'Süsses und gemütliches Zusammensitzen', time: '22:10', auto: false, music: 'classics' },
-  { type: 'gameshow', title: 'Die grosse Familien-Spielshow', subtitle: 'Wer holt sich die goldene Trophäe?', time: '22:40', auto: false, music: 'celebration' },
-  { type: 'escape',   title: 'Weihnachts-Escape-Room',        subtitle: 'Rettet die Weihnachtsnacht', time: '23:20', auto: false, music: null },
-  { type: 'reveal',   title: 'Die Missionen – Auflösung',     subtitle: 'Wer hat seinen Auftrag erfüllt?', time: '23:45', auto: false, music: 'celebration' },
-  { type: 'gifts',    title: 'GROSSE BESCHERUNG',             subtitle: 'Frohe Weihnachten', time: '23:55', auto: false, music: 'celebration' },
+  { type: 'intro',    title: 'Weihnachtsintro',               subtitle: 'Willkommen zu einem Abend voller Wunder', time: '17:30', auto: true,  music: null },
+  { type: 'missions', title: 'Geheime Familien-Missionen',    subtitle: 'Jeder erhält einen streng geheimen Auftrag', time: '17:35', auto: false, music: 'celebration' },
+  { type: 'netflix',  title: 'Weihnachtsfilm',                subtitle: 'Popcorn bereit – der Film beginnt', time: '17:45', auto: false, music: null },
+  { type: 'apero',    title: 'Apéro',                         subtitle: 'Anstossen, plaudern, geniessen', time: '19:30', auto: false, music: 'modern' },
+  { type: 'fondue',   title: 'Fondue Chinoise',               subtitle: 'En Guete', time: '20:00', auto: false, music: 'dinner' },
+  { type: 'songs',    title: 'Weihnachtslieder',              subtitle: 'Wir singen gemeinsam', time: '21:00', auto: false, music: null },
+  { type: 'book',     title: 'Die Weihnachtsgeschichte',      subtitle: 'Aus unserem Buch vorgelesen', time: '21:20', auto: false, music: 'christian' },
+  { type: 'prayer',   title: 'Gemeinsames Gebet',             subtitle: 'Einen Moment der Stille', time: '21:35', auto: false, music: null },
+  { type: 'film',     title: 'CHRISTMAS: 23:59',              subtitle: 'Das Geheimnis der Weihnachtsnacht', time: '21:45', auto: true, music: null },
+  { type: 'dessert',  title: 'Dessert',                       subtitle: 'Süsses und gemütliches Zusammensitzen', time: '22:20', auto: false, music: 'classics' },
+  { type: 'gameshow', title: 'Die grosse Familien-Spielshow', subtitle: 'Wer holt sich die goldene Trophäe?', time: '22:50', auto: false, music: 'celebration' },
+  { type: 'escape',   title: 'Weihnachts-Escape-Room',        subtitle: 'Rettet die Weihnachtsnacht', time: '23:30', auto: false, music: null },
+  { type: 'reveal',   title: 'Die Missionen – Auflösung',     subtitle: 'Wer hat seinen Auftrag erfüllt?', time: '23:55', auto: false, music: 'celebration' },
+  { type: 'gifts',    title: 'GROSSE BESCHERUNG',             subtitle: 'Frohe Weihnachten', time: '00:00', auto: false, music: 'celebration' },
 ];
 
 export const MUSIC_CATEGORIES = [
@@ -29,11 +28,11 @@ export const MUSIC_CATEGORIES = [
   { id: 'celebration', name: 'Christmas Celebration' },
 ];
 
-// Netflix: Links führen zur offiziellen Netflix-Suche. Verfügbarkeit in der Schweiz vor Weihnachten prüfen!
+// Netflix: Links führen zur offiziellen Netflix-Suche. Alles Netflix-Originale (in der Schweiz im Angebot, Stand Dez. 2026) – kurz vorher trotzdem prüfen.
 export const FILMS = [
   { title: 'The Christmas Chronicles', desc: 'Zwei Geschwister wollen den Weihnachtsmann filmen – und landen mitten in einem rasanten Abenteuer, um Weihnachten zu retten.', duration: 'ca. 104 Min.', url: 'https://www.netflix.com/search?q=The%20Christmas%20Chronicles', cover: '', hue: 0 },
   { title: 'The Christmas Chronicles 2', desc: 'Kate reist zum Nordpol, wo ein mysteriöser Unruhestifter Weihnachten für immer zerstören will.', duration: 'ca. 112 Min.', url: 'https://www.netflix.com/search?q=The%20Christmas%20Chronicles%202', cover: '', hue: 200 },
-  { title: 'Ein klitzekleines Weihnachtswunder', desc: 'Dauer und Verfügbarkeit bitte prüfen und Beschreibung im Host-Bereich ergänzen.', duration: 'prüfen', url: 'https://www.netflix.com/search?q=Weihnachtswunder', cover: '', hue: 340 },
+  { title: 'Die Familie Claus', desc: 'Jules mag Weihnachten nicht mehr – bis er im Spielzeugladen seiner Oma entdeckt, dass seine Familie ein grosses Geheimnis hütet. Netflix-Original.', duration: 'ca. 98 Min.', url: 'https://www.netflix.com/search?q=Die%20Familie%20Claus', cover: '', hue: 340 },
   { title: 'Klaus', desc: 'Ein verwöhnter Postbote und ein zurückgezogener Spielzeugmacher entdecken, wie kleine Gesten der Freundlichkeit eine ganze Stadt verändern.', duration: 'ca. 97 Min.', url: 'https://www.netflix.com/search?q=Klaus', cover: '', hue: 30 },
   { title: 'Jingle Jangle Journey', desc: 'Ein genialer Spielzeugmacher, seine Enkelin und eine magische Erfindung – ein farbenprächtiges Weihnachtsmusical.', duration: 'ca. 119 Min.', url: 'https://www.netflix.com/search?q=Jingle%20Jangle', cover: '', hue: 140 },
 ];
@@ -179,9 +178,9 @@ export const ESCAPE = {
 };
 
 export const BOOK = {
-  title: 'Die Weihnachtsgeschichte',
+  title: 'Unser Weihnachtsbuch',
   pages: [
-    { title: 'Es war einmal …', text: 'Die Geschichte wird aus unserem echten Buch vorgelesen. Im Host-Bereich können passende Bilder, Texte und Videos für jede Seite importiert werden.', image: '' },
+    { title: 'Es war einmal …', text: 'Wir lesen gemeinsam aus unserem Weihnachtsbuch. (Titel und Seiten in der Regie unter «Inhalte» anpassen.)', image: '' },
     { title: 'Kapitel 1', text: '', image: '' },
     { title: 'Kapitel 2', text: '', image: '' },
     { title: 'Kapitel 3', text: '', image: '' },

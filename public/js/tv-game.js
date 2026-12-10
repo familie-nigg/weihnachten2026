@@ -1,0 +1,127 @@
+// TV: Spielshow – 6 Spiele, Bestenliste, Siegerehrung mit Podest
+import { esc, letters, TROPHY_SVG } from './ui.js';
+import { optionsOf, estimateRanking } from './game.js';
+
+const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString('de-CH') : esc(n));
+
+export function gameKey(S, now) {
+  const g = S.game, m = g.mil, tb = g.taboo, f = g.five;
+  return [g.round, g.q, g.state, g.finalStep, g.teams.on, g.teams.A.join(), g.state === 'revealed' ? JSON.stringify(g.answers) : '',
+    m ? [m.pid, m.qi, m.state, m.choice, m.hidden.join(), m.level, JSON.stringify(m.jokers), m.poll ? (now < m.poll.endsAt ? 'open' : 'done') : ''].join(',') : '',
+    tb ? [tb.state, tb.team, tb.explainer, tb.turns, tb.turnPts].join(',') : '', f ? [f.pid, f.qi, f.state, f.ok].join(',') : ''].join(':');
+}
+
+export function teamTotals(g) { return ['A', 'B'].map((t) => g.teams[t].reduce((s, pid) => s + (g.scores[pid] || 0), 0)); }
+
+export function scoreboard(S, nameOf, small = false, teams = false) {
+  const g = S.game; let rows;
+  if (teams && g.teams.on) { const tt = teamTotals(g); rows = ['A', 'B'].map((t, i) => ({ n: g.teams.names[t], p: tt[i], sub: g.teams[t].map(nameOf).join(' · ') })); }
+  else rows = S.participants.map((p) => ({ n: p.name, p: g.scores[p.id] || 0, c: p.color })).sort((a, b) => b.p - a.p);
+  const max = Math.max(...rows.map((r) => r.p));
+  return `<div class="scoreboard ${small ? 'small' : ''}">${rows.map((r, i) => `<div class="glass score fade-up ${r.p === max && max > 0 ? 'lead' : ''}" style="animation-delay:${0.2 + i * 0.08}s">${r.c ? `<i class="dot" style="background:${r.c}"></i>` : ''}<div class="n">${esc(r.n)}</div><div class="p">${r.p}</div>${r.sub ? `<div class="tsub">${esc(r.sub)}</div>` : ''}</div>`).join('')}</div>`;
+}
+
+export function renderGame(c) {
+  const { S, L, nameOf, stage, tick, now, chime } = c;
+  const g = S.game, round = g.rounds[g.round];
+
+  // ---------- Siegerehrung ----------
+  if (g.state === 'final') {
+    stage.set('gold');
+    const rank = S.participants.map((p) => ({ ...p, pts: g.scores[p.id] || 0 })).sort((a, b) => b.pts - a.pts);
+    rank.forEach((r) => { r.place = 1 + rank.filter((x) => x.pts > r.pts).length; });
+    const n = rank.length, step = g.finalStep ?? n; const shown = rank.slice(Math.max(0, n - step));
+    if (step < n) {
+      L.innerHTML = `<div class="center"><div class="kicker fade-up">Siegerehrung</div><h1 class="title-l gold fade-up" style="margin:1vh 0 4vh">Die Rangliste</h1>
+        <div class="ranklist">${rank.map((r, i) => { const vis = shown.includes(r); return `<div class="glass rk ${vis ? 'in' : ''}" style="--d:${i}"><b>${vis ? r.place + '.' : '?'}</b><span>${vis ? esc(r.name) : '• • •'}</span><em>${vis ? r.pts : ''}</em></div>`; }).join('')}</div></div>`;
+      return;
+    }
+    const pod = [rank[1], rank[0], rank[2]].filter(Boolean);
+    const tr = g.taboo?.results; const teamLine = tr && (tr.A || tr.B) ? `<div class="sub fade-up" style="animation-delay:3s">Tabu-Teamwertung: ${esc(g.teams.names.A)} ${tr.A} · ${esc(g.teams.names.B)} ${tr.B}</div>` : '';
+    const winners = rank.filter((r) => r.place === 1).map((r) => r.name).join(' & ');
+    L.innerHTML = `<div class="center final-show"><div class="kicker fade-up">Sieger der Spielshow ${esc(S.settings.title.match(/\d{4}/)?.[0] || '')}</div>
+      <h1 class="title-xl gold reveal-letters" style="margin:1vh 0 1vh">${letters(winners, 0.4, 0.08)}</h1>${TROPHY_SVG}
+      <div class="podium">${pod.map((r) => `<div class="pod p${r.place}" style="--c:${r.color}"><div class="pn">${esc(r.name)}</div><div class="pp">${r.pts} Punkte</div><div class="block"><span>${r.place}</span></div></div>`).join('')}</div>${teamLine}</div>`;
+    return;
+  }
+
+  // ---------- Übersicht / Rundenstart ----------
+  const showIntro = !round || (g.state === 'idle' && !g.mil && !(g.taboo && g.taboo.state !== 'idle') && !(g.five && g.five.state !== 'idle'));
+  if (showIntro) {
+    stage.set('stage');
+    const teams = g.teams.on ? `<div class="teams fade-up" style="animation-delay:1.2s">${['A', 'B'].map((t) => `<div class="glass team t${t}"><b>${esc(g.teams.names[t])}</b><span>${g.teams[t].map((p) => esc(nameOf(p))).join(' · ')}</span></div>`).join('<div class="vs">VS</div>')}</div>` : '';
+    L.innerHTML = `<div class="center">${round ? `<div class="kicker fade-up">Spiel ${g.round + 1} von ${g.rounds.length}</div><h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0 1vh;--len:${round.title.length}">${letters(round.title, 0.3, 0.05)}</h1><div class="sub fade-up" style="animation-delay:1s;margin-bottom:4vh">${esc(round.sub || '')}</div>` : ''}${teams}${scoreboard(S, nameOf)}
+      <div class="gamesbar">${g.rounds.map((r, i) => `<span class="${i === g.round ? 'on' : i < g.round ? 'done' : ''}">${i + 1}. ${esc(r.title)}</span>`).join('')}</div></div>`;
+    return;
+  }
+
+  // ---------- Wer wird Weihnachtsmillionär? ----------
+  if (round.type === 'millionaire') {
+    const m = g.mil; const q = round.questions[m.qi] || {}; stage.set('stage', { spot: 1 });
+    const pollDone = m.poll && now() >= m.poll.endsAt; const votes = m.poll && pollDone ? Object.values(m.poll.votes || {}) : [];
+    const pct = [0, 1, 2, 3].map((i) => votes.length ? Math.round(100 * votes.filter((v) => v === i).length / votes.length) : 0);
+    const cls = (i) => { if (m.hidden.includes(i)) return 'gone'; const revealed = ['right', 'wrong', 'won'].includes(m.state); if (revealed && i === q.correct) return 'right'; if (revealed && i === m.choice) return 'wrong'; if (m.choice === i) return 'locked'; return ''; };
+    const ladder = round.ladder.map((pts, i) => `<div class="lv ${i === m.level && m.state !== 'won' ? 'cur' : ''} ${i < m.level ? 'done' : ''} ${round.safe.includes(i) ? 'safe' : ''}"><b>${i + 1}</b><span>${pts}</span></div>`).reverse().join('');
+    const jok = (k, label) => `<span class="jk ${m.jokers[k] ? '' : 'used'}">${label}</span>`;
+    let banner = '';
+    if (m.state === 'won') banner = `<div class="mil-banner gold">WEIHNACHTSMILLIONÄR! +${m.won} Punkte</div>`;
+    if (m.state === 'stopped') banner = `<div class="mil-banner">${esc(nameOf(m.pid))} steigt aus – ${m.won} Punkte</div>`;
+    if (m.state === 'wrong') banner = `<div class="mil-banner red">Leider falsch – ${m.won ? m.won + ' Punkte gesichert' : 'keine Punkte'}</div>`;
+    L.innerHTML = `<div class="mil">
+      <div class="mil-main"><div class="kicker fade-up">${esc(nameOf(m.pid))} · Stufe ${Math.min(m.level + 1, 10)} von 10 · ${round.ladder[Math.min(m.level, 9)]} Punkte</div>
+        <div class="mil-q glass fade-up">${esc(q.q || '')}</div>
+        <div class="mil-opts">${(q.options || []).map((o, i) => `<div class="mo ${cls(i)}"><b>${'ABCD'[i]}:</b> ${m.hidden.includes(i) ? '' : esc(o)}${m.poll && pollDone && !m.hidden.includes(i) ? `<i class="pollbar" style="--w:${pct[i]}%"></i><span class="pct">${pct[i]}%</span>` : ''}</div>`).join('')}</div>
+        ${m.poll && !pollDone ? `<div class="sub" id="pollst" style="margin-top:3vh">Familienjoker: Die Familie stimmt am Handy ab …</div>` : ''}${banner}
+        <div class="jokers">${jok('fifty', '50 : 50')}${jok('family', 'Familienjoker')}${jok('swap', 'Frage tauschen')}</div></div>
+      <div class="ladder glass">${ladder}</div></div>`;
+    if (m.poll && !pollDone) tick(() => { if (now() >= m.poll.endsAt) c.rerender(); }, 500);
+    return;
+  }
+
+  // ---------- Weihnachts-Tabu ----------
+  if (round.type === 'taboo') {
+    const tb = g.taboo, tt = [tb.results.A, tb.results.B]; // faire Teamwertung: nur Punkte dieser Tabu-Runde
+    const head = `<div class="teams small">${['A', 'B'].map((t, i) => `<div class="glass team t${t} ${tb.team === t ? 'active' : ''}"><b>${esc(g.teams.names[t])}</b><span>${g.teams[t].map((p) => esc(nameOf(p))).join(' · ')}</span><em>${tt[i]}</em></div>`).join('<div class="vs">VS</div>')}</div>`;
+    if (tb.state === 'run') {
+      L.innerHTML = `<div class="center">${head}<div class="kicker" style="margin-top:4vh">${esc(g.teams.names[tb.team])} ist dran</div><h1 class="title-xl gold" style="margin:1vh 0">${esc(nameOf(tb.explainer))} erklärt</h1>
+        <div class="giant" id="tm">60</div><div class="sub">Der Begriff steht nur auf dem Handy von ${esc(nameOf(tb.explainer))} · <b class="gold" id="tp">${tb.turnPts}</b> erraten</div></div>`;
+      let last = -1; tick(() => { const el = L.querySelector('#tm'); if (!el) return; const s = Math.max(0, Math.ceil((tb.endsAt - now()) / 1000)); el.textContent = s; el.classList.toggle('hot', s <= 10); if (s !== last && s <= 10 && s > 0) chime('tick'); if (s === 0 && last !== 0) chime('buzz'); last = s; }, 200);
+    } else L.innerHTML = `<div class="center"><div class="kicker">Weihnachts-Tabu</div><h1 class="title-l gold" style="margin:1vh 0 4vh">${tb.state === 'over' ? `Zeit um! ${tb.turnPts} Begriffe erraten` : 'Welches Team beginnt?'}</h1>${head}</div>`;
+    return;
+  }
+
+  // ---------- 5-Sekunden-Challenge ----------
+  if (round.type === 'fivesec') {
+    const f = g.five, q = round.questions[f.qi] || {};
+    L.innerHTML = `<div class="center"><div class="kicker fade-up">5-Sekunden-Challenge</div><h1 class="title-l gold fade-up" style="margin:1vh 0">${esc(nameOf(f.pid))}</h1>
+      <div class="glass q-card fade-up"><div class="q" style="font-size:5.5vh">${esc(q.q || '')}</div></div>
+      <div class="giant ${f.state === 'judged' ? (f.ok ? 'ok' : 'no') : ''}" id="tm">${f.state === 'judged' ? (f.ok ? '✓' : '✗') : '5'}</div></div>`;
+    if (f.state === 'run') { let last = -1; tick(() => { const el = L.querySelector('#tm'); if (!el || c.S.game.five.state !== 'run') return; const ms = f.endsAt - now(); const s = Math.max(0, Math.ceil(ms / 1000)); el.textContent = s ? s : 'STOPP'; el.classList.add('hot'); if (s !== last) { chime(s ? 'tick' : 'buzz'); last = s; } }, 100); }
+    return;
+  }
+
+  // ---------- Quiz / Bibel / Familie / Schätzen ----------
+  const q = round.questions[g.q]; if (!q) { L.innerHTML = ''; return; }
+  const ans = g.answers[g.round + ':' + g.q] || {}; const rev = g.state === 'revealed';
+  let body = '';
+  if (round.type === 'quiz' && !q.free) {
+    const opts = optionsOf(S, q); const correct = g.correctPick ?? q.correct;
+    body = `<div class="opts4 ${opts.length > 4 ? 'many' : ''}">${opts.map((o, i) => `<div class="${rev ? (i === correct ? 'right' : 'wrong') : ''}"><b>${'ABCDEFGH'[i]}</b>${esc(o)}${rev ? `<span class="who">${Object.entries(ans).filter(([, a]) => a.value === i).map(([p]) => esc(nameOf(p))).join(', ')}</span>` : ''}</div>`).join('')}</div>`;
+    if (rev && q.ref) body += `<div class="bibleref fade-up">📖 ${esc(q.ref)}</div>`;
+  }
+  if (round.type === 'quiz' && q.free) body = rev ? `<div class="freeans">${Object.entries(ans).map(([p, a], i) => `<div class="glass fade-up" style="animation-delay:${i * 0.25}s"><b>${esc(nameOf(p))}</b>${esc(a.value)}</div>`).join('')}</div>` : '';
+  if (round.type === 'estimate' && rev) {
+    const list = estimateRanking(ans, q.answer);
+    body = `<div class="title-l gold fade-up" style="margin-top:2vh">${fmtNum(q.answer)} ${esc(q.unit || '')}</div><div class="estlist">${list.map((x, i) => `<div class="glass fade-up p${x.place}" style="animation-delay:${0.5 + i * 0.2}s"><b>${x.place}.</b><span>${esc(nameOf(x.pid))}</span><em>${fmtNum(x.value)}</em><i>${round.places[x.place - 1] ? '+' + round.places[x.place - 1] : ''}</i></div>`).join('')}</div>`;
+  }
+  if (round.type === 'buzzer') body = `<div class="buzz-list" style="justify-content:center">${g.buzz.map((b) => `<div>${esc(nameOf(b.pid))}</div>`).join('')}</div>`;
+  L.innerHTML = `<div class="center"><div class="kicker fade-up">${esc(round.title)}${round.type === 'estimate' ? ' · 150 / 100 / 50 Punkte' : ` · ${round.points || 100} Punkte`}</div>
+    <div class="glass q-card fade-up" style="margin-top:3vh"><div class="q">${esc(q.q)}</div>${body}
+    <div class="row" style="justify-content:center;gap:4vh;margin-top:3vh"><div class="timer" id="tm"></div><div id="ac" style="font-size:2vh;opacity:.7"></div></div></div></div>`;
+  let lastSec = -1;
+  tick(() => {
+    const G = c.S.game, tm = L.querySelector('#tm'), ac = L.querySelector('#ac'); if (!tm) return;
+    if (G.state === 'open' && G.endsAt) { const s = Math.max(0, Math.ceil((G.endsAt - now()) / 1000)); tm.textContent = s; if (s !== lastSec && s <= 5 && s > 0) chime('tick'); lastSec = s; } else tm.textContent = '';
+    if (ac) ac.textContent = G.state === 'open' || G.state === 'closed' ? `${G.answerCount ?? 0} von ${S.participants.length} haben geantwortet` : '';
+  }, 200);
+}
