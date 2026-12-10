@@ -164,9 +164,14 @@ export function apply(s, a, ctx) {
 
   // ----- Host-Aktionen -----
   switch (t) {
-    case 'evening:start': {
+    case 'evening:start': { // jederzeit und beliebig oft möglich – auch vor der geplanten Zeit; setzt alles für einen frischen Abend zurück
       s.program.forEach((x) => { x.status = 'pending'; });
-      s.evening.startedAt = now; s.missions.dealt = false; s.game.scores = {}; s.game.log = []; s.game.answers = {};
+      s.evening = { ...s.evening, phase: 'idle', current: -1, startedAt: now, pausedAt: 0, announceUntil: 0, itemStartedAt: 0 };
+      const rounds = s.game.rounds, teamNames = s.game.teams?.names; s.game = gameState(); s.game.rounds = rounds; if (teamNames) s.game.teams.names = teamNames;
+      s.missions = { ...s.missions, assigned: {}, done: {}, self: {}, dealt: false, revealIndex: -1, envelope: 0 };
+      s.escape = escapeState(); s.gifts = { order: [], index: -1, spin: null, finale: false };
+      s.movie = { node: null, history: [], awaitChoice: false, chosen: {}, seq: (s.movie?.seq || 0) + 1, cmd: 'reset' };
+      s.selectedFilm = -1; s.bookPage = -1; s.song = { ...s.song, index: 0, playing: false, seq: s.song.seq + 1, cmd: 'stop', manualLine: -1 };
       activate(s, 0, now); return ok();
     }
     case 'evening:pause': s.evening.phase = 'paused'; s.evening.pausedAt = now; s.song.cmd = 'pausedAll'; s.song.seq++; s.music.playing = false; s.music.cmd = 'pause'; s.music.seq++; return ok();

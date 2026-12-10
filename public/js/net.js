@@ -145,10 +145,13 @@ export async function importMediaFiles(files, onProgress = () => {}) {
   }
   return { n, bytes };
 }
+const existCache = new Map();
 export async function mediaExists(src) {
   if (!src) return false;
   if (!SERVER_MODE && !src.startsWith('blob:')) { const k = localKey(src); if (k) src = k; }
   if (src.startsWith('blob:')) return true;
   if (src.startsWith('idb:')) return !!(await idbGet(src));
-  try { const r = await fetch(await mediaUrl(src), { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
+  const hit = existCache.get(src); if (hit && (hit.ok || Date.now() - hit.at < 20000)) return hit.ok; // Ergebnis kurz merken (weniger Anfragen)
+  let ok = false; try { const r = await fetch(await mediaUrl(src), { method: 'HEAD', cache: 'no-store' }); ok = r.ok; } catch {}
+  existCache.set(src, { ok, at: Date.now() }); return ok;
 }

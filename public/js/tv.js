@@ -64,7 +64,7 @@ export async function startTV(conn, { home = false } = {}) {
     if (e.key === 'h') window.open('#/host', 'xmas-host', 'width=1400,height=900');
   });
 
-  conn.on((c) => { S = c.state; onState(c); });
+  queueMicrotask(() => conn.on((c) => { S = c.state; onState(c); })); // erst nach allen Deklarationen rendern
 
   function onState(c) {
     stage.setMode(S.settings.graphics, S.settings.reducedMotion);

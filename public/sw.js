@@ -1,5 +1,5 @@
 // Service Worker: App-Shell offline verfügbar. Medien (/media) und API werden nie zwischengespeichert.
-const V = 'xmas26-v12';
+const V = 'xmas26-v14';
 const SHELL = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'story.json', 'icons/icon.svg', 'icons/icon-192.png',
   'js/app.js', 'js/net.js', 'js/engine.js', 'js/defaults.js', 'js/fx.js', 'js/audio.js', 'js/qr.js', 'js/ui.js', 'js/tv.js', 'js/host.js', 'js/phone.js', 'js/content.js', 'js/game.js', 'js/escape.js', 'js/tv-game.js', 'js/tv-escape.js', 'js/tv-extra.js', 'js/cert.js', 'js/relay.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
