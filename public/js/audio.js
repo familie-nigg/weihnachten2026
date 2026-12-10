@@ -118,7 +118,9 @@ export class MusicPlayer {
   setVolume(v) { this.vol = v; this.applyVol(); }
   setDuck(d) { this.duck = d; this.applyVol(); }
   async load(track, fade = 2.5) {
-    if (!track) return; const url = await mediaUrl(track.src); if (!url) return;
+    if (!track) return; const url = await mediaUrl(track.src);
+    if (!url) { this.miss = (this.miss || 0) + 1; if (this.playing && this.miss < this.list.length + 2) setTimeout(() => this.next(), 50); return; } // fehlende Datei überspringen
+    this.miss = 0;
     const old = this.el; this.cur ^= 1; const nu = this.el; nu.src = url; nu.volume = 0; this.track = track;
     try { await nu.play(); } catch (e) { this.blocked = true; this.report(); return; }
     this.blocked = false; this.fadeTo(nu, this.vol * this.duck * this.mute, fade); this.fadeTo(old, 0, fade, true);

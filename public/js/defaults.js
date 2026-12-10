@@ -203,3 +203,126 @@ export const INTRO = {
   video: '',
   welcome: 'Liebe Familie Nigg. Willkommen zu einem ganz besonderen Weihnachtsabend. Heute geht es um Freude, Abenteuer, Erinnerungen und vor allem darum, dass wir gemeinsam Weihnachten feiern dürfen. Ein Abend voller Überraschungen wartet auf euch. Frohe Weihnachten!',
 };
+
+// Gemeinfreie Weihnachtsaufnahmen (US-Militärorchester, Wikimedia Commons) – Dateien in media/music/<kategorie>/
+export const LIBRARY = [
+ {
+  "id": "m-carol-of-the-bells",
+  "title": "Carol of the Bells",
+  "artist": "U.S. Air Force Band of the Rockies",
+  "cat": "classics",
+  "src": "music/classics/carol-of-the-bells.mp3"
+ },
+ {
+  "id": "m-o-christmas-tree",
+  "title": "O Christmas Tree",
+  "artist": "Airmen of Note",
+  "cat": "classics",
+  "src": "music/classics/o-christmas-tree.mp3"
+ },
+ {
+  "id": "m-joy-to-the-world",
+  "title": "Joy to the World",
+  "artist": "The Diplomats",
+  "cat": "classics",
+  "src": "music/classics/joy-to-the-world.mp3"
+ },
+ {
+  "id": "m-the-first-noel",
+  "title": "The First Noel",
+  "artist": "U.S. Air Force Band of Mid-America",
+  "cat": "classics",
+  "src": "music/classics/the-first-noel.mp3"
+ },
+ {
+  "id": "m-we-wish-you",
+  "title": "We Wish You a Merry Christmas",
+  "artist": "U.S. Air Force Band of Mid-America",
+  "cat": "classics",
+  "src": "music/classics/we-wish-you.mp3"
+ },
+ {
+  "id": "m-o-holy-night",
+  "title": "O Holy Night",
+  "artist": "U.S. Air Force Heritage of America Band",
+  "cat": "christian",
+  "src": "music/christian/o-holy-night.mp3"
+ },
+ {
+  "id": "m-silent-nights",
+  "title": "Silent Nights",
+  "artist": "U.S. Air Force Band of the Rockies",
+  "cat": "christian",
+  "src": "music/christian/silent-nights.mp3"
+ },
+ {
+  "id": "m-o-come-emmanuel",
+  "title": "O Come, O Come Emmanuel",
+  "artist": "U.S. Army Band",
+  "cat": "christian",
+  "src": "music/christian/o-come-emmanuel.mp3"
+ },
+ {
+  "id": "m-lo-how-a-rose",
+  "title": "Lo, How a Rose",
+  "artist": "U.S. Army Band",
+  "cat": "christian",
+  "src": "music/christian/lo-how-a-rose.mp3"
+ },
+ {
+  "id": "m-midnight-clear",
+  "title": "It Came Upon the Midnight Clear",
+  "artist": "The Diplomats",
+  "cat": "christian",
+  "src": "music/christian/midnight-clear.mp3"
+ },
+ {
+  "id": "m-bleak-midwinter",
+  "title": "In the Bleak Midwinter",
+  "artist": "Stellar Brass",
+  "cat": "dinner",
+  "src": "music/dinner/bleak-midwinter.mp3"
+ },
+ {
+  "id": "m-bells-of-speyer",
+  "title": "The Merry Bells of Speyer",
+  "artist": "Stellar Brass",
+  "cat": "dinner",
+  "src": "music/dinner/bells-of-speyer.mp3"
+ },
+ {
+  "id": "m-winter",
+  "title": "Winter",
+  "artist": "U.S. Air Force Band",
+  "cat": "dinner",
+  "src": "music/dinner/winter.mp3"
+ },
+ {
+  "id": "m-good-king-wenceslas",
+  "title": "Good King Wenceslas",
+  "artist": "Airmen of Note",
+  "cat": "modern",
+  "src": "music/modern/good-king-wenceslas.mp3"
+ },
+ {
+  "id": "m-christmas-back-home",
+  "title": "Christmas Back Home",
+  "artist": "Wild Blue Country",
+  "cat": "modern",
+  "src": "music/modern/christmas-back-home.mp3"
+ },
+ {
+  "id": "m-christmas-overture",
+  "title": "Christmas Overture",
+  "artist": "U.S. Air Force Heartland of America Band",
+  "cat": "celebration",
+  "src": "music/celebration/christmas-overture.mp3"
+ },
+ {
+  "id": "m-ring-the-bells",
+  "title": "Ring the Bells",
+  "artist": "U.S. Air Force Band of Mid-America",
+  "cat": "celebration",
+  "src": "music/celebration/ring-the-bells.mp3"
+ }
+];

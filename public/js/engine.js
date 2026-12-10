@@ -46,7 +46,7 @@ export function createState(story) {
     say: { seq: 0, text: '' },
     tv: { connected: false, lastSeen: 0, audioUnlocked: false, media: '', time: 0, duration: 0, playing: false },
     music: { playing: false, category: 'classics', volume: 0.6, shuffle: true, repeat: true, index: 0, queue: [], seq: 0, cmd: '', track: null },
-    library: [], // { id, title, artist, cat, src }
+    library: clone(D.LIBRARY), // { id, title, artist, cat, src }
     spotify: { classics: '', christian: '', modern: '', dinner: '', celebration: '' },
     intro: clone(D.INTRO),
     films: clone(D.FILMS), selectedFilm: -1,
@@ -122,6 +122,7 @@ const fx = (s, name, now) => { s.fx = { seq: s.fx.seq + 1, name, at: now }; };
 // ---------- Reducer ----------
 // ctx: { role: 'host' | 'player' | 'tv', pid, now }
 export function apply(s, a, ctx) {
+  if (!s.library?.length && D.LIBRARY) s.library = clone(D.LIBRARY);
   const now = ctx.now || Date.now();
   const host = ctx.role === 'host';
   const t = a.type, p = a.payload || {};

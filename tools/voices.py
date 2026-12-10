@@ -51,7 +51,22 @@ SAMPLES = {
     'MOD': 'Liebe Familie Nigg. Willkommen zu einem ganz besonderen Weihnachtsabend.',
 }
 
+# Emotionen für Eleven v3 (Audio-Tags) – Grundstimmung je Figur, angepasst an Satzzeichen und Inhalt
+BASE = {'ERZ': '[mysterious]', 'MOD': '[warmly]', 'MAMA': '[warmly]', 'PAPA': '[calm]', 'JOEL': '[firm]', 'LEVIN': '[focused]',
+        'TIMON': '[sarcastic]', 'MICHA': '[excited]', 'ELIAS': '[softly]', 'UHRMACHER': '[sad]'}
+def emote(who, text):
+    t = text.strip(); low = t.lower()
+    if who == 'ERZ':
+        tag = '[whispers]' if t.endswith('…') or t.startswith('…') else '[dramatic]' if any(w in low for w in ('mitternacht', 'sturm', 'schatten', 'beben', 'stehen')) else '[mysterious]'
+    elif any(w in low for w in ('lauft', 'jetzt!', 'zurück', 'stopp', 'hand!')): tag = '[shouting]'
+    elif any(w in low for w in ('angst', 'weint', 'verloren', 'trauer')): tag = '[sad]'
+    elif who == 'PAPA' and '?' in t and any(w in low for w in ('warum', 'halbtax')): tag = '[playfully]'
+    elif t.endswith('!') and who in ('MICHA', 'LEVIN', 'JOEL', 'MAMA', 'MOD'): tag = '[excited]'
+    else: tag = BASE.get(who, '')
+    return f'{tag} {t}' if tag else t
+
 def tts(who, text, out):
+    if MODEL.startswith('eleven_v3'): text = emote(who, text)
     vid, settings = VOICES[who]
     body = json.dumps({'text': text, 'model_id': MODEL, 'language_code': 'de', 'voice_settings': {**settings, 'use_speaker_boost': True}}).encode()
     req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128', data=body,
