@@ -8,3 +8,4 @@ media/**/*
 !media/**/LIESMICH.txt
 node_modules/
 .DS_Store
+media/film-raw/
