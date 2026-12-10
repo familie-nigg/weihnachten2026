@@ -31,5 +31,15 @@
     "charakter": "witzig mit Papa-Witzen, ruhig, gelassen, mega einfühlsam, mega schlau",
     "stimme": "zweittiefste Stimme, ruhig, verschmitzt"
   },
-  "stimmen_tiefe": "Jede Person eigene Stimme. Männer von tief nach hoch: 1 Joel (tiefste), 2 Papi, 3 Levin, 4 Timon, 5 Micha (höchste). Mami: Frauenstimme."
+  "stimmen_tiefe": "Jede Person eigene Stimme. Männer von tief nach hoch: 1 Joel (tiefste), 2 Papi, 3 Levin, 4 Timon, 5 Micha (höchste). Mami: Frauenstimme.",
+  "stimmlage": {
+    "reihenfolge": "1 = tiefste Stimme, 5 = höchste Männerstimme",
+    "JOEL": 1,
+    "PAPA": 2,
+    "LEVIN": 3,
+    "TIMON": 4,
+    "MICHA": 5,
+    "MAMA": "Frauenstimme, eher hoch",
+    "hinweis": "jede Person eine eigene, unterschiedliche Stimme"
+  }
 }
