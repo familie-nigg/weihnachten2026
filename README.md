@@ -3,7 +3,20 @@
 Web-App (PWA) für den Weihnachtsabend am 24.12.2026 mit **TV-Ansicht**, **Regie am Laptop** und **Handys per QR-Code**.
 Läuft lokal im WLAN, auch ohne Internet. Es braucht keine Installation von Paketen, nur Node.js.
 
-## 1. Starten
+## 0. Als GitHub-Webseite
+
+Die App ist als GitHub-Webseite veröffentlicht: **https://familie-nigg.github.io/weihnachten2026/**
+
+Beim ersten Mal muss die Webseite einmal eingeschaltet werden: Repository → **Settings → Pages → Source: «GitHub Actions»**. Danach wird sie nach jeder Änderung automatisch aktualisiert.
+
+Auf der GitHub-Webseite läuft die App im **Ein-Geräte-Modus**:
+- TV und Regie laufen im selben Browser (z. B. Laptop am TV, Regie in einem zweiten Fenster).
+- **Handys können sich dort nicht verbinden**, weil GitHub nur Dateien ausliefert und keinen Server betreibt. Die Spiele gibst du als Gastgeber in der Regie für alle ein.
+- Hochgeladene Musik, Fotos und Videos bleiben **nur in deinem Browser** und kommen nie ins Internet.
+
+Für Handys mit QR-Code startest du den Server auf dem Laptop (Abschnitt 1).
+
+## 1. Starten (mit Handys)
 
 1. Node.js 18 oder neuer installieren (https://nodejs.org, LTS).
 2. Den Ordner entpacken und starten:

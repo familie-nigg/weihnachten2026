@@ -8,7 +8,7 @@ export async function startPhone() {
   const room = q.get('r') || store.get('room'), pin = q.get('k') || store.get('pin');
   document.body.innerHTML = `<div class="phone" id="P"></div>`; const P = $('#P');
   const info = await probeServer();
-  if (!info) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Der Weihnachtsserver ist nicht erreichbar.</p><p style="opacity:.7;font-size:14px">Bitte mit dem gleichen WLAN wie der Laptop verbinden und den QR-Code auf dem Fernseher erneut scannen.</p><button class="pbtn" id="retry">Erneut versuchen</button></div>`; $('#retry').onclick = () => location.reload(); return; }
+  if (!info) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>${/github\.io$/.test(location.hostname) ? 'Auf der GitHub-Webseite können sich keine Handys verbinden. Dafür muss der Weihnachtsserver auf dem Laptop laufen (siehe Anleitung).' : 'Der Weihnachtsserver ist nicht erreichbar.'}</p><p style="opacity:.7;font-size:14px">Bitte mit dem gleichen WLAN wie der Laptop verbinden und den QR-Code auf dem Fernseher erneut scannen.</p><button class="pbtn" id="retry">Erneut versuchen</button></div>`; $('#retry').onclick = () => location.reload(); return; }
   if (room) store.set('room', room); if (pin) store.set('pin', pin);
   // Raum gewechselt (neuer Abend / neuer Server)? Dann altes Token verwerfen
   if (store.get('tokenRoom') && store.get('tokenRoom') !== info.room) { store.set('token', null); }
