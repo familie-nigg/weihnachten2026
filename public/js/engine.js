@@ -24,6 +24,15 @@ function newPin() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
+// Gemeinsame Geschenke im Glücksrad (zusätzlich zu den Einzelpersonen)
+export const GIFT_GROUPS = [
+  { id: 'g:kids', name: 'Die Jungs', full: 'Joel, Levin, Timon & Micha', color: '#8FA8E0' },
+  { id: 'g:parents', name: 'Die Eltern', full: 'Mami & Papi', color: '#E07A7A' },
+  { id: 'g:family', name: 'Ganze Familie', full: 'die ganze Familie', color: '#E8CB91' },
+];
+export const giftPool = (s) => [...s.participants.map((x) => x.id), ...GIFT_GROUPS.map((x) => x.id)];
+export const giftName = (s, id) => GIFT_GROUPS.find((x) => x.id === id)?.name || s.participants.find((x) => x.id === id)?.name || '?';
+
 export function createState(story) {
   return {
     v: 1,
@@ -267,7 +276,7 @@ export function apply(s, a, ctx) {
     // Bescherung: Glücksrad – jede Person wird genau einmal gezogen
     case 'gifts:spin': {
       const g2 = s.gifts; if (g2.spin && now < g2.spin.at + g2.spin.dur) return err('Das Rad dreht noch');
-      const left = s.participants.map((x) => x.id).filter((id) => !g2.order.includes(id));
+      const left = giftPool(s).filter((id) => !g2.order.includes(id));
       if (!left.length) return err('Alle sind schon gezogen');
       const pid = p.pid && left.includes(p.pid) ? p.pid : left[Math.floor(Math.random() * left.length)];
       g2.order.push(pid); g2.index = g2.order.length - 1; g2.finale = false;

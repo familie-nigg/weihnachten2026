@@ -1,6 +1,7 @@
 // TV: Missionen-Auflösung mit Umschlägen und Bescherung mit 3D-Glücksrad
 import { esc, letters } from './ui.js';
 import { chime } from './audio.js';
+import { GIFT_GROUPS, giftPool } from './engine.js';
 
 const mtext = (m) => String(m || '').split('|').pop().trim();
 const mcat = (m) => (String(m).includes('|') ? String(m).split('|')[0].trim() : 'Mission');
@@ -32,17 +33,17 @@ export function renderGifts(c) {
   }
   stage.set('gifts');
   const sp = g.spin; const drawn = g.order.slice(0, sp ? g.order.length - 1 : g.order.length);
-  const people = sp ? sp.left : S.participants.map((p) => p.id).filter((id) => !g.order.includes(id));
+  const people = sp ? sp.left : giftPool(S).filter((id) => !g.order.includes(id));
   const chips = `<div class="drawn">${g.order.map((id, k) => `<span class="chip ${k === g.order.length - 1 && sp ? 'now' : ''}">${k + 1}. ${esc(nameOf(id))}</span>`).join('')}</div>`;
   if (!people.length) { L.innerHTML = `<div class="center"><div class="kicker">Alle haben ausgepackt</div><h1 class="title-xl gold">Bescherung</h1>${chips}</div>`; return; }
   const n = people.length, seg = 360 / n;
-  const cols = S.participants.reduce((m, p) => ((m[p.id] = p.color), m), {});
+  const cols = [...S.participants, ...GIFT_GROUPS].reduce((m, p) => ((m[p.id] = p.color), m), {});
   const arcs = people.map((id, k) => {
     const a0 = (k * seg - 90) * Math.PI / 180, a1 = ((k + 1) * seg - 90) * Math.PI / 180, r = 278;
     const x0 = 320 + r * Math.cos(a0), y0 = 320 + r * Math.sin(a0), x1 = 320 + r * Math.cos(a1), y1 = 320 + r * Math.sin(a1);
     const mid = (k + 0.5) * seg; const large = seg > 180 ? 1 : 0; const fill = k % 2 ? 'url(#segR)' : 'url(#segG)';
     const path = n === 1 ? `<circle cx="320" cy="320" r="${r}" fill="${fill}"/>` : `<path d="M320,320 L${x0},${y0} A${r},${r} 0 ${large} 1 ${x1},${y1} Z" fill="${fill}"/><line x1="320" y1="320" x2="${x0}" y2="${y0}" stroke="url(#goldL)" stroke-width="5"/>`;
-    return `${path}<g transform="rotate(${mid} 320 320)"><text x="320" y="118" text-anchor="middle" fill="#FFF3D6" font-family="Cinzel,serif" font-size="${n > 6 ? 30 : 40}" font-weight="700" filter="url(#emb)">${esc(nameOf(id))}</text><circle cx="320" cy="150" r="5" fill="${cols[id] || '#E8CB91'}"/></g>`;
+    return `${path}<g transform="rotate(${mid} 320 320)">${n > 6 ? `<text x="320" y="175" transform="rotate(-90 320 175)" text-anchor="middle" dominant-baseline="central" fill="#FFF3D6" font-family="Cinzel,serif" font-size="${nameOf(id).length > 10 ? 24 : 28}" font-weight="700" filter="url(#emb)">${esc(nameOf(id))}</text>` : `<text x="320" y="118" text-anchor="middle" fill="#FFF3D6" font-family="Cinzel,serif" font-size="40" font-weight="700" filter="url(#emb)">${esc(nameOf(id))}</text>`}<circle cx="320" cy="${n > 6 ? 268 : 150}" r="5" fill="${cols[id] || '#E8CB91'}"/></g>`;
   }).join('');
   const BULBS = 36;
   const bulbs = Array.from({ length: BULBS }, (_, i) => { const a = (i / BULBS) * Math.PI * 2; return `<circle class="bulb b${i % 2}" cx="${320 + 296 * Math.cos(a)}" cy="${320 + 296 * Math.sin(a)}" r="6.5"/>`; }).join('');
@@ -85,9 +86,9 @@ export function renderGifts(c) {
     if (x >= 1 && !announced) {
       announced = true; const name = nameOf(sp.pid); const mbx = c.L.querySelector('#mb'); if (mbx) mbx.setAttribute('stdDeviation', 0);
       const wwx = c.L.querySelector('#ww'); if (wwx) { wwx.classList.remove('spinning'); wwx.classList.add('won'); } c.burst('fireworks');
-      c.L.querySelector('#gwk').textContent = `Geschenk ${g.order.length} von ${S.participants.length}`;
+      c.L.querySelector('#gwk').textContent = `Geschenk ${g.order.length} von ${giftPool(S).length}`;
       c.L.querySelector('#gwn').innerHTML = letters(name, 0, 0.08); c.burst('confetti'); chime('victory');
-      if (now() - sp.at - sp.dur < 4000) c.voice('gift', 'gift:' + sp.at, `${name}! Du bist an der Reihe. Frohe Weihnachten, ${name}!`, { name });
+      if (now() - sp.at - sp.dur < 4000) { const grp = GIFT_GROUPS.find((x) => x.id === sp.pid); c.voice(grp ? 'giftgroup' : 'gift', 'gift:' + sp.at, grp ? `Ein Geschenk für ${grp.full}! Packt es gemeinsam aus. Frohe Weihnachten!` : `${name}! Du bist an der Reihe. Frohe Weihnachten, ${name}!`, { name }); }
       return;
     }
     requestAnimationFrame(frame);

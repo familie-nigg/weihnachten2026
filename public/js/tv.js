@@ -4,7 +4,7 @@ import { MusicPlayer, unlockAudio, introScore, speak, chime, setChannels, ambien
 import { mediaUrl, mediaExists } from './net.js';
 import { $, esc, letters, pad, fmt, zurichDate, SCENE_FOR, TYPE_LABEL, joinUrl, TROPHY_SVG } from './ui.js';
 import { qrSVG } from './qr.js';
-import { currentItem } from './engine.js';
+import { currentItem, giftName } from './engine.js';
 import { gameKey, renderGame } from './tv-game.js';
 import { escapeKey, renderEscape } from './tv-escape.js';
 import { revealKey, renderReveal, giftsKey, renderGifts } from './tv-extra.js';
@@ -13,7 +13,7 @@ export async function startTV(conn, { home = false } = {}) {
   let fwTimer = null;
   const preloaded = new Map();
   const fadeOut = (a) => { const i = setInterval(() => { a.volume = Math.max(0, a.volume - 0.05); if (a.volume <= 0) { a.pause(); clearInterval(i); } }, 100); };
-  const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
+  const nameOf = (pid) => giftName(S, pid);
   let lastSec = -1;
   document.body.innerHTML = `<video id="bgv" muted loop playsinline preload="auto"></video><canvas id="stage"></canvas><div class="layer tv" id="L"></div><div class="layer tv" id="O"></div><div class="layer tv" id="sub"></div>`;
   const L = $('#L'), O = $('#O'), SUB = $('#sub');

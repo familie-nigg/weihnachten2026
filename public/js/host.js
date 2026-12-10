@@ -2,7 +2,7 @@
 import { $, $$, esc, fmt, toast, joinUrl, TYPE_LABEL, zurichDate } from './ui.js';
 import { qrSVG } from './qr.js';
 import { mediaUrl, mediaExists, hostKey, store, logout, pbkdf2 } from './net.js';
-import { currentItem } from './engine.js';
+import { currentItem, GIFT_GROUPS, giftName } from './engine.js';
 import { bell, speak, voices, unlockAudio } from './audio.js';
 import { MUSIC_CATEGORIES } from './defaults.js';
 import { RIDDLES as ESC_RIDDLES, current as escCurrent } from './escape.js';
@@ -109,7 +109,7 @@ export function startHost(conn) {
     html += `<div class="panel" style="margin-top:16px">${(LIVE[it.type] || (() => '<p class="muted">Keine besonderen Steuerungen. Musik rechts steuern.</p>'))(it)}</div>`;
     m.innerHTML = html; bindLive(it);
   }
-  const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
+  const nameOf = (pid) => giftName(S, pid);
   const LIVE = {
     intro: () => `<h2>Intro</h2><p>${S.intro.video ? 'Importiertes Intro-Video wird abgespielt.' : 'Programmierte Kinosequenz (ca. 90 s) läuft – mit Glocken, Kamerafahrt, Namen, Titel und Begrüssung.'}</p><p class="muted">Überspringen = «Nächster Programmpunkt».</p>`,
     missions: () => `<h2>Missionen</h2><p>Jede Person erhält 3 geheime Missionen aus 3 verschiedenen Kategorien. Sie stehen privat auf dem Handy.</p><div class="row">${B('Neu verteilen', 'missions:deal', undefined, '', 'data-confirm="Alle Missionen neu verteilen?"')}</div>
@@ -143,7 +143,7 @@ export function startHost(conn) {
       return `<h2>Missionen auflösen</h2><div class="row">${B('‹ Person', 'missions:reveal', { index: i - 1 })}${B('Nächste Person ›', 'missions:reveal', { index: i + 1 }, 'gold')}</div>
       ${p ? `<p style="font-size:18px;margin-top:12px"><b>${esc(p.name)}</b> · Umschläge offen: ${mi.envelope}/3</p><div class="row">${mi.envelope < 3 ? B(`✉ Umschlag ${mi.envelope + 1} öffnen`, 'missions:envelope', { n: mi.envelope + 1 }, 'gold') : ''}${B('Alle schliessen', 'missions:envelope', { n: 0 }, 'sm')}</div>
         ${list.map((m, k) => `<div class="pl" style="align-items:flex-start"><span style="flex:1">${k + 1}. ${esc(String(m).split('|').pop().trim())} ${self[k] ? '<span class="muted">(selbst als erledigt markiert)</span>' : ''}</span>${B('✓ Erfüllt +100', 'missions:mark', { pid: p.id, i: k, done: true }, done[k] === true ? 'on sm' : 'sm gold')}${B('✗', 'missions:mark', { pid: p.id, i: k, done: false }, done[k] === false ? 'on sm' : 'sm red')}</div>`).join('')}` : '<p class="muted">Titelbild läuft. «Nächste Person» startet die Auflösung.</p>'}`; },
-    gifts: () => { const g = S.gifts; const left = S.participants.filter((p) => !g.order.includes(p.id)); const spinning = g.spin && conn.now() < g.spin.at + g.spin.dur;
+    gifts: () => { const g = S.gifts; const left = [...S.participants, ...GIFT_GROUPS].filter((p) => !g.order.includes(p.id)); const spinning = g.spin && conn.now() < g.spin.at + g.spin.dur;
       return `<h2>Bescherung · Glücksrad</h2><p>Gezogen: ${g.order.map((id, k) => `<b>${k + 1}. ${esc(nameOf(id))}</b>`).join(' → ') || '—'}</p>
       <div class="row">${left.length ? B(spinning ? 'Rad dreht …' : '🎡 Glücksrad drehen', 'gifts:spin', undefined, 'gold') : ''}${g.order.length ? B('↶ Letzte Ziehung rückgängig', 'gifts:undo', undefined, 'sm', 'data-confirm="Letzte Ziehung zurücknehmen?"') : ''}${B('Neu beginnen', 'gifts:reset', undefined, 'sm red', 'data-confirm="Bescherung neu beginnen?"')}</div>
       ${left.length ? `<h3>Manuell wählen (Rad landet auf dieser Person)</h3><div class="row">${left.map((p) => B(esc(p.name), 'gifts:spin', { pid: p.id }, 'sm')).join('')}</div>` : ''}
