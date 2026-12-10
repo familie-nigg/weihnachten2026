@@ -317,6 +317,137 @@ const S = {
   ], audio: [['ERZ', 'Abspann.']] },
 };
 
+
+// Dialoge passend zu den Charakteren (FILM_CHARACTERS.json) – ersetzt die alten Zeilen
+const AUDIO = {
+  c01: [
+    ['ERZ', 'Vierundzwanzigster Dezember. Ein Chalet in den Bergen. Familie Nigg. Ein Abend wie jedes Jahr …'],
+    ['ERZ', '… dachten sie.'],
+    ['MICHA', 'Jaaa! Das ist das beste Geschenk überhaupt! Timon, schau!'],
+    ['TIMON', 'Krass. Du hast Socken bekommen. Herzliche Gratulation.'],
+    ['PAPA', 'Wisst ihr, warum der Weihnachtsbaum nie krank wird? Er hat immer Nadeln dabei.'],
+    ['MAMA', 'Schatz. Jedes Jahr. Jedes. Jahr.'],
+    ['SFX', 'Licht flackert, Stromausfall'],
+    ['ERZ', 'Um dreiundzwanzig Uhr achtundfünfzig ging das Licht aus.'],
+    ['SFX', 'Dreimal Klopfen'],
+    ['JOEL', 'Bleibt hinter mir.'],
+  ],
+  d1a: [['PAPA', 'Hallo? … Da ist niemand.'], ['JOEL', 'Die Spuren hören einfach auf. Als wäre er weggeflogen.'], ['MICHA', 'Da liegt was! Ein Paket!']],
+  d1b: [['LEVIN', 'Da! Da draussen steht jemand!'], ['JOEL', 'Wo? … Weg. Einfach weg.'], ['TIMON', 'Okay. Ich schlaf heute nicht.']],
+  c02: [
+    ['ERZ', 'Die Schachtel war alt. Älter, als sie hätte sein dürfen.'],
+    ['LEVIN', 'Eine Taschenuhr, ein Schlüssel … und ein Foto.'],
+    ['MAMA', 'Das ist von 2001. Aber … das sind wir. Genau so wie heute.'],
+    ['TIMON', 'Mami, du siehst darauf jünger aus als jetzt. Nicht böse gemeint.'],
+    ['MAMA', 'Danke, Timon. Du hast ab sofort Abwaschdienst. Nicht böse gemeint.'],
+    ['ERZ', 'Und in diesem Moment … blieben alle Uhren stehen.'],
+    ['MICHA', 'Das Handy auch! Dreiundzwanzig Uhr neunundfünfzig!'],
+    ['PAPA', 'Ganz ruhig. Wir finden heraus, was hier los ist. Zusammen.'],
+  ],
+  d2a: [['TIMON', 'Da ist was eingraviert. Kapelle am Berg. Erste Glocke.'], ['PAPA', 'Der Schlüssel ist eiskalt … und er leuchtet.'], ['LEVIN', 'Das ist ein Hinweis. Jemand will, dass wir dorthin gehen.']],
+  d2b: [['MICHA', 'Wartet! Wer ist der Junge da hinten mit dem Schal?'], ['MICHA', 'Und hinten steht was: Für die, die die Zeit retten werden.'], ['TIMON', 'Super. Kein Druck oder so.']],
+  c03: [
+    ['ERZ', 'Draussen war das Dorf verstummt. Kein Mensch. Kein Auto. Kein Laut.'],
+    ['LEVIN', 'Der Schnee … er fällt nicht mehr. Er hängt einfach in der Luft.'],
+    ['MICHA', 'Das ist wie ein Spiel auf Pause!'],
+    ['JOEL', 'Nur dass wir keinen Controller haben.'],
+    ['MAMA', 'Hört ihr das? Die Lichter … wie ein Herzschlag.'],
+    ['PAPA', 'Wir bleiben zusammen. Egal, was passiert. Verstanden?'],
+    ['ALLE', 'Verstanden.'],
+  ],
+  d3a: [['JOEL', 'Das Essen ist noch warm. Wo sind alle hin?'], ['TIMON', 'Wenn niemand mehr da ist … darf ich dann das Dessert?'], ['MICHA', 'Da! Habt ihr das gesehen? Ein Schatten!']],
+  d3b: [['MAMA', 'Das sind Erinnerungen. Unsere … und fremde.'], ['PAPA', 'Schau. Das ist Michas erstes Weihnachten.'], ['MAMA', 'Er hat den ganzen Abend nur das Papier gegessen.']],
+  c04: [
+    ['ERZ', 'Aus dem Nebel trat ein junger Mann.'],
+    ['JOEL', 'Stopp. Keinen Schritt weiter.'],
+    ['MICHA', 'Das ist er! Der Junge vom Foto!'],
+    ['ELIAS', 'Ihr seid gekommen. Endlich.'],
+    ['PAPA', 'Wer bist du?'],
+    ['ELIAS', 'Elias. Ich warte seit fünfundzwanzig Jahren auf euch.'],
+    ['TIMON', 'Fünfundzwanzig Jahre? Für das siehst du aber frisch aus.'],
+    ['ELIAS', 'Bitte. Folgt mir zum alten Bahnhof. Uns bleibt nur eine Minute.'],
+    ['LEVIN', 'Eine Minute, die nie vorbeigeht. Gehen wir.'],
+  ],
+  d4a: [['ELIAS', 'Mein Vater ist Uhrmacher. Er ist seit einer Ewigkeit verschwunden.'], ['LEVIN', 'Hier. Nimm meine Mütze. Dir ist doch kalt.'], ['ELIAS', '… Danke. Das hat lange niemand mehr für mich getan.']],
+  d4b: [['MICHA', 'Pssst! Er bleibt stehen.'], ['MAMA', 'Er weint.'], ['PAPA', 'Manchmal braucht man nicht Worte. Nur jemanden, der bleibt.']],
+  c05: [
+    ['ERZ', 'Der alte Bahnhof war seit Jahren verlassen.'],
+    ['SFX', 'Pfiff aus der Ferne'],
+    ['MICHA', 'Ein Zug! Ein echter Dampfzug!'],
+    ['TIMON', 'Da ist kein Lokführer. Genau. Kein. Lokführer.'],
+    ['ELIAS', 'Bergkapelle. Abfahrt dreiundzwanzig Uhr neunundfünfzig.'],
+    ['JOEL', 'Wenn das eine Falle ist, gehe ich zuerst.'],
+    ['PAPA', 'Also … steigen wir ein? Ich hoffe, die nehmen Halbtax.'],
+  ],
+  d5a: [['MICHA', 'Die Fenster zeigen 2001! Da sind wir!'], ['LEVIN', 'Der Zug fährt nicht durch die Berge. Er fährt durch die Zeit.'], ['SFX', 'Bremsen kreischen']],
+  d5b: [['PAPA', 'Da hängt eine Laterne.'], ['PAPA', 'Sie … brennt von selbst.'], ['MAMA', 'Dann nehmen wir sie mit. Licht können wir brauchen.']],
+  c06: [
+    ['ERZ', 'Im Wartesaal gefror das Glas. Und dann kam er.'],
+    ['MAMA', 'Micha, zu mir. Sofort.'],
+    ['ELIAS', 'Das ist der Schatten. Die Zeit selbst will uns aufhalten.'],
+    ['JOEL', 'Die Uhr tickt wieder! Hört ihr das?'],
+    ['LEVIN', 'Zwei Ausgänge. Links das Gleis, rechts der Wald. Wir haben Sekunden.'],
+    ['PAPA', 'Wir müssen hier raus. Jetzt.'],
+  ],
+  d6a: [['PAPA', 'Lauft! Lauft!'], ['JOEL', 'Timon, Hand! Ich lass dich nicht los!'], ['TIMON', 'Ich hasse Sport. Ich hasse Sport!']],
+  d6b: [['MICHA', 'Lieber Gott, bitte beschütze uns.'], ['SFX', 'Der Schatten zieht vorbei'], ['MAMA', 'Er ist weg. Du warst so mutig, Micha.']],
+  c07: [
+    ['ERZ', 'Dann brach der Sturm los.'],
+    ['ELIAS', 'Mein Fuss … Geht ohne mich weiter.'],
+    ['MAMA', 'Kommt nicht in Frage. Bei uns wird niemand zurückgelassen.'],
+    ['JOEL', 'Da oben! Die Kapelle!'],
+    ['LEVIN', 'Papi, die Laterne nach vorne. Wir gehen in einer Reihe, jeder hält den vor sich.'],
+    ['PAPA', 'Gute Idee. Alle zusammen. Los.'],
+  ],
+  d7a: [['ERZ', 'Und mit jedem gemeinsamen Schritt … wurde der Sturm schwächer.'], ['MICHA', 'Es wird leiser! Es funktioniert!']],
+  d7b: [['TIMON', 'Hier entlang! Ich seh die Tür!'], ['MAMA', 'Wir sind da. Wir sind alle da.']],
+  c08: [
+    ['ERZ', 'In der Kapelle wartete der verschwundene Uhrmacher.'],
+    ['LEVIN', 'Wahnsinn. Die ganze Maschine … jedes Zahnrad ist eine Sekunde.'],
+    ['ELIAS', 'Vater.'],
+    ['UHRMACHER', 'Elias? … Mein Junge.'],
+    ['UHRMACHER', 'Zweitausendeins habe ich meine Frau verloren.'],
+    ['UHRMACHER', 'Ich wollte unseren letzten glücklichen Weihnachtsabend festhalten. Für immer.'],
+  ],
+  d8a: [['UHRMACHER', 'Ich wollte die Liebe festhalten … und habe meinen Sohn darin eingesperrt.'], ['UHRMACHER', 'Ihr wart damals zufällig hier zu Gast.'], ['PAPA', 'Trauer ist nur Liebe, die nicht weiss, wohin.']],
+  d8b: [['ELIAS', 'Ich habe euch die Schachtel geschickt.'], ['ELIAS', 'Nur eine Familie, die wirklich zusammenhält, kann die Maschine stoppen.'], ['TIMON', 'Dann hast du Glück. Wir streiten zwar viel … aber wir halten zusammen.']],
+  c09: [
+    ['ERZ', 'Die Maschine begann zu beben.'],
+    ['ELIAS', 'Der Schatten … das ist seine Trauer!'],
+    ['JOEL', 'Alle zurück! Ich halte ihn auf!'],
+    ['LEVIN', 'Zwei Wege. Der Stern auf dem Dach – oder die Uhr im Herzen der Maschine.'],
+    ['PAPA', 'Was sagt ihr?'],
+    ['MAMA', 'Wir entscheiden gemeinsam. Wie immer.'],
+  ],
+  d9a: [['MICHA', 'Ich klettere am schnellsten!'], ['PAPA', 'Langsam, Micha! Ich bin direkt hinter dir.'], ['TIMON', 'Jetzt!']],
+  d9b: [['LEVIN', 'Sie passt genau. Joel, du musst sie reindrücken.'], ['JOEL', 'Bitte funktioniere. Nur dieses eine Mal.']],
+  c10: [
+    ['ERZ', 'Eine Sekunde vor Mitternacht.'],
+    ['UHRMACHER', 'Das ist sie. Meine Frau. Unser letzter Abend.'],
+    ['ELIAS', 'Ihr müsst entscheiden.'],
+    ['MICHA', 'Ich hab ein bisschen Angst.'],
+    ['JOEL', 'Ich bin da, Kleiner. Wir alle sind da.'],
+    ['MAMA', 'Was auch passiert – ich bin so stolz auf euch.'],
+  ],
+  e11a: [
+    ['ERZ', 'Die Familie liess die Lichter frei.'],
+    ['SFX', 'Glocken'],
+    ['MICHA', 'Es schneit wieder!'],
+    ['UHRMACHER', 'Liebe hält man nicht fest. Man schenkt sie weiter.'],
+    ['PAPA', 'Und wisst ihr, was das Schönste ist? Wir haben keine Minute verpasst.'],
+    ['ERZ', 'Frohe Weihnachten.'],
+  ],
+  e12a: [['TIMON', 'Und? Wer macht jetzt den Abwasch?'], ['ALLE', 'Timon!']],
+  e11b: [
+    ['ERZ', 'Gemeinsam drehten sie die Zeiger weiter.'],
+    ['UHRMACHER', 'Die Uhr war nie ein Gefängnis. Sie war ein Geschenk. Zeit, die man miteinander teilt.'],
+    ['SFX', 'Glocken'],
+    ['LEVIN', 'Mitternacht. Wir haben es geschafft.'],
+    ['ERZ', 'Mitternacht. Und Frieden.'],
+  ],
+  e12b: [['MICHA', 'Da ist noch ein Päckli unter dem Baum!'], ['MAMA', 'Danke, Elias.']],
+};
+
 const DUR = { c: 65, d: 20, e11: 60, e12: 40 };
 const durOf = (id) => (id.startsWith('e12') ? DUR.e12 : id.startsWith('e11') ? DUR.e11 : id.startsWith('c') ? DUR.c : DUR.d);
 
@@ -327,7 +458,7 @@ if (process.argv[1].endsWith('film-plan.mjs')) {
   for (const [id, n] of Object.entries(st.nodes)) {
     const d = S[id]; if (!d) throw new Error('fehlt ' + id);
     n.duration = durOf(id);
-    out.szenen[id] = { titel: n.title, dauer: n.duration, audio: d.audio, shots: d.shots.map((p, i) => ({ id: `${id}_${String(i + 1).padStart(2, '0')}`, prompt: p, status: 'offen', dienst: '' })) };
+    out.szenen[id] = { titel: n.title, dauer: n.duration, audio: AUDIO[id] || d.audio, shots: d.shots.map((p, i) => ({ id: `${id}_${String(i + 1).padStart(2, '0')}`, prompt: p, status: 'offen', dienst: '' })) };
   }
   st.note = 'Gekürzte Fassung: jede Route ca. 15½ Minuten (10 Hauptszenen à 65 s, 9 Entscheidungen à 20 s, Ende 60 s + Abspann 40 s). Dateien unter media/film/. Fehlende Videos werden im Vorbereitungsmodus rot markiert.';
   fs.writeFileSync(sp, JSON.stringify(st, null, 2));
