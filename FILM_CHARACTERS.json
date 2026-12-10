@@ -41,5 +41,15 @@
     "MICHA": 5,
     "MAMA": "Frauenstimme, eher hoch",
     "hinweis": "jede Person eine eigene, unterschiedliche Stimme"
-  }
+  },
+  "stimmhoehe": {
+    "JOEL": "1 – tiefste Stimme",
+    "PAPA": "2 – zweittiefste",
+    "LEVIN": "3 – mittel",
+    "TIMON": "4 – eher hoch (Teenager)",
+    "MICHA": "5 – höchste Jungenstimme",
+    "MAMA": "Frauenstimme, eher hoch",
+    "ERZ": "eigene tiefe Thriller-Stimme, anders als alle Familienmitglieder"
+  },
+  "regel": "Jede Person bekommt eine eigene, deutlich unterscheidbare Stimme."
 }
