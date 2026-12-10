@@ -137,8 +137,12 @@ export async function mediaUrl(src) {
   if (!SERVER_MODE) { const k = localKey(src); if (k) src = k; }
   if (!src.startsWith('idb:')) return src.startsWith('/') || src.startsWith('http') || src.startsWith('blob:') ? src : '/media/' + src;
   if (urlCache.has(src)) return urlCache.get(src);
-  const b = await idbGet(src); if (!b) return ''; const u = URL.createObjectURL(b); urlCache.set(src, u); return u;
+  const b = await idbGet(src);
+  if (!b) { if (src.startsWith('idb:media/') && PUBLIC_MEDIA.test(src.slice(10))) return 'media/' + src.slice(10); return ''; } // mitgelieferte Musik/Lieder der Webseite
+  const u = URL.createObjectURL(b); urlCache.set(src, u); return u;
 }
+// Frei lizenzierte Musik und Lieder liegen direkt auf der Webseite (public/media), alles Private kommt per Medienordner
+const PUBLIC_MEDIA = /^(music|songs)\//;
 export async function importMediaFiles(files, onProgress = () => {}) {
   let n = 0, bytes = 0; const list = [...files].filter((f) => /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|vtt|jpg|jpeg|png|webp)$/i.test(f.name) && !/film-raw|\/raw\/|_sample_|_cand_/.test(f.webkitRelativePath || f.name));
   for (const f of list) {
@@ -152,6 +156,7 @@ export async function mediaExists(src) {
   if (!src) return false;
   if (!SERVER_MODE && !src.startsWith('blob:')) { const k = localKey(src); if (k) src = k; }
   if (src.startsWith('blob:')) return true;
+  if (src.startsWith('idb:media/') && PUBLIC_MEDIA.test(src.slice(10)) && !(await idbGet(src))) src = 'media/' + src.slice(10);
   if (src.startsWith('idb:')) return !!(await idbGet(src));
   const hit = existCache.get(src); if (hit && (hit.ok || Date.now() - hit.at < 20000)) return hit.ok; // Ergebnis kurz merken (weniger Anfragen)
   let ok = false; try { const r = await fetch(await mediaUrl(src), { method: 'HEAD', cache: 'no-store' }); ok = r.ok; } catch {}

@@ -4,38 +4,34 @@
   "language": "Hochdeutsch",
   "format": "16:9, 1080p oder 4K, H.264/MP4 empfohlen",
   "start": "c01",
-  "note": "Gekürzte Fassung: jede Route ca. 15½ Minuten (10 Hauptszenen à 65 s, 9 Entscheidungen à 20 s, Ende 60 s + Abspann 40 s). Dateien unter media/film/. Fehlende Videos werden im Vorbereitungsmodus rot markiert.",
+  "note": "Fassung 2: 6 grosse Entscheidungen, jede Route ca. 15 Minuten (6 Hauptszenen à 112 s, 5 Entscheidungsszenen à 30 s, Ende 70 s + Abspann 30 s). Dateien unter media/film/.",
   "chapters": [
-    "Ein normaler Weihnachtsabend",
-    "Das unmögliche Foto",
-    "Das verschwundene Dorf",
-    "Der geheimnisvolle Fremde",
-    "Der verlassene Bahnhof",
-    "Der Schatten",
-    "Flucht durch den Schneesturm",
-    "Das Geheimnis von 2001",
-    "Die letzte Chance",
-    "23:59",
+    "Ein normaler Heiligabend",
+    "Der Junge, der nicht erstarrt",
+    "Der Zug durch die Zeit",
+    "Die Eishöhle",
+    "Der Sturm am Uhrturm",
+    "Das Herz der Uhr",
     "Das Weihnachtswunder",
     "Abspann und geheime Schlussszene"
   ],
   "nodes": {
     "c01": {
       "chapter": 1,
-      "title": "Ein normaler Weihnachtsabend",
+      "title": "Ein normaler Heiligabend",
       "video": "film/c01.mp4",
       "subtitles": "film/c01.vtt",
-      "duration": 65,
-      "synopsis": "Familie Nigg feiert zu Hause: Kerzen, Gelächter, Geschenke unter dem Baum. Mitten im Lachen flackern die Lichter – Stromausfall. Stille. Draussen knirscht Schnee, dann klopft es dreimal an die Haustür.",
+      "duration": 112,
+      "synopsis": "Familie Nigg feiert im Chalet. Um 23:58 geht das Licht aus, es klopft dreimal. Vor der Tür: eine alte Schachtel. Dann bleiben alle Uhren stehen – und draussen ist das ganze Dorf erstarrt.",
       "choice": {
-        "question": "Es klopft. Was tut ihr?",
+        "question": "Die Zeit ist eingefroren. Wohin geht ihr zuerst?",
         "options": [
           {
-            "label": "Die Haustür öffnen",
+            "label": "Ins erstarrte Dorf",
             "next": "d1a"
           },
           {
-            "label": "Durch das Fenster schauen",
+            "label": "Dem Licht im Wald folgen",
             "next": "d1b"
           }
         ]
@@ -43,38 +39,38 @@
     },
     "d1a": {
       "chapter": 1,
-      "title": "Die Haustür",
+      "title": "Das erstarrte Dorf",
       "video": "film/d1a.mp4",
       "subtitles": "film/d1a.vtt",
-      "duration": 20,
-      "next": "c02",
-      "synopsis": "Papa öffnet. Niemand ist da – nur Fussspuren, die nach wenigen Metern im Schnee enden. Auf der Fussmatte liegt eine alte, mit Goldband verschnürte Schachtel."
+      "duration": 30,
+      "synopsis": "Zwischen erstarrten Menschen und schwebendem Glühwein bewegt sich plötzlich jemand.",
+      "next": "c02"
     },
     "d1b": {
       "chapter": 1,
-      "title": "Der Blick durchs Fenster",
+      "title": "Die Lichter im Wald",
       "video": "film/d1b.mp4",
       "subtitles": "film/d1b.vtt",
-      "duration": 20,
-      "next": "c02",
-      "synopsis": "Joel und Levin wischen das beschlagene Glas frei. Eine Gestalt im langen Mantel legt eine Schachtel vor die Tür – und ist im nächsten Augenblick verschwunden."
+      "duration": 30,
+      "synopsis": "Schwebende Lichter führen zu einer alten Kapelle – dort wartet jemand.",
+      "next": "c02"
     },
     "c02": {
       "chapter": 2,
-      "title": "Das unmögliche Foto",
+      "title": "Der Junge, der nicht erstarrt",
       "video": "film/c02.mp4",
       "subtitles": "film/c02.vtt",
-      "duration": 65,
-      "synopsis": "In der Schachtel: eine goldene Taschenuhr, ein alter Schlüssel und ein Foto von 2001 – darauf die ganze Familie, genau so, wie sie heute aussieht. Alle Uhren im Haus springen auf 23:59 und bleiben stehen.",
+      "duration": 112,
+      "synopsis": "Elias erzählt vom Uhrturm, der die Weihnacht angehalten hat. Dann tauchen die Frostwächter auf.",
       "choice": {
-        "question": "Was untersucht ihr zuerst?",
+        "question": "Die Frostwächter kommen! Was tut ihr?",
         "options": [
           {
-            "label": "Den Schlüssel",
+            "label": "Verstecken im Glockenturm",
             "next": "d2a"
           },
           {
-            "label": "Das Foto",
+            "label": "Flucht mit den Schlitten",
             "next": "d2b"
           }
         ]
@@ -82,38 +78,38 @@
     },
     "d2a": {
       "chapter": 2,
-      "title": "Der Schlüssel",
+      "title": "Im Glockenturm",
       "video": "film/d2a.mp4",
       "subtitles": "film/d2a.vtt",
-      "duration": 20,
-      "next": "c03",
-      "synopsis": "Timon entdeckt eine Gravur: «Kapelle am Berg – 1. Glocke». Der Schlüssel ist eiskalt und glüht dennoch ganz schwach golden."
+      "duration": 30,
+      "synopsis": "Versteckt zwischen den Glocken entdecken sie die Schwäche der Frostwächter.",
+      "next": "c03"
     },
     "d2b": {
       "chapter": 2,
-      "title": "Das Foto",
+      "title": "Die Schlittenflucht",
       "video": "film/d2b.mp4",
       "subtitles": "film/d2b.vtt",
-      "duration": 20,
-      "next": "c03",
-      "synopsis": "Micha bemerkt im Hintergrund des Fotos einen Jungen mit Schal, der niemandem bekannt ist. Auf der Rückseite steht: «Für die, die die Zeit retten werden.»"
+      "duration": 30,
+      "synopsis": "Mit alten Schlitten rasen sie durch das Dorf – knapp an den Frostwächtern vorbei.",
+      "next": "c03"
     },
     "c03": {
       "chapter": 3,
-      "title": "Das verschwundene Dorf",
+      "title": "Der Zug durch die Zeit",
       "video": "film/c03.mp4",
       "subtitles": "film/c03.vtt",
-      "duration": 65,
-      "synopsis": "Die Familie tritt hinaus. Das Dorf liegt still – kein Mensch, kein Auto, Schneeflocken hängen reglos in der Luft. Nur die Weihnachtsbeleuchtung pulsiert im Takt eines unsichtbaren Herzschlags.",
+      "duration": 112,
+      "synopsis": "Ein Geisterzug mit einer stummen Schaffnerin fährt durch vergangene Weihnachten – bis ins Jahr 2001.",
       "choice": {
-        "question": "Welchen Weg nehmt ihr?",
+        "question": "Der Zug hält im Jahr 2001. Was tut ihr?",
         "options": [
           {
-            "label": "Durch die Dorfmitte",
+            "label": "Aussteigen und Elias’ Mutter suchen",
             "next": "d3a"
           },
           {
-            "label": "Durch den Park",
+            "label": "Weiterfahren bis ans Ende der Strecke",
             "next": "d3b"
           }
         ]
@@ -121,38 +117,38 @@
     },
     "d3a": {
       "chapter": 3,
-      "title": "Die Dorfmitte",
+      "title": "Weihnachten 2001",
       "video": "film/d3a.mp4",
       "subtitles": "film/d3a.vtt",
-      "duration": 20,
-      "next": "c04",
-      "synopsis": "Auf dem Dorfplatz steht ein gedeckter Tisch, das Essen dampft noch. Die Kirchturmuhr zeigt 23:59. Ein Schatten huscht über die Fassaden."
+      "duration": 30,
+      "synopsis": "Im Dorf von 2001 sucht Elias seine Mutter – und findet sie im Fenster des Uhrenladens.",
+      "next": "c04"
     },
     "d3b": {
       "chapter": 3,
-      "title": "Der Park",
+      "title": "Bis ans Ende der Strecke",
       "video": "film/d3b.mp4",
       "subtitles": "film/d3b.vtt",
-      "duration": 20,
-      "next": "c04",
-      "synopsis": "Im verschneiten Park schweben goldene Lichtpunkte über dem Teich. Mama erkennt darin Bilder vergangener Weihnachtsabende – fremde und eigene."
+      "duration": 30,
+      "synopsis": "Durch einen Tunnel aus Eis rast der Zug direkt bis vor den Gletscher.",
+      "next": "c04"
     },
     "c04": {
       "chapter": 4,
-      "title": "Der geheimnisvolle Fremde",
+      "title": "Die Eishöhle",
       "video": "film/c04.mp4",
       "subtitles": "film/c04.vtt",
-      "duration": 65,
-      "synopsis": "Ein junger Mann mit Schal tritt aus dem Nebel: Elias. Er ist der Junge vom Foto – nicht einen Tag älter. «Ihr seid gekommen. Endlich.» Er bittet die Familie, ihm zum alten Bahnhof zu folgen.",
+      "duration": 112,
+      "synopsis": "Unter dem Gletscher liegt das Uhrwerk der Weihnacht. Micha öffnet das Tor – dann bricht die Eisbrücke.",
       "choice": {
-        "question": "Wie geht ihr mit Elias um?",
+        "question": "Die Brücke aus Eis bricht! Wie geht ihr hinüber?",
         "options": [
           {
-            "label": "Elias vertrauen",
+            "label": "Alle zusammen, Hand in Hand",
             "next": "d4a"
           },
           {
-            "label": "Ihm heimlich folgen",
+            "label": "Joel sichert, die anderen rennen",
             "next": "d4b"
           }
         ]
@@ -160,38 +156,38 @@
     },
     "d4a": {
       "chapter": 4,
-      "title": "Vertrauen",
+      "title": "Hand in Hand",
       "video": "film/d4a.mp4",
       "subtitles": "film/d4a.vtt",
-      "duration": 20,
-      "next": "c05",
-      "synopsis": "Elias erzählt unterwegs von seinem Vater, dem Uhrmacher, der seit einer Ewigkeit verschwunden ist. Levin schenkt ihm seine Mütze – Elias lächelt zum ersten Mal."
+      "duration": 30,
+      "synopsis": "Zusammen geht die Familie über die Brücke – und das Eis heilt unter ihren Füssen.",
+      "next": "c05"
     },
     "d4b": {
       "chapter": 4,
-      "title": "Im Verborgenen",
+      "title": "Joel hält sie auf",
       "video": "film/d4b.mp4",
       "subtitles": "film/d4b.vtt",
-      "duration": 20,
-      "next": "c05",
-      "synopsis": "Die Familie folgt mit Abstand und beobachtet, wie Elias vor einem Schaufenster voller Uhren stehen bleibt und leise weint."
+      "duration": 30,
+      "synopsis": "Joel stellt sich den Frostwächtern entgegen, bis Levin ihn im letzten Moment rettet.",
+      "next": "c05"
     },
     "c05": {
       "chapter": 5,
-      "title": "Der verlassene Bahnhof",
+      "title": "Der Sturm am Uhrturm",
       "video": "film/c05.mp4",
       "subtitles": "film/c05.vtt",
-      "duration": 65,
-      "synopsis": "Der alte Bahnhof ist zugeschneit. Plötzlich: ein Pfiff. Ein dampfender, beleuchteter Zug fährt ein – ohne Lokführer. Auf der Anzeigetafel: «Bergkapelle – Abfahrt 23:59».",
+      "duration": 112,
+      "synopsis": "Durch den Schneesturm kämpfen sie sich zum Turm. Drinnen wartet der Uhrmacher – Elias’ Vater.",
       "choice": {
-        "question": "Wie kommt ihr zur Bergkapelle?",
+        "question": "Der Uhrmacher steht vor euch. Was sagt ihr ihm?",
         "options": [
           {
-            "label": "In den geheimnisvollen Zug steigen",
+            "label": "Die Wahrheit über Elias",
             "next": "d5a"
           },
           {
-            "label": "Den Fussweg nehmen",
+            "label": "Ihm das alte Foto zeigen",
             "next": "d5b"
           }
         ]
@@ -199,234 +195,78 @@
     },
     "d5a": {
       "chapter": 5,
-      "title": "Der Zug",
+      "title": "Die Wahrheit",
       "video": "film/d5a.mp4",
       "subtitles": "film/d5a.vtt",
-      "duration": 20,
-      "next": "c06",
-      "synopsis": "Im Abteil spiegeln die Fenster Szenen aus 2001. Der Zug rast durch die Nacht – bis er mit kreischenden Bremsen in einem dunklen Zwischenbahnhof hält."
+      "duration": 30,
+      "synopsis": "Mama erzählt dem Uhrmacher, was mit seinem Sohn geschehen ist.",
+      "next": "c06"
     },
     "d5b": {
       "chapter": 5,
-      "title": "Der Fussweg",
+      "title": "Das Foto von 2001",
       "video": "film/d5b.mp4",
       "subtitles": "film/d5b.vtt",
-      "duration": 20,
-      "next": "c06",
-      "synopsis": "Über verschneite Gleise kämpft sich die Familie zum Stellwerk. Papa findet eine Laterne, die von selbst zu brennen beginnt."
+      "duration": 30,
+      "synopsis": "Auf dem alten Foto erkennt der Uhrmacher seine Frau Anna.",
+      "next": "c06"
     },
     "c06": {
       "chapter": 6,
-      "title": "Der Schatten",
+      "title": "Das Herz der Uhr",
       "video": "film/c06.mp4",
       "subtitles": "film/c06.vtt",
-      "duration": 65,
-      "synopsis": "Im Wartesaal gefriert das Glas. Ein riesiger Schatten gleitet über die Wände – die Zeit selbst scheint die Familie aufhalten zu wollen. Die Taschenuhr in Joels Hand beginnt laut zu ticken.",
+      "duration": 112,
+      "synopsis": "Die Maschine bebt. Zwei Hebel – und eine Sekunde bis Mitternacht.",
       "choice": {
-        "question": "Der Schatten kommt näher!",
+        "question": "Die letzte Entscheidung: Was macht ihr mit der Zeit?",
         "options": [
           {
-            "label": "Durch den Seitenausgang fliehen",
-            "next": "d6a"
-          },
-          {
-            "label": "Im Warteraum verstecken",
-            "next": "d6b"
-          }
-        ]
-      }
-    },
-    "d6a": {
-      "chapter": 6,
-      "title": "Der Seitenausgang",
-      "video": "film/d6a.mp4",
-      "subtitles": "film/d6a.vtt",
-      "duration": 20,
-      "next": "c07",
-      "synopsis": "Eine Verfolgungsjagd über den Bahnsteig, Funken stieben, Eiszapfen splittern – im letzten Moment springt die Familie in den Wald."
-    },
-    "d6b": {
-      "chapter": 6,
-      "title": "Das Versteck",
-      "video": "film/d6b.mp4",
-      "subtitles": "film/d6b.vtt",
-      "duration": 20,
-      "next": "c07",
-      "synopsis": "Hinter Bänken kauernd hält die Familie den Atem an. Micha flüstert ein Gebet – der Schatten zieht vorüber, als hätte ihn ein Licht geblendet."
-    },
-    "c07": {
-      "chapter": 7,
-      "title": "Flucht durch den Schneesturm",
-      "video": "film/c07.mp4",
-      "subtitles": "film/c07.vtt",
-      "duration": 65,
-      "synopsis": "Ein gewaltiger Schneesturm bricht los. Sicht null. Elias stürzt und verletzt sich am Fuss. Hoch oben schimmert das Licht der Bergkapelle.",
-      "choice": {
-        "question": "Wie geht es weiter?",
-        "options": [
-          {
-            "label": "Gemeinsam Elias helfen",
-            "next": "d7a"
-          },
-          {
-            "label": "Die Aufgaben aufteilen",
-            "next": "d7b"
-          }
-        ]
-      }
-    },
-    "d7a": {
-      "chapter": 7,
-      "title": "Gemeinsam",
-      "video": "film/d7a.mp4",
-      "subtitles": "film/d7a.vtt",
-      "duration": 20,
-      "next": "c08",
-      "synopsis": "Alle stützen Elias, Schritt für Schritt. Mit jedem gemeinsamen Schritt wird der Sturm schwächer."
-    },
-    "d7b": {
-      "chapter": 7,
-      "title": "Aufgeteilt",
-      "video": "film/d7b.mp4",
-      "subtitles": "film/d7b.vtt",
-      "duration": 20,
-      "next": "c08",
-      "synopsis": "Papa und Joel tragen Elias, Mama, Levin, Timon und Micha bahnen den Weg mit der Laterne. Ihren Rufen folgend finden sie sich an der Kapelle wieder."
-    },
-    "c08": {
-      "chapter": 8,
-      "title": "Das Geheimnis von 2001",
-      "video": "film/c08.mp4",
-      "subtitles": "film/c08.vtt",
-      "duration": 65,
-      "synopsis": "In der Kapelle steht eine gewaltige Maschine aus Zahnrädern und Glas. Davor ein alter Mann: der verschwundene Uhrmacher. 2001 verlor er seine Frau – und wollte den letzten glücklichen Weihnachtsabend für immer festhalten.",
-      "choice": {
-        "question": "Wem schenkt ihr zuerst Gehör?",
-        "options": [
-          {
-            "label": "Dem Uhrmacher zuhören",
-            "next": "d8a"
-          },
-          {
-            "label": "Elias befragen",
-            "next": "d8b"
-          }
-        ]
-      }
-    },
-    "d8a": {
-      "chapter": 8,
-      "title": "Die Beichte des Uhrmachers",
-      "video": "film/d8a.mp4",
-      "subtitles": "film/d8a.vtt",
-      "duration": 20,
-      "next": "c09",
-      "synopsis": "«Ich wollte die Liebe festhalten – und habe meinen Sohn darin eingesperrt.» Der Uhrmacher zeigt das Foto: Die Familie Nigg war damals zufällig als Gäste im Dorf."
-    },
-    "d8b": {
-      "chapter": 8,
-      "title": "Was Elias weiss",
-      "video": "film/d8b.mp4",
-      "subtitles": "film/d8b.vtt",
-      "duration": 20,
-      "next": "c09",
-      "synopsis": "Elias gesteht: Er hat die Schachtel geschickt. «Nur eine Familie, die wirklich zusammenhält, kann die Maschine stoppen.»"
-    },
-    "c09": {
-      "chapter": 9,
-      "title": "Die letzte Chance",
-      "video": "film/c09.mp4",
-      "subtitles": "film/c09.vtt",
-      "duration": 65,
-      "synopsis": "Die Maschine beginnt zu beben, der Schatten kehrt zurück – er ist die Trauer des Uhrmachers selbst. Zwei Wege bleiben: der goldene Stern auf dem Kapellendach oder die Taschenuhr im Herzen der Maschine.",
-      "choice": {
-        "question": "Was aktiviert ihr?",
-        "options": [
-          {
-            "label": "Den Stern aktivieren",
-            "next": "d9a"
-          },
-          {
-            "label": "Die Uhr aktivieren",
-            "next": "d9b"
-          }
-        ]
-      }
-    },
-    "d9a": {
-      "chapter": 9,
-      "title": "Der Stern",
-      "video": "film/d9a.mp4",
-      "subtitles": "film/d9a.vtt",
-      "duration": 20,
-      "next": "c10",
-      "synopsis": "Timon und Micha klettern mit Papa auf das Dach. Der Stern erstrahlt – und taucht das ganze Tal in warmes Gold."
-    },
-    "d9b": {
-      "chapter": 9,
-      "title": "Die Uhr",
-      "video": "film/d9b.mp4",
-      "subtitles": "film/d9b.vtt",
-      "duration": 20,
-      "next": "c10",
-      "synopsis": "Joel setzt die Taschenuhr in die Maschine. Alle Zahnräder halten inne – und beginnen rückwärts zu leuchten."
-    },
-    "c10": {
-      "chapter": 10,
-      "title": "23:59",
-      "video": "film/c10.mp4",
-      "subtitles": "film/c10.vtt",
-      "duration": 65,
-      "synopsis": "Eine Sekunde vor Mitternacht. Die Erinnerungen des Uhrmachers schweben als goldene Lichter im Raum. Elias schaut die Familie an: «Ihr müsst entscheiden.»",
-      "choice": {
-        "question": "Die letzte Entscheidung",
-        "options": [
-          {
-            "label": "Die Erinnerungen freigeben",
+            "label": "Die Zeit freilassen (Stern)",
             "next": "e11a"
           },
           {
-            "label": "Die Uhr bewahren",
+            "label": "Die Uhr gemeinsam weiterdrehen (Schneeflocke)",
             "next": "e11b"
           }
         ]
       }
     },
     "e11a": {
-      "chapter": 11,
+      "chapter": 7,
       "title": "Das Weihnachtswunder – Ende A",
       "video": "film/e11a.mp4",
       "subtitles": "film/e11a.vtt",
-      "duration": 60,
-      "next": "e12a",
-      "synopsis": "Die Familie hält sich an den Händen und lässt die Lichter frei. Sie steigen über das Tal, die Glocken läuten, die Uhr springt auf 00:00. Das Dorf erwacht. Der Uhrmacher umarmt Elias: «Liebe hält man nicht fest. Man schenkt sie weiter.» Über der Kapelle leuchtet der Weihnachtsstern – ein Zeichen der Hoffnung."
+      "duration": 70,
+      "synopsis": "Die Zeit ist frei. Das Dorf erwacht, die Glocken läuten.",
+      "next": "e12a"
     },
     "e12a": {
-      "chapter": 12,
+      "chapter": 8,
       "title": "Abspann und geheime Schlussszene",
       "video": "film/e12a.mp4",
       "subtitles": "film/e12a.vtt",
-      "duration": 40,
-      "end": true,
-      "synopsis": "Abspann mit allen Darstellern. Geheime Schlussszene: Wieder zu Hause liegt das Foto auf dem Tisch – jetzt steht Elias lachend mitten in der Familie Nigg."
+      "duration": 30,
+      "synopsis": "Zurück im Chalet um 00:01.",
+      "end": true
     },
     "e11b": {
-      "chapter": 11,
+      "chapter": 7,
       "title": "Das Weihnachtswunder – Ende B",
       "video": "film/e11b.mp4",
       "subtitles": "film/e11b.vtt",
-      "duration": 60,
-      "next": "e12b",
-      "synopsis": "Die Familie legt gemeinsam die Hände auf die Taschenuhr und dreht die Zeiger behutsam weiter. Die Maschine verstummt, der Schatten wird zu warmem Licht. Der Uhrmacher erkennt: Die Uhr war nie ein Gefängnis, sondern ein Geschenk – Zeit, die man miteinander teilt. Mitternacht. Glocken. Frieden."
+      "duration": 70,
+      "synopsis": "Gemeinsam drehen sie die Uhr weiter – und der Uhrmacher findet Frieden.",
+      "next": "e12b"
     },
     "e12b": {
-      "chapter": 12,
+      "chapter": 8,
       "title": "Abspann und geheime Schlussszene",
       "video": "film/e12b.mp4",
       "subtitles": "film/e12b.vtt",
-      "duration": 40,
-      "end": true,
-      "synopsis": "Abspann. Geheime Schlussszene: Unter dem Christbaum der Familie liegt ein kleines Päckchen. Darin tickt die goldene Taschenuhr – mit der Gravur «Danke. Elias.»"
+      "duration": 30,
+      "synopsis": "Ein letztes Päckli unter dem Baum.",
+      "end": true
     }
   }
 }
