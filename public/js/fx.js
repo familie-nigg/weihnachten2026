@@ -507,7 +507,7 @@ class Bursts {
 // ---------- Stage ----------
 const QUALITY = {
   performance: { scale: 0.6, snow: 140, dust: 40, stars: 220, bloom: false, grain: false, fire: 60 },
-  high: { scale: 1, snow: 380, dust: 90, stars: 420, bloom: false, grain: false, fire: 110 },
+  high: { scale: 0.72, snow: 300, dust: 70, stars: 380, bloom: false, grain: false, fire: 100 },
   ultra: { scale: 1, snow: 700, dust: 160, stars: 650, bloom: true, grain: true, fire: 170 },
 };
 const SCENES = { clear: (c, w, h) => c.clearRect(0, 0, w, h), night: nightScene, home: (c, w, h, t, d, cam, S) => nightScene(c, w, h, t, d, cam, S, { tree: true, treeX: 0.86, treeH: 0.66 }), fireplace: fireplaceScene, bells: bellsScene, nativity: nativityScene, shepherds: shepherdsScene, chapel: chapelScene, stage: stageScene, gold: (c, w, h, t, d, cam, S) => stageScene(c, w, h, t, d, cam, S, true), escape: escapeScene, gifts: giftsScene, black: blackScene, prayer: prayerScene, warm: warmScene, cozy: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { tree: true, candles: true, snow: true }), review: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { bokeh: 0.3 }), cinema: cinemaScene, book: (c, w, h, t, d, cam, S) => warmScene(c, w, h, t, d, cam, S, { candles: true, bokeh: 0.35 }), snowblack: (c, w, h, t, d, cam, S, o) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); S.snow.draw(c, w, h, t, d, cam, { alpha: o.alpha ?? 1, speed: 0.5 }); },
@@ -537,7 +537,7 @@ export class Stage {
   }
   setMode(mode, reduced) { if (mode && mode !== this.mode) { this.mode = mode; this.autoScale = 1; this.build(); this.resize(); } if (reduced !== undefined) this.reduced = reduced; }
   resize() {
-    const q = QUALITY[this.mode]; const dpr = Math.min(devicePixelRatio || 1, this.mode === 'ultra' ? 2 : 1.5);
+    const q = QUALITY[this.mode]; const dpr = this.mode === 'ultra' ? Math.min(devicePixelRatio || 1, 1.5) : 1; // Hintergrund weich – niedrige Auflösung reicht, spart viel Rechenleistung
     const s = q.scale * this.autoScale * dpr; this.c.width = Math.round(innerWidth * s); this.c.height = Math.round(innerHeight * s);
   }
   set(scene, params = {}, fade = 1.6) { if (scene === this.scene && JSON.stringify(params) === JSON.stringify(this.params)) return; if (scene !== this.scene) { this.prev = this.scene; this.prevParams = this.params; this.fade = 0; this.fadeDur = fade; } this.scene = scene; this.params = params; }

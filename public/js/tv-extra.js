@@ -60,7 +60,7 @@ export function renderGifts(c) {
   </defs>`;
   const intro = !sp && !g.order.length;
   L.innerHTML = `<div class="gifts-wheel"><div class="gw-left">${intro ? `<div class="kicker fade-up">Der Höhepunkt des Abends</div><h1 class="title-xl gold reveal-letters">${letters('Bescherung', 0.4, 0.09)}</h1><div class="sub fade-up" style="animation-delay:1.5s">Das Glücksrad entscheidet, wer als Nächstes auspackt</div>` : `<div class="kicker" id="gwk">${sp ? 'Das Rad dreht sich …' : 'Wer ist als Nächstes dran?'}</div><h1 class="title-xl gold" id="gwn" style="min-height:14vh"></h1>${chips}`}</div>
-    <div class="wheel-wrap ${sp ? 'spinning' : ''}" id="ww"><div class="wheel-stand"></div><div class="wheel3d">
+    <div class="wheel-wrap ${sp ? 'spinning' : ''} ${c.canCtl ? 'clickable' : ''}" id="ww" title="${c.canCtl ? 'Klicken zum Drehen' : ''}"><div class="wheel-stand"></div><div class="wheel3d">
       <svg viewBox="0 0 640 640" class="wheel">${DEFS}
         <circle cx="320" cy="326" r="312" fill="#000" opacity=".55"/>
         <circle cx="320" cy="320" r="312" fill="url(#rimG)"/><circle cx="320" cy="320" r="300" fill="#2a1a08"/>
@@ -72,6 +72,9 @@ export function renderGifts(c) {
       </svg>
       <svg class="wpointer" viewBox="0 0 80 110"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#6e4a1c"/><stop offset=".4" stop-color="#fff0c8"/><stop offset=".6" stop-color="#d4af70"/><stop offset="1" stop-color="#5a3b12"/></linearGradient></defs><path d="M40 106 L8 30 A34 34 0 1 1 72 30 Z" fill="url(#pg)" stroke="#3a250a" stroke-width="2"/><circle cx="40" cy="34" r="13" fill="#9a2a3a" stroke="#fff0c8" stroke-width="2"/></svg>
     </div></div></div>`;
+  const wwEl = c.L.querySelector('#ww');
+  if (c.canCtl && wwEl) { wwEl.onclick = () => { const s2 = c.S.gifts.spin; if (s2 && c.now() - s2.at < s2.dur + 2500) return; if (!giftPool(c.S).some((id) => !c.S.gifts.order.includes(id))) return; c.send('gifts:spin'); };
+    if (!sp && people.length) c.L.querySelector('.gw-left')?.insertAdjacentHTML('beforeend', '<div class="kicker fade-up" style="margin-top:3vh;opacity:.8">🖱 Klicke auf das Rad zum Drehen</div>'); }
   if (!sp) return;
   const k = people.indexOf(sp.pid); const final = sp.turns * 360 + (360 - (k + 0.5) * seg) + (Math.sin(sp.at) * 0.3) * seg;
   const wh = L.querySelector('#wh'); let lastSeg = -1, announced = false;

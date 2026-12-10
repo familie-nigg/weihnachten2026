@@ -155,8 +155,8 @@ export function apply(s, a, ctx) {
     const it = currentItem(s);
     if (!it || it.id !== p.itemId) return err('veraltet');
     if (p.kind === 'movieNode') return moveMovie(s, p.node, now) ;
-    if (p.kind === 'songEnded') { if (s.song.index < s.songs.length - 1) { s.song.index++; s.song.playing = true; s.song.manualLine = -1; s.song.cmd = 'load'; s.song.seq++; } else s.song.playing = false; return ok(); }
-    if (it.auto) { const n = nextIndex(s, s.evening.current); if (n >= 0) activate(s, n, now); else { it.status = 'done'; s.evening.phase = 'finished'; } return ok(); }
+    if (p.kind === 'songEnded') { if (s.song.index < s.songs.length - 1) { s.song.index++; s.song.playing = true; s.song.manualLine = -1; s.song.cmd = 'load'; s.song.seq++; } else { s.song.playing = false; if (s.settings.autoRun) { const n = nextIndex(s, s.evening.current); if (n >= 0) activate(s, n, now); } } return ok(); }
+    if (it.auto || (s.settings.autoRun && ['film', 'songs', 'intro', 'review'].includes(it.type) && p.kind !== 'songEnded')) { const n = nextIndex(s, s.evening.current); if (n >= 0) activate(s, n, now); else { it.status = 'done'; s.evening.phase = 'finished'; } return ok(); }
     return ok();
   }
 

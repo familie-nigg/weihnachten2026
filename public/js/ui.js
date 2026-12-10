@@ -1,7 +1,8 @@
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const letters = (text, delay = 0, step = 0.06) => [...String(text)].map((ch, i) => ch === ' ' ? ' ' : `<span style="animation-delay:${(delay + i * step).toFixed(2)}s">${esc(ch)}</span>`).join('');
+// Buchstaben einzeln animieren, aber Wörter nie mitten im Wort umbrechen («Schokolad|e»)
+export const letters = (text, delay = 0, step = 0.06) => { let i = 0; return String(text).split(' ').map((w) => { const out = `<span class="w">${[...w].map((ch) => `<span style="animation-delay:${(delay + i++ * step).toFixed(2)}s">${esc(ch)}</span>`).join('')}</span>`; i++; return out; }).join(' '); };
 export const pad = (n) => String(n).padStart(2, '0');
 export const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${pad(s % 60)}`; };
 export function toast(msg, ms = 2600) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }

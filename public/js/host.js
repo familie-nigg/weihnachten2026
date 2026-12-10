@@ -11,7 +11,8 @@ import { printCertificate, printCheatSheet } from './cert.js';
 export function startHost(conn) {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
   let tab = q.get('tab') || 'live'; let S = null, O = null; const ctrlKey = { v: '' };
-  document.body.innerHTML = `<div class="host">
+  const mini = q.get('mini') === '1'; if (mini) tab = 'live';
+  document.body.innerHTML = `<div class="host${mini ? ' mini' : ''}">
     <header><h1 class="gold">CHRISTMAS EXPERIENCE 2026</h1><span class="muted">Regiezentrale</span><span class="sp"></span>
       <span id="conn" class="chip" style="font-size:12px"></span>
       <button class="hb" id="openTv">TV-Fenster öffnen</button><button class="hb" id="cheat" title="Ablauf und Lösungen drucken">Spickzettel</button>

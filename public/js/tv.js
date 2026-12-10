@@ -54,7 +54,7 @@ export async function startTV(conn, { home = false } = {}) {
   setInterval(() => { if (['server', 'local', 'relay'].includes(conn.mode)) send('tv:status', { audioUnlocked: unlocked, ...statusExtra, mediaTime: mediaEl?.currentTime || songAudio?.currentTime || 0, mediaDur: mediaEl?.duration || songAudio?.duration || 0, mediaPlaying: !!((mediaEl && !mediaEl.paused) || (songAudio && !songAudio.paused)) }); }, 1500);
 
   // Mauszeiger nur bei Bewegung zeigen
-  let mt; addEventListener('mousemove', () => { document.querySelectorAll('.tv').forEach((e) => e.classList.add('cursor')); clearTimeout(mt); mt = setTimeout(() => document.querySelectorAll('.tv').forEach((e) => e.classList.remove('cursor')), 2500); });
+  let mt; addEventListener('mousemove', () => { document.body.classList.add('cursor'); document.querySelectorAll('.tv').forEach((e) => e.classList.add('cursor')); clearTimeout(mt); mt = setTimeout(() => document.body.classList.remove('cursor') || document.querySelectorAll('.tv').forEach((e) => e.classList.remove('cursor')), 2500); });
   // Tastatur (Einzelgeräte-Ersatz): → nächster Punkt, P Pause, F Vollbild, H Regie öffnen
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
@@ -186,10 +186,57 @@ export async function startTV(conn, { home = false } = {}) {
     }));
   }
   function showProgram() {
-    O.innerHTML = `<div class="center fade-in" style="background:rgba(2,4,3,.82);backdrop-filter:blur(8px)" id="pg"><div class="kicker">Abendprogramm</div><h2 class="title-l gold" style="margin:1.5vh 0 3vh">24. Dezember 2026</h2>
-      <div style="columns:2;column-gap:8vh;text-align:left;font-size:2.2vh">${S.program.map((p, i) => `<div style="break-inside:avoid;padding:1vh 0;display:flex;gap:2vh"><span class="gold serif" style="width:4vh">${pad(i + 1)}</span><span style="opacity:.55;width:7vh">${esc(p.time)}</span><span class="serif">${esc(p.title)}</span></div>`).join('')}</div>
-      <button class="btn" style="margin-top:4vh" id="cl">Schliessen</button></div>`;
+    const cur = S.evening.current;
+    O.innerHTML = `<div class="center fade-in" style="background:rgba(2,4,3,.9)" id="pg"><div class="kicker">Abendprogramm</div><h2 class="title-l gold" style="margin:1.5vh 0 1vh">24. Dezember 2026</h2>
+      ${canCtl ? `<p style="opacity:.7;margin:0 0 2.5vh;font-size:1.9vh">Klicke auf einen Programmpunkt, um ihn sofort zu starten.</p>` : '<div style="height:2vh"></div>'}
+      <div style="columns:2;column-gap:6vh;text-align:left;font-size:2.2vh">${S.program.map((p, i) => `<div class="pg-item ${i === cur ? 'now' : ''}" data-go="${i}" style="break-inside:avoid;display:flex;gap:2vh"><span class="gold serif" style="width:4vh">${pad(i + 1)}</span><span style="opacity:.5;width:7vh">${esc(p.time || '')}</span><span>${esc(p.title)}${p.status === 'done' ? ' <span style="opacity:.5">✓</span>' : ''}${i === cur ? ' <span class="gold">◀ läuft</span>' : ''}</span></div>`).join('')}</div>
+      <div class="row" style="margin-top:4vh;gap:2vh;display:flex;justify-content:center">${canCtl ? `<button class="btn ${S.settings.autoRun ? 'primary' : ''}" id="pgAuto">${S.settings.autoRun ? '✓ Automatischer Ablauf an' : 'Alles automatisch abspielen'}</button>` : ''}<button class="btn" id="cl">Schliessen</button></div></div>`;
     $('#cl').onclick = () => (O.innerHTML = '');
+    if (canCtl) {
+      O.querySelectorAll('[data-go]').forEach((d) => (d.onclick = async () => { O.innerHTML = ''; if (S.evening.current < 0) await send('evening:start'); send('item:go', { index: +d.dataset.go }); }));
+      $('#pgAuto').onclick = async () => { await send('config:set', { key: 'settings', value: { ...S.settings, autoRun: !S.settings.autoRun } }); if (S.evening.current < 0 && !S.settings.autoRun) await send('evening:start'); setTimeout(showProgram, 300); };
+    }
+  }
+
+  // ---------- Steuerleiste am Computer (Einzelgerät / Regie auf diesem Laptop) ----------
+  const canCtl = conn.mode === 'local' || conn.mode === 'relay-host';
+  if (canCtl && !home) {
+    const dock = document.createElement('div'); dock.id = 'dock'; document.body.appendChild(dock);
+    const drawDock = () => {
+      if (!S) return; const run = S.evening.current >= 0;
+      const html = run ? `<button data-d="prev" title="Vorheriger Punkt">◀</button>
+        <button data-d="pause">${S.evening.phase === 'paused' ? '▶ Weiter' : '❚❚ Pause'}</button>
+        <button class="gold" data-d="next">Nächster Punkt ▶</button><span class="sep"></span>
+        <button data-d="prog">☰ Programm</button><button data-d="ctl">🎛 Steuerung</button>
+        <button data-d="auto" class="${S.settings.autoRun ? 'on' : ''}">${S.settings.autoRun ? '✓ Automatisch' : 'Automatisch'}</button>`
+        : `<button class="gold" data-d="start">▶ Weihnachtsabend starten</button><button data-d="prog">☰ Programm</button><button data-d="auto" class="${S.settings.autoRun ? 'on' : ''}">${S.settings.autoRun ? '✓ Automatisch' : 'Automatisch'}</button>`;
+      if (html !== dock._h) { dock._h = html; dock.innerHTML = html; } // nur bei Änderung neu zeichnen (Knöpfe bleiben klickbar)
+    };
+    dock.addEventListener('click', async (e) => {
+      const d = e.target.closest('[data-d]')?.dataset.d; if (!d) return;
+      if (d === 'next') send('item:next');
+      if (d === 'prev') { const i = Math.max(0, S.evening.current - 1); send('item:go', { index: i }); }
+      if (d === 'pause') send(S.evening.phase === 'paused' ? 'evening:resume' : 'evening:pause');
+      if (d === 'start') send('evening:start');
+      if (d === 'prog') showProgram();
+      if (d === 'auto') send('config:set', { key: 'settings', value: { ...S.settings, autoRun: !S.settings.autoRun } });
+      if (d === 'ctl') toggleCtl();
+    });
+    const toggleCtl = () => {
+      const ex = document.getElementById('ctlPanel'); if (ex) { ex.remove(); dock.classList.remove('pin'); return; }
+      const p = document.createElement('div'); p.id = 'ctlPanel';
+      p.innerHTML = `<button class="btn x" style="padding:.6vh 1.4vh;font-size:1.6vh">✕</button><iframe src="#/host?mini=1" title="Steuerung"></iframe>`;
+      p.querySelector('iframe').src = location.pathname + '#/host?mini=1';
+      p.querySelector('.x').onclick = toggleCtl; document.body.appendChild(p); dock.classList.add('pin');
+    };
+    setInterval(drawDock, 1000); setTimeout(drawDock, 300);
+    // Automatischer Ablauf: ruhige Programmpunkte wechseln nach ihrer geplanten Dauer, Medien nach ihrem Ende
+    const PASSIVE = ['missions', 'netflix', 'apero', 'fondue', 'book', 'prayer', 'dessert'];
+    const slotMin = (i) => { const a = S.program[i]?.time, b = S.program[i + 1]?.time; if (!a || !b) return 10; const m = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5); let d = m(b) - m(a); if (d <= 0) d += 1440; return Math.min(120, Math.max(3, d)); };
+    setInterval(() => {
+      if (!S?.settings.autoRun || S.evening.phase !== 'running') return; const it = currentItem(S); if (!it || !PASSIVE.includes(it.type)) return;
+      if (conn.now() - (S.evening.itemStartedAt || conn.now()) > slotMin(S.evening.current) * 60000) send('item:next');
+    }, 5000);
   }
 
   // ---------- Ankündigung (eigenes Intro je Programmpunkt) ----------
@@ -203,6 +250,7 @@ export async function startTV(conn, { home = false } = {}) {
       <div class="sub fade-up" style="animation-delay:2.6s">${esc(it.subtitle)}</div></div>`;
     if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`), 2600); } }
     const left = S.evening.announceUntil - conn.now(); setTimeout(() => render(), Math.max(200, left + 50));
+    if (canCtl) { L.querySelector('.announce')?.addEventListener('click', () => send('item:live')); L.querySelector('.announce')?.insertAdjacentHTML('beforeend', '<div class="fade-in" style="position:absolute;bottom:4vh;left:0;right:0;text-align:center;opacity:.55;font-size:1.6vh;letter-spacing:.2em">KLICKEN ZUM ÜBERSPRINGEN</div>'); }
   }
 
   // ---------- Programmpunkte ----------
@@ -415,7 +463,7 @@ export async function startTV(conn, { home = false } = {}) {
     } else if (S.settings.tts) say(text);
   }
   function ctx() {
-    return { get S() { return S; }, L, nameOf, stage, now: () => conn.now(), ui: uiStore,
+    return { get S() { return S; }, L, nameOf, stage, now: () => conn.now(), ui: uiStore, canCtl: conn.mode === 'local' || conn.mode === 'relay-host',
       tick: (fn, ms) => { clearInterval(tick); tick = setInterval(fn, ms); fn(); },
       chime: (k) => unlocked && chime(k), send, rerender: () => render(true), fireworks: fireworksLoop, stopFireworks: () => clearInterval(fwTimer), burst: (n) => stage.burst(n), voice, say };
   }
