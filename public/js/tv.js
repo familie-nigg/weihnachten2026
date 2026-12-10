@@ -247,7 +247,7 @@ export async function startTV(conn, { home = false } = {}) {
       if (seg === 'd') L.innerHTML = `<div class="center" style="justify-content:flex-end;padding-bottom:10vh"><div class="sub fade-up" style="animation-delay:4s;font-size:3.2vh">… und Familien ganz nah zusammenrücken.</div></div>`;
       if (seg === 'e') L.innerHTML = `<div class="center"><div class="kicker fade-up">Mit</div><div class="names" style="margin-top:3vh;max-width:84vw;padding:3vh 4vh;border-radius:3vh;background:radial-gradient(ellipse,rgba(2,6,10,.6),transparent 70%)">${names.map((n, i) => `<span class="title-m gold fade-up" style="animation-delay:${0.8 + i * 1.6}s;margin:1vh 2vh">${esc(n)}</span>`).join('')}</div></div>`;
       if (seg === 'f') L.innerHTML = `<div class="center"><h1 class="title-xl title3d zoom-title" style="font-size:11vh">CHRISTMAS<br>EXPERIENCE 2026</h1><div class="sub fade-up" style="animation-delay:3s">${esc(S.settings.subtitle)}</div></div>`;
-      if (seg === 'g') { L.innerHTML = `<div class="center"><div class="kicker fade-up">Willkommen</div><h1 class="title-l gold fade-up" style="animation-delay:.6s;margin-top:2vh">${esc(S.settings.family)}</h1><div class="ornament fade-in" style="animation-delay:1.4s"></div></div>`; if (unlocked && S.settings.tts && t < 80) say(S.intro.welcome); stage.burst('confetti'); }
+      if (seg === 'g') { L.innerHTML = `<div class="center"><div class="kicker fade-up">Willkommen</div><h1 class="title-l gold fade-up" style="animation-delay:.6s;margin-top:2vh">${esc(S.settings.family)}</h1><div class="ornament fade-in" style="animation-delay:1.4s"></div></div>`; if (unlocked && t < 80) voice('welcome', 'welcome:' + started, S.intro.welcome); stage.burst('confetti'); }
     };
     if (unlocked && conn.now() - started < 3000 && introPlayed !== started) { introPlayed = started; introStop = introScore(); }
     step(); tick = setInterval(step, 250);
@@ -407,9 +407,11 @@ export async function startTV(conn, { home = false } = {}) {
     if (['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
-    const clip = vars.name ? S.moderator?.clips?.[clipKey + ':' + vars.name] : S.moderator?.clips?.[clipKey];
+    let clip = vars.name ? S.moderator?.clips?.[clipKey + ':' + vars.name] : S.moderator?.clips?.[clipKey];
+    // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
+    if (!clip && !custom) clip = '/media/voice/mod/' + (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_') + '.mp3';
     if (clip) {
-      mediaUrl(clip).then((u) => { if (!u) return say(text); const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; a.onended = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); }; a.play().catch(() => say(text)); });
+      mediaUrl(clip).then(async (u) => { if (!u || (u.startsWith('/media/voice/mod/') && !(await mediaExists(u)))) return S.settings.tts ? say(text) : null; const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; a.onended = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); }; a.play().catch(() => S.settings.tts && say(text)); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {
