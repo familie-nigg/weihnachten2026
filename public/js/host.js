@@ -43,7 +43,8 @@ export function startHost(conn) {
   const drawTabs = () => { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="hb ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join(''); $$('#tabs [data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; drawTabs(); drawMain(true); })); };
   drawTabs();
 
-  let lastReq = 0; conn.on((c) => { S = c.state; O = c.online; const nr = (S?.joinRequests || []).length; if (nr > lastReq) toast(`Beitrittsanfrage: ${S.joinRequests.at(-1).name} – bitte in der Regie prüfen`); lastReq = nr; drawHeader(c); drawProg(); drawStatus(c); drawMusic(); drawMain(false); });
+  let firstDrawn = false;
+  let lastReq = 0; conn.on((c) => { S = c.state; O = c.online; const nr = (S?.joinRequests || []).length; if (nr > lastReq) toast(`Beitrittsanfrage: ${S.joinRequests.at(-1).name} – bitte in der Regie prüfen`); lastReq = nr; drawHeader(c); drawProg(); drawStatus(c); drawMusic(); drawMain(!firstDrawn); firstDrawn = true; });
 
   function drawHeader(c) {
     const st = c.mode === 'local' ? '<span class="warn">● Einzelgerätemodus (ohne Server)</span>' : c.status === 'online' ? '<span class="ok">● Server verbunden</span>' : '<span class="bad">● Verbindung wird wiederhergestellt …</span>';
@@ -410,8 +411,18 @@ export function startHost(conn) {
       <div class="row" style="margin-top:12px"><button class="hb gold" id="sSave">Speichern</button></div></div>
       <div class="panel"><h2>Admin</h2><p class="muted">Nur wer das Admin-Passwort kennt, kommt in die Regie. Beim Ändern werden alle anderen Admin-Geräte abgemeldet.</p>
         <div class="row"><input class="f" type="password" id="pwOld" placeholder="Aktuelles Passwort" autocomplete="current-password"><input class="f" type="password" id="pwNew" placeholder="Neues Passwort (mind. 8 Zeichen)" autocomplete="new-password"><button class="hb" id="pwSet">Passwort ändern</button><button class="hb red" id="logout">Abmelden</button></div></div>
+      <div class="panel"><h2>E-Mail für die Siegerurkunde</h2><p class="muted">Der Sieger der Spielshow kann seine Urkunde am Handy per E-Mail anfordern. Dafür braucht der Laptop ein E-Mail-Konto zum Versenden. Bei Gmail: <b>smtp.gmail.com</b>, Port <b>465</b> und ein <b>App-Passwort</b> (Google-Konto → Sicherheit → App-Passwörter). Das Passwort bleibt nur auf diesem Laptop und wird nie angezeigt.</p>
+        <p id="mStat" class="muted"></p>
+        <div class="row"><input class="f" id="mHost" placeholder="Server, z. B. smtp.gmail.com"><input class="f" id="mPort" placeholder="465" style="max-width:90px"></div>
+        <div class="row"><input class="f" id="mUser" type="email" placeholder="Absender-E-Mail" autocomplete="off"><input class="f" id="mPass" type="password" placeholder="App-Passwort" autocomplete="new-password"></div>
+        <div class="row"><input class="f" id="mTest" type="email" placeholder="Test an (optional)"><button class="hb gold" id="mSave">Speichern</button><button class="hb sm red" id="mClear">Entfernen</button></div></div>
       <div class="panel"><h2>Sicherung</h2><div class="row"><button class="hb" id="exp">Gesamten Stand exportieren</button><label class="hb">Importieren<input type="file" id="imp" accept=".json" hidden></label>${B('Alles zurücksetzen', 'reset', undefined, 'red', 'data-confirm="ALLES zurücksetzen (Inhalte, Punkte, Verbindungen)? Medien-Dateien bleiben erhalten."')}</div></div>`;
     $('#sSave').onclick = () => { const v = {}; ['family', 'subtitle', 'date', 'startTime', 'graphics', 'voice', 'publicUrl'].forEach((k) => (v[k] = $('#s_' + k).value)); v.reducedMotion = $('#s_reducedMotion').checked; v.tts = $('#s_tts').checked; saveCfg('settings', v).then(drawSettings); };
+    const mailCfg = (body) => fetch('/api/mail-config', { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'x-host-key': hostKey() || '' }, body: body ? JSON.stringify({ key: hostKey(), ...body }) : undefined }).then((x) => x.json()).catch(() => ({ ok: false, error: 'Nur mit Laptop-Server möglich' }));
+    const mShow = (r) => { if (!$('#mStat')) return; $('#mStat').innerHTML = r.configured ? `✅ Eingerichtet: ${esc(r.user)} über ${esc(r.host)}:${r.port}` : '⚪ Noch nicht eingerichtet'; if (r.configured) { $('#mHost').value = r.host; $('#mPort').value = r.port; $('#mUser').value = r.user; } };
+    if (conn.mode === 'server') mailCfg().then(mShow); else $('#mStat').textContent = 'Nur im Server-Modus (Laptop) verfügbar.';
+    $('#mSave').onclick = async () => { const r = await mailCfg({ host: $('#mHost').value, port: $('#mPort').value || 465, user: $('#mUser').value, from: `Christmas Experience <${$('#mUser').value}>`, pass: $('#mPass').value, testTo: $('#mTest').value.trim() || undefined }); $('#mPass').value = ''; toast(r.ok ? ($('#mTest').value ? 'Gespeichert – Test-Mail verschickt' : 'Gespeichert') : r.error); if (r.configured !== undefined) mShow(r); else mailCfg().then(mShow); };
+    $('#mClear').onclick = async () => { if (!confirm('E-Mail-Einstellungen entfernen?')) return; mShow(await mailCfg({ clear: true })); };
     $('#logout').onclick = () => { logout(); location.reload(); };
     $('#pwSet').onclick = async () => {
       const old = $('#pwOld').value, nw = $('#pwNew').value; if (nw.length < 8) return toast('Neues Passwort: mindestens 8 Zeichen');

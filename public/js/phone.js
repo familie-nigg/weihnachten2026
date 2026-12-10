@@ -43,11 +43,11 @@ export async function startPhone() {
     const send = async (t, p) => { const r = await conn.send(t, p); if (r && !r.ok) toast(r.error); return r; };
 
     const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
-    let missionOpen2 = -1;
+    let missionOpen2 = -1, certMsg = '';
     let lastC = null;
     function draw(c) {
       lastC = c; const it = currentItem(S); const g = S.game; const round = g.rounds[g.round];
-      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.myAnswer, g.buzz.length, g.answers, g.mil, g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
+      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
       if (key === lastKey) return; lastKey = key;
       const qk = g.round + ':' + g.q + ':' + g.state; if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
       const team = g.teams.on ? (g.teams.A.includes(me.id) ? g.teams.names.A : g.teams.B.includes(me.id) ? g.teams.names.B : '') : '';
@@ -69,10 +69,24 @@ export async function startPhone() {
       $$('[data-mis]').forEach((el) => (el.onclick = (e) => { if (e.target.closest('label')) return; const i = +el.dataset.mis; missionOpen2 = missionOpen2 === i ? -1 : i; lastKey = ''; draw(c); }));
       $$('[data-self]').forEach((cb) => (cb.onchange = () => send('missions:self', { i: +cb.dataset.self, done: cb.checked })));
       bind(round, g);
+      const cg = $('#certGo'); if (cg) cg.onclick = async () => {
+        const email = $('#certMail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { $('#certMsg').textContent = 'Bitte eine gültige E-Mail-Adresse eingeben.'; return; }
+        cg.disabled = true; $('#certMsg').textContent = 'Urkunde wird erstellt und verschickt …';
+        const { certificatePNG } = await import('./cert.js');
+        const png = await certificatePNG(S, me.id);
+        const r = await fetch('/api/cert-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: store.get('token'), email, png }) }).then((x) => x.json()).catch(() => ({ ok: false, error: 'Keine Verbindung' }));
+        certMsg = r.ok ? `✅ Gesendet an ${r.to} – schau in dein Postfach!` : '⚠️ ' + (r.error || 'Fehler'); lastKey = ''; draw(lastC);
+      };
     }
     function timer(g) { return g.state === 'open' && g.endsAt ? `<div class="big-score" id="ptm" style="font-size:34px"></div>` : ''; }
     function game(round, g) {
-      if (g.state === 'final') return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:24px">Siegerehrung!</p><div class="big-score">${g.scores[me.id] || 0}</div><p style="opacity:.7">deine Punkte</p></div>`;
+      if (g.state === 'final') {
+        const best = Math.max(...S.participants.map((x) => g.scores[x.id] || 0)); const won = (g.finalStep ?? 0) >= S.participants.length && best > 0 && (g.scores[me.id] || 0) === best;
+        return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:24px">${won ? '🏆 Gewonnen!' : 'Siegerehrung!'}</p><div class="big-score">${g.scores[me.id] || 0}</div><p style="opacity:.7">deine Punkte</p></div>`
+          + (won ? `<div class="pcard"><p class="serif gold" style="font-size:19px;margin:0 0 6px;text-align:center;letter-spacing:.02em">Deine Siegerurkunde</p><p style="opacity:.75;margin:0 0 12px;font-size:14px">Gib deine E-Mail-Adresse ein – die Urkunde kommt direkt in dein Postfach.</p>
+            <input class="f" id="certMail" type="email" inputmode="email" autocomplete="email" placeholder="name@beispiel.ch" maxlength="120" style="width:100%;box-sizing:border-box">
+            <button class="pbtn sel" id="certGo" style="text-align:center;margin-top:10px">📩 Urkunde senden</button><p id="certMsg" style="font-size:14px;min-height:1.2em;margin:8px 0 0">${esc(certMsg)}</p></div>` : '');
+      }
       const idle = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px;margin:0">${esc(round?.title || 'Spielshow')}</p><p style="opacity:.7">Schau auf den Fernseher.</p><div class="big-score">${g.scores[me.id] || 0}</div></div>`;
       if (!round) return idle;
       if (round.type === 'millionaire') {

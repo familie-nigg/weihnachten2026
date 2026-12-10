@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 if (!globalThis.crypto) globalThis.crypto = crypto.webcrypto; // für die PIN in engine.js (Node 18)
 import { createState, apply, viewFor } from './public/js/engine.js';
+import { sendMail } from './smtp.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(ROOT, 'public');
@@ -248,6 +249,50 @@ async function handler(req, res) {
       secret.tokens[token] = { pid: part.id, at: Date.now(), approved: false, device: deviceName(req.headers['user-agent']) };
       save(); broadcast();
       return json(res, 200, { ok: true, token, pid: part.id, pending: true });
+    }
+    // ---------- Urkunde per E-Mail ----------
+    if (p === '/api/mail-config') { // nur Admin: Mailserver einstellen (Passwort wird nie zurückgegeben)
+      const b = req.method === 'POST' ? await readBody(req) : {};
+      if (auth(req, url, b).role !== 'host') return json(res, 403, { ok: false, error: 'Nur Gastgeber' });
+      if (req.method === 'POST') {
+        if (b.clear) delete secret.mail;
+        else {
+          const host = String(b.host || '').trim(), port = Number(b.port) || 465, user = String(b.user || '').trim(), from = String(b.from || user).trim();
+          if (!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host) || ![465, 587].includes(port) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(user)) return json(res, 400, { ok: false, error: 'Bitte Server, Port (465 oder 587) und E-Mail-Adresse prüfen' });
+          secret.mail = { host, port, user, from, pass: b.pass ? String(b.pass) : secret.mail?.pass || '' };
+          if (!secret.mail.pass) return json(res, 400, { ok: false, error: 'Bitte das App-Passwort eingeben' });
+        }
+        writeSecret();
+        if (b.testTo) { try { await sendMail(secret.mail, { toAddr: String(b.testTo).trim(), to: String(b.testTo).trim(), subject: 'Test – Christmas Experience 2026', text: 'Der E-Mail-Versand funktioniert. Frohe Weihnachten!' }); } catch (e) { return json(res, 200, { ok: false, error: 'Gespeichert, aber Test fehlgeschlagen: ' + e.message }); } }
+      }
+      const m = secret.mail; return json(res, 200, { ok: true, configured: !!m, host: m?.host || '', port: m?.port || 465, user: m?.user || '', from: m?.from || '' });
+    }
+    if (p === '/api/cert-email' && req.method === 'POST') {
+      const wait = blocked(req); if (wait) return json(res, 429, { ok: false, error: 'Bitte später erneut versuchen' });
+      const b = await readBody(req, 6e6); const a = auth(req, url, b);
+      if (a.role !== 'player') return json(res, 403, { ok: false, error: 'Nur für Mitspieler' });
+      const g = state.game; const n = state.participants.length;
+      if (g.state !== 'final' || (g.finalStep ?? 0) < n) return json(res, 400, { ok: false, error: 'Die Siegerehrung ist noch nicht fertig' });
+      const best = Math.max(...state.participants.map((x) => g.scores[x.id] || 0));
+      if ((g.scores[a.pid] || 0) !== best || best <= 0) return json(res, 403, { ok: false, error: 'Die Urkunde gibt es nur für den ersten Platz' });
+      if (!secret.mail) return json(res, 503, { ok: false, error: 'Der E-Mail-Versand ist noch nicht eingerichtet (Regie → Einstellungen)' });
+      const email = String(b.email || '').trim();
+      if (email.length > 120 || !/^[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}$/i.test(email)) return json(res, 400, { ok: false, error: 'Bitte eine gültige E-Mail-Adresse eingeben' });
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.png || ''));
+      if (!m) return json(res, 400, { ok: false, error: 'Urkunde fehlt' });
+      const png = Buffer.from(m[1], 'base64'); if (png.length > 4.5e6 || png.length < 1000 || png.readUInt16BE(0) !== 0xffd8) return json(res, 400, { ok: false, error: 'Urkunde ungültig' });
+      secret.certSent ||= {}; const sent = secret.certSent[a.pid] || { n: 0 };
+      if (sent.n >= 3) return json(res, 429, { ok: false, error: 'Die Urkunde wurde schon 3-mal verschickt' });
+      const name = state.participants.find((x) => x.id === a.pid)?.name || '';
+      const fam = state.settings.family, esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+      try {
+        await sendMail(secret.mail, { toAddr: email, to: email, subject: `🏆 Deine Siegerurkunde – ${state.settings.title || 'Christmas Experience 2026'}`,
+          text: `Herzliche Gratulation, ${name}!\n\nDu hast die grosse Familien-Spielshow gewonnen – mit ${best} Punkten. Deine Siegerurkunde ist im Anhang.\n\nFrohe Weihnachten!\n${fam}`,
+          html: `<div style="font-family:Georgia,serif;color:#2A1E12;background:#FBF6EA;padding:28px;border:3px double #B08A44;max-width:560px"><h1 style="color:#8E6527;margin:0 0 8px">Herzliche Gratulation, ${esc(name)}!</h1><p>Du hast die grosse Familien-Spielshow gewonnen – mit <b>${best} Punkten</b>.</p><p>Deine Siegerurkunde ist im Anhang.</p><p>Frohe Weihnachten!<br>${esc(fam)}</p></div>`,
+          attachments: [{ name: `Siegerurkunde-${name.replace(/[^A-Za-z0-9äöüÄÖÜ]/g, '')}.jpg`, type: 'image/jpeg', data: png }] });
+      } catch (e) { console.log('  Mailversand fehlgeschlagen:', e.message); return json(res, 502, { ok: false, error: 'Versand fehlgeschlagen. Bitte später nochmals versuchen.' }); }
+      sent.n++; sent.at = Date.now(); sent.to = email.replace(/^(.).*(@.*)$/, '$1•••$2'); secret.certSent[a.pid] = sent; writeSecret();
+      return json(res, 200, { ok: true, to: sent.to });
     }
     if (p === '/api/action' && req.method === 'POST') {
       const wait = blocked(req); if (wait) return json(res, 429, { ok: false, error: 'Zu viele Fehlversuche', wait });
