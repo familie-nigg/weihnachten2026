@@ -1,0 +1,1620 @@
+{
+ "style": "Cinematic live-action film shot, photorealistic, Swiss alpine mountain village at Christmas night, warm golden candlelight against deep green and blue snow tones, soft film grain, anamorphic 16:9, shallow depth of field, gentle camera movement.",
+ "cast": {
+  "MAMA": "a warm woman around 48 with shoulder-length chestnut hair, cream cable-knit sweater (outdoors: long camel coat, red wool scarf)",
+  "PAPA": "a calm man around 52 with short salt-and-pepper hair and a trimmed beard, dark green sweater (outdoors: navy winter coat)",
+  "JOEL": "a young man around 22 with short dark-blond hair, grey hoodie (outdoors: black parka)",
+  "LEVIN": "a young man around 19 with brown wavy hair, burgundy knit beanie, olive jacket",
+  "TIMON": "a teenage boy around 16 with messy light-brown hair, blue puffer jacket",
+  "MICHA": "a teenage boy around 14 with dark hair and round glasses, red jacket, yellow scarf",
+  "ELIAS": "a pale young man around 18 with dark curly hair, long grey wool scarf, old-fashioned dark wool coat",
+  "UHRMACHER": "an old clockmaker around 75 with a white beard, round brass spectacles, leather apron over a brown coat"
+ },
+ "regeln": [
+  "Erfundene Darsteller, keine echten Familienfotos",
+  "Je Shot ca. 6–7 s (Dienste liefern 5–10 s), Bild-zu-Video mit Startbild",
+  "Nie Platzhalter als fertigen Film ausgeben"
+ ],
+ "szenen": {
+  "c01": {
+   "titel": "Ein normaler Weihnachtsabend",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Heiligabend. Familie Nigg. Alles ist genau so, wie es jedes Jahr ist."
+    ],
+    [
+     "MICHA",
+     "Das ist das beste Geschenk überhaupt!"
+    ],
+    [
+     "PAPA",
+     "Frohe Weihnachten, ihr alle."
+    ],
+    [
+     "ERZ",
+     "Bis um 23 Uhr 58 die Lichter ausgingen."
+    ],
+    [
+     "SFX",
+     "Dreimal Klopfen"
+    ],
+    [
+     "MAMA",
+     "Wer klopft denn um diese Zeit?"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c01_01",
+     "prompt": "Wide establishing shot slowly pushing in on a cosy wooden chalet in deep snow, every window glowing, snow falling",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_02",
+     "prompt": "Inside: decorated Christmas tree, candles, presents; the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) laughing together on the sofa, camera drifting past the tree",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_03",
+     "prompt": "Close-up: MICHA and TIMON tearing gold wrapping paper, laughing",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_04",
+     "prompt": "MAMA and PAPA toasting with glasses, warm smiles, candlelight on their faces",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_05",
+     "prompt": "The tree lights and candles flicker violently, faces turn upward in surprise",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_06",
+     "prompt": "Total blackout, only the faces lit by a few candles, everyone frozen in silence",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_07",
+     "prompt": "Outside: close-up of boots crunching in fresh snow on the path to the front door, no face visible",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_08",
+     "prompt": "Close-up of a gloved hand knocking three times on an old wooden front door",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_09",
+     "prompt": "Inside: the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) slowly turning their heads toward the door in candlelight, tense silence",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d1a": {
+   "titel": "Die Haustür",
+   "dauer": 20,
+   "audio": [
+    [
+     "PAPA",
+     "Da ist niemand."
+    ],
+    [
+     "JOEL",
+     "Und die Spuren hören einfach auf …"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d1a_01",
+     "prompt": "PAPA opening the front door with a candle, cold wind and snow blowing in, nobody there",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1a_02",
+     "prompt": "Footprints in fresh snow leading away from the door and suddenly ending after a few metres",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1a_03",
+     "prompt": "Close-up: an old wooden box tied with gold ribbon on the doormat, snow settling on it",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d1b": {
+   "titel": "Der Blick durchs Fenster",
+   "dauer": 20,
+   "audio": [
+    [
+     "LEVIN",
+     "Da draussen steht jemand!"
+    ],
+    [
+     "JOEL",
+     "Weg. Einfach weg."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d1b_01",
+     "prompt": "JOEL and LEVIN wiping the fogged window with their sleeves, faces close to the glass",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1b_02",
+     "prompt": "View through the frosty window: a tall figure in a long coat placing a box in front of the door",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1b_03",
+     "prompt": "Same window view: the figure is suddenly gone, only falling snow; LEVIN steps back in shock",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c02": {
+   "titel": "Das unmögliche Foto",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "In der Schachtel: eine goldene Taschenuhr, ein Schlüssel – und ein Foto."
+    ],
+    [
+     "MAMA",
+     "Das ist von 2001. Aber … das sind wir. Genau so wie heute."
+    ],
+    [
+     "TIMON",
+     "Das ist unmöglich."
+    ],
+    [
+     "ERZ",
+     "Und in diesem Moment blieben alle Uhren stehen."
+    ],
+    [
+     "MICHA",
+     "Dreiundzwanzig Uhr neunundfünfzig."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c02_01",
+     "prompt": "the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) gathered around the table by candlelight as PAPA unties the gold ribbon",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_02",
+     "prompt": "Close-up: inside the box a golden pocket watch, an old iron key and a faded photograph",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_03",
+     "prompt": "Close-up of the photograph dated 2001 showing a family of six in a snowy village square",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_04",
+     "prompt": "MAMA holding the photo, her face turning pale, the others leaning in",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_05",
+     "prompt": "Extreme close-up of the family in the photo: they look exactly like today",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_06",
+     "prompt": "A wall clock in the living room, its hands jumping to 23:59 and stopping",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_07",
+     "prompt": "The kitchen clock and a phone screen also showing 23:59, frozen",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_08",
+     "prompt": "The pocket watch on the table, its second hand standing still",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_09",
+     "prompt": "Wide shot: the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) standing silent in the dark room, snow outside the window hanging motionless",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d2a": {
+   "titel": "Der Schlüssel",
+   "dauer": 20,
+   "audio": [
+    [
+     "TIMON",
+     "Kapelle am Berg. Erste Glocke."
+    ],
+    [
+     "PAPA",
+     "Er ist eiskalt … und leuchtet."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d2a_01",
+     "prompt": "TIMON turning the iron key in his hands, an engraving catching the light",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2a_02",
+     "prompt": "Extreme close-up of the engraving: «Kapelle am Berg – 1. Glocke»",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2a_03",
+     "prompt": "The key glowing faintly golden in TIMON's palm, frost forming around it",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d2b": {
+   "titel": "Das Foto",
+   "dauer": 20,
+   "audio": [
+    [
+     "MICHA",
+     "Wer ist der Junge da hinten?"
+    ],
+    [
+     "MICHA",
+     "Für die, die die Zeit retten werden."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d2b_01",
+     "prompt": "MICHA studying the photo through his glasses with a candle",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2b_02",
+     "prompt": "Close-up of the photo background: an unknown boy with a long grey scarf among the villagers",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2b_03",
+     "prompt": "MICHA turning the photo, handwriting on the back: «Für die, die die Zeit retten werden.»",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c03": {
+   "titel": "Das verschwundene Dorf",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Draussen war das Dorf verstummt. Kein Mensch. Kein Auto. Nur Stille."
+    ],
+    [
+     "LEVIN",
+     "Der Schnee … er fällt nicht mehr."
+    ],
+    [
+     "MAMA",
+     "Die Lichter. Hört ihr das? Wie ein Herzschlag."
+    ],
+    [
+     "PAPA",
+     "Wir bleiben zusammen. Egal, was passiert."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c03_01",
+     "prompt": "the family of six (MAMA, PAPA, JOEL, LEVIN, TIMON, MICHA) in winter coats stepping out of the chalet onto the snowy street",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_02",
+     "prompt": "Empty village street, no people, no cars, snowflakes hanging motionless in the air",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_03",
+     "prompt": "Close-up: LEVIN touching a snowflake that floats frozen in mid-air",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_04",
+     "prompt": "Christmas lights on the houses pulsing slowly like a heartbeat",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_05",
+     "prompt": "Parked car with snow frozen mid-fall above it, perfectly still",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_06",
+     "prompt": "MAMA and PAPA exchanging a worried look, breath visible in the cold",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_07",
+     "prompt": "Wide shot from above: the family as small figures in the silent glowing village",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_08",
+     "prompt": "JOEL holding the pocket watch, it shows 23:59",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_09",
+     "prompt": "The family walking slowly toward the village centre, camera following behind",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d3a": {
+   "titel": "Die Dorfmitte",
+   "dauer": 20,
+   "audio": [
+    [
+     "JOEL",
+     "Das Essen ist noch warm."
+    ],
+    [
+     "MICHA",
+     "Da! Habt ihr das gesehen?"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d3a_01",
+     "prompt": "Village square: a long set table with steaming food, chairs empty",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3a_02",
+     "prompt": "Church tower clock showing 23:59",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3a_03",
+     "prompt": "A huge dark shadow sliding across the house facades, the family ducking",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d3b": {
+   "titel": "Der Park",
+   "dauer": 20,
+   "audio": [
+    [
+     "MAMA",
+     "Das sind Erinnerungen. Unsere … und fremde."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d3b_01",
+     "prompt": "Snowy park with a frozen pond, golden lights floating above it",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3b_02",
+     "prompt": "Inside the floating lights: faint images of past Christmas evenings",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3b_03",
+     "prompt": "MAMA reaching toward a light, tears in her eyes, recognising a memory",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c04": {
+   "titel": "Der geheimnisvolle Fremde",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Aus dem Nebel trat ein junger Mann."
+    ],
+    [
+     "MICHA",
+     "Das ist er. Der Junge vom Foto."
+    ],
+    [
+     "ELIAS",
+     "Ihr seid gekommen. Endlich."
+    ],
+    [
+     "PAPA",
+     "Wer bist du?"
+    ],
+    [
+     "ELIAS",
+     "Elias. Bitte, folgt mir zum alten Bahnhof. Uns bleibt nur eine Minute."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c04_01",
+     "prompt": "Thick fog in a snowy lane, a silhouette slowly emerging",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_02",
+     "prompt": "ELIAS stepping out of the fog, grey scarf, gentle face",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_03",
+     "prompt": "The family stopping, PAPA instinctively stepping in front of the others",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_04",
+     "prompt": "MICHA holding up the photograph next to ELIAS: it is the same boy",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_05",
+     "prompt": "Close-up ELIAS, relieved smile: \"You came. Finally.\"",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_06",
+     "prompt": "TIMON whispering to JOEL, both staring at ELIAS",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_07",
+     "prompt": "ELIAS pointing down the valley toward an old railway station",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_08",
+     "prompt": "The family looking at each other, deciding",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_09",
+     "prompt": "The family following ELIAS into the fog",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d4a": {
+   "titel": "Vertrauen",
+   "dauer": 20,
+   "audio": [
+    [
+     "ELIAS",
+     "Mein Vater ist Uhrmacher. Er ist seit einer Ewigkeit verschwunden."
+    ],
+    [
+     "LEVIN",
+     "Hier. Dir ist doch kalt."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d4a_01",
+     "prompt": "ELIAS and the family walking side by side, ELIAS talking softly",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4a_02",
+     "prompt": "LEVIN pulling off his burgundy beanie and handing it to ELIAS",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4a_03",
+     "prompt": "ELIAS putting the beanie on and smiling for the first time",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d4b": {
+   "titel": "Im Verborgenen",
+   "dauer": 20,
+   "audio": [
+    [
+     "MAMA",
+     "Er weint."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d4b_01",
+     "prompt": "The family following at a distance, hiding behind a lamp post",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4b_02",
+     "prompt": "ELIAS stopping in front of a shop window full of clocks",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4b_03",
+     "prompt": "ELIAS's reflection in the glass, quietly crying",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c05": {
+   "titel": "Der verlassene Bahnhof",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Der alte Bahnhof war seit Jahren verlassen."
+    ],
+    [
+     "SFX",
+     "Pfiff"
+    ],
+    [
+     "TIMON",
+     "Da ist kein Lokführer."
+    ],
+    [
+     "ELIAS",
+     "Bergkapelle. Abfahrt 23 Uhr 59."
+    ],
+    [
+     "PAPA",
+     "Also … steigen wir ein?"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c05_01",
+     "prompt": "Snowed-in old mountain railway station at night, one lamp",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_02",
+     "prompt": "The family and ELIAS stepping onto the empty platform",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_03",
+     "prompt": "A distant whistle; everyone turning their heads",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_04",
+     "prompt": "A glowing old steam train arriving out of the snow, steam billowing",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_05",
+     "prompt": "The locomotive cab is empty, no driver",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_06",
+     "prompt": "Departure board flipping to «Bergkapelle – Abfahrt 23:59»",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_07",
+     "prompt": "Carriage doors opening by themselves with warm light inside",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_08",
+     "prompt": "JOEL and PAPA looking at each other",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_09",
+     "prompt": "Wide shot: the family in front of the glowing train",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d5a": {
+   "titel": "Der Zug",
+   "dauer": 20,
+   "audio": [
+    [
+     "MICHA",
+     "Die Fenster zeigen 2001!"
+    ],
+    [
+     "SFX",
+     "Bremsen kreischen"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d5a_01",
+     "prompt": "Inside an old train compartment, the family sitting, windows showing scenes of 2001 instead of landscape",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5a_02",
+     "prompt": "Train racing through the snowy night, sparks under the wheels",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5a_03",
+     "prompt": "Brakes screeching, train stopping at a dark intermediate station",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d5b": {
+   "titel": "Der Fussweg",
+   "dauer": 20,
+   "audio": [
+    [
+     "PAPA",
+     "Die brennt von selbst."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d5b_01",
+     "prompt": "The family struggling over snowy tracks toward a signal box",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5b_02",
+     "prompt": "PAPA finding an old lantern on a hook",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5b_03",
+     "prompt": "The lantern lighting itself, golden flame, PAPA amazed",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c06": {
+   "titel": "Der Schatten",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Im Wartesaal gefror das Glas."
+    ],
+    [
+     "ELIAS",
+     "Das ist der Schatten. Die Zeit selbst will uns aufhalten."
+    ],
+    [
+     "JOEL",
+     "Die Uhr tickt wieder!"
+    ],
+    [
+     "PAPA",
+     "Wir müssen hier raus."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c06_01",
+     "prompt": "Old station waiting room, frost spreading across the window glass",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_02",
+     "prompt": "A gigantic shadow gliding across the walls",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_03",
+     "prompt": "The family pressing together, MAMA holding MICHA",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_04",
+     "prompt": "Close-up: the pocket watch in JOEL's hand ticking loudly",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_05",
+     "prompt": "The shadow stretching toward them, lamps going out one by one",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_06",
+     "prompt": "ELIAS whispering: \"It is time itself.\"",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_07",
+     "prompt": "Icicles forming on the ceiling in seconds",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_08",
+     "prompt": "PAPA pointing to two exits",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_09",
+     "prompt": "JOEL looking down at the ticking watch, determined",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d6a": {
+   "titel": "Der Seitenausgang",
+   "dauer": 20,
+   "audio": [
+    [
+     "PAPA",
+     "Lauft!"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d6a_01",
+     "prompt": "Chase along the platform, sparks flying, the family running",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d6a_02",
+     "prompt": "Icicles shattering behind them",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d6a_03",
+     "prompt": "The family jumping off the platform into the snowy forest",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d6b": {
+   "titel": "Das Versteck",
+   "dauer": 20,
+   "audio": [
+    [
+     "MICHA",
+     "Lieber Gott, bitte beschütze uns."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d6b_01",
+     "prompt": "The family crouching behind wooden benches, holding their breath",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d6b_02",
+     "prompt": "MICHA with closed eyes whispering a prayer",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d6b_03",
+     "prompt": "The shadow passing by, flinching as if blinded by a soft light",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c07": {
+   "titel": "Flucht durch den Schneesturm",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Dann brach der Sturm los."
+    ],
+    [
+     "ELIAS",
+     "Mein Fuss … geht ohne mich weiter."
+    ],
+    [
+     "MAMA",
+     "Kommt nicht in Frage."
+    ],
+    [
+     "JOEL",
+     "Da oben! Die Kapelle!"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c07_01",
+     "prompt": "Violent blizzard on a mountain path, near-zero visibility",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_02",
+     "prompt": "The family pushing forward against the wind, scarves flapping",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_03",
+     "prompt": "ELIAS slipping and falling in the snow, clutching his foot",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_04",
+     "prompt": "MAMA kneeling next to ELIAS",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_05",
+     "prompt": "Far above, the faint warm light of a mountain chapel through the storm",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_06",
+     "prompt": "JOEL pointing up at the light",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_07",
+     "prompt": "PAPA raising the lantern",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_08",
+     "prompt": "The family looking at each other in the storm",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c07_09",
+     "prompt": "Wide shot: tiny figures in the blizzard below the glowing chapel",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d7a": {
+   "titel": "Gemeinsam",
+   "dauer": 20,
+   "audio": [
+    [
+     "ERZ",
+     "Mit jedem gemeinsamen Schritt wurde der Sturm schwächer."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d7a_01",
+     "prompt": "All six supporting ELIAS, step by step uphill",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d7a_02",
+     "prompt": "With each step the storm visibly weakening",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d7a_03",
+     "prompt": "The snowfall turning gentle around the group",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d7b": {
+   "titel": "Aufgeteilt",
+   "dauer": 20,
+   "audio": [
+    [
+     "TIMON",
+     "Hier entlang!"
+    ],
+    [
+     "MAMA",
+     "Wir sind da!"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d7b_01",
+     "prompt": "PAPA and JOEL carrying ELIAS between them",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d7b_02",
+     "prompt": "MAMA, LEVIN, TIMON and MICHA breaking a path with the lantern, calling out",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d7b_03",
+     "prompt": "The two groups meeting again in front of the chapel door",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c08": {
+   "titel": "Das Geheimnis von 2001",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "In der Kapelle wartete der verschwundene Uhrmacher."
+    ],
+    [
+     "ELIAS",
+     "Vater."
+    ],
+    [
+     "UHRMACHER",
+     "Zweitausendeins habe ich meine Frau verloren."
+    ],
+    [
+     "UHRMACHER",
+     "Ich wollte unseren letzten glücklichen Weihnachtsabend festhalten. Für immer."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c08_01",
+     "prompt": "Chapel door opening, golden light spilling out",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_02",
+     "prompt": "A gigantic machine of brass gears and glass filling the chapel",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_03",
+     "prompt": "The family walking in, awed, gears reflecting in their eyes",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_04",
+     "prompt": "The UHRMACHER standing in front of the machine, back turned",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_05",
+     "prompt": "The UHRMACHER turning around, tired eyes behind round spectacles",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_06",
+     "prompt": "ELIAS and the UHRMACHER looking at each other",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_07",
+     "prompt": "Close-up: an old photo of a smiling woman pinned to the machine",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_08",
+     "prompt": "The UHRMACHER touching the photo gently",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c08_09",
+     "prompt": "Wide shot of the chapel, family facing the old man",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d8a": {
+   "titel": "Die Beichte des Uhrmachers",
+   "dauer": 20,
+   "audio": [
+    [
+     "UHRMACHER",
+     "Ich wollte die Liebe festhalten – und habe meinen Sohn darin eingesperrt."
+    ],
+    [
+     "UHRMACHER",
+     "Ihr wart damals zufällig hier zu Gast."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d8a_01",
+     "prompt": "UHRMACHER speaking with tears in his eyes",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d8a_02",
+     "prompt": "UHRMACHER holding up the same 2001 photo",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d8a_03",
+     "prompt": "MAMA and PAPA looking at the photo, understanding",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d8b": {
+   "titel": "Was Elias weiss",
+   "dauer": 20,
+   "audio": [
+    [
+     "ELIAS",
+     "Ich habe euch die Schachtel geschickt."
+    ],
+    [
+     "ELIAS",
+     "Nur eine Familie, die wirklich zusammenhält, kann die Maschine stoppen."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d8b_01",
+     "prompt": "ELIAS stepping forward, guilty look",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d8b_02",
+     "prompt": "ELIAS speaking to the family",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d8b_03",
+     "prompt": "The family looking at each other, nodding",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c09": {
+   "titel": "Die letzte Chance",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Die Maschine begann zu beben."
+    ],
+    [
+     "ELIAS",
+     "Der Schatten … das ist seine Trauer."
+    ],
+    [
+     "PAPA",
+     "Der Stern auf dem Dach …"
+    ],
+    [
+     "JOEL",
+     "… oder die Uhr im Herzen der Maschine."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c09_01",
+     "prompt": "The machine starting to shake, gears grinding, sparks",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_02",
+     "prompt": "The shadow returning, filling the chapel ceiling",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_03",
+     "prompt": "The UHRMACHER sinking to his knees",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_04",
+     "prompt": "ELIAS: \"The shadow is his grief.\"",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_05",
+     "prompt": "Through the roof window: a golden star on the chapel roof",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_06",
+     "prompt": "Close-up: the empty slot at the heart of the machine, shaped like a pocket watch",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_07",
+     "prompt": "JOEL holding the pocket watch",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_08",
+     "prompt": "PAPA looking up at the star",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c09_09",
+     "prompt": "The family in a circle, deciding",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d9a": {
+   "titel": "Der Stern",
+   "dauer": 20,
+   "audio": [
+    [
+     "TIMON",
+     "Jetzt!"
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d9a_01",
+     "prompt": "TIMON, MICHA and PAPA climbing onto the snowy chapel roof",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d9a_02",
+     "prompt": "TIMON touching the golden star",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d9a_03",
+     "prompt": "The star blazing, flooding the whole valley with warm gold",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "d9b": {
+   "titel": "Die Uhr",
+   "dauer": 20,
+   "audio": [
+    [
+     "JOEL",
+     "Bitte funktioniere."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "d9b_01",
+     "prompt": "JOEL placing the pocket watch into the machine",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d9b_02",
+     "prompt": "All gears stopping at once",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d9b_03",
+     "prompt": "The gears starting to glow and turn backwards",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "c10": {
+   "titel": "23:59",
+   "dauer": 65,
+   "audio": [
+    [
+     "ERZ",
+     "Eine Sekunde vor Mitternacht."
+    ],
+    [
+     "ELIAS",
+     "Ihr müsst entscheiden."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "c10_01",
+     "prompt": "Pocket watch close-up: 23:59 and 59 seconds",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_02",
+     "prompt": "Golden lights of memories floating through the chapel",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_03",
+     "prompt": "Inside the lights: the UHRMACHER and his wife at Christmas",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_04",
+     "prompt": "ELIAS looking at the family",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_05",
+     "prompt": "Close-up ELIAS: \"You have to decide.\"",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_06",
+     "prompt": "The family joining hands",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_07",
+     "prompt": "Slow circle shot around the family in the golden light",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_08",
+     "prompt": "Final close-up: MAMA's eyes reflecting the lights",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c10_09",
+     "prompt": "Freeze: the watch hand trembling right before midnight",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "e11a": {
+   "titel": "Das Weihnachtswunder – Ende A",
+   "dauer": 60,
+   "audio": [
+    [
+     "ERZ",
+     "Die Familie liess die Lichter frei."
+    ],
+    [
+     "SFX",
+     "Glocken"
+    ],
+    [
+     "UHRMACHER",
+     "Liebe hält man nicht fest. Man schenkt sie weiter."
+    ],
+    [
+     "ERZ",
+     "Frohe Weihnachten."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "e11a_01",
+     "prompt": "The family opening their hands, golden lights rising",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_02",
+     "prompt": "The lights rising above the valley",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_03",
+     "prompt": "Church bells swinging, ringing",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_04",
+     "prompt": "Pocket watch jumping to 00:00",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_05",
+     "prompt": "The village waking up: people in windows, snow falling again",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_06",
+     "prompt": "The UHRMACHER embracing ELIAS",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_07",
+     "prompt": "UHRMACHER: \"Love is not held. It is passed on.\"",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11a_08",
+     "prompt": "Wide shot: bright Christmas star above the chapel",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "e12a": {
+   "titel": "Abspann und geheime Schlussszene",
+   "dauer": 40,
+   "audio": [
+    [
+     "ERZ",
+     "Abspann."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "e12a_01",
+     "prompt": "Credits background: snowy valley at dawn",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_02",
+     "prompt": "Credits background: chapel with star",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_03",
+     "prompt": "Home again: living room, the family coming back in",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_04",
+     "prompt": "Close-up of the 2001 photo on the table",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_05",
+     "prompt": "In the photo ELIAS is now standing laughing in the middle of the family",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "e11b": {
+   "titel": "Das Weihnachtswunder – Ende B",
+   "dauer": 60,
+   "audio": [
+    [
+     "ERZ",
+     "Gemeinsam drehten sie die Zeiger weiter."
+    ],
+    [
+     "UHRMACHER",
+     "Die Uhr war nie ein Gefängnis. Sie war ein Geschenk – Zeit, die man miteinander teilt."
+    ],
+    [
+     "SFX",
+     "Glocken"
+    ],
+    [
+     "ERZ",
+     "Mitternacht. Frieden."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "e11b_01",
+     "prompt": "The family laying their hands together on the pocket watch",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_02",
+     "prompt": "Gently turning the hands forward together",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_03",
+     "prompt": "The machine falling silent",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_04",
+     "prompt": "The shadow transforming into warm light",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_05",
+     "prompt": "The UHRMACHER understanding, tears and a smile",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_06",
+     "prompt": "UHRMACHER and ELIAS together, peaceful",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_07",
+     "prompt": "Midnight: bells ringing over the valley",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_08",
+     "prompt": "Wide shot: peaceful snowy village, star above",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "e12b": {
+   "titel": "Abspann und geheime Schlussszene",
+   "dauer": 40,
+   "audio": [
+    [
+     "ERZ",
+     "Abspann."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "e12b_01",
+     "prompt": "Credits background: snowy valley at dawn",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12b_02",
+     "prompt": "Credits background: chapel and calm sky",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12b_03",
+     "prompt": "Home: Christmas tree, a small package underneath",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12b_04",
+     "prompt": "Hands opening the package: the golden pocket watch ticking",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12b_05",
+     "prompt": "Close-up engraving: «Danke. Elias.»",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  }
+ }
+}
