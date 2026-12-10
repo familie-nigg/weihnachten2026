@@ -1,7 +1,7 @@
 // Host-Modus: professionelle Regiezentrale auf dem Laptop.
 import { $, $$, esc, fmt, toast, joinUrl, TYPE_LABEL, zurichDate } from './ui.js';
 import { qrSVG } from './qr.js';
-import { mediaUrl, mediaExists, hostKey } from './net.js';
+import { mediaUrl, mediaExists, hostKey, store, logout, pbkdf2 } from './net.js';
 import { currentItem } from './engine.js';
 import { bell, speak, voices, unlockAudio } from './audio.js';
 import { MUSIC_CATEGORIES } from './defaults.js';
@@ -338,8 +338,22 @@ export function startHost(conn) {
       <label class="l">Stimme (Browser-Sprachausgabe auf dem TV-Gerät)</label><select class="f" id="s_voice"><option value="">Automatisch (Deutsch)</option>${vs.map((v) => `<option ${v.name === st.voice ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>
       <label class="l">Öffentliche HTTPS-Adresse (optional, für den QR-Code im Online-Betrieb)</label><input class="f" id="s_publicUrl" value="${esc(st.publicUrl)}" placeholder="https://weihnachten.example.ch">
       <div class="row" style="margin-top:12px"><button class="hb gold" id="sSave">Speichern</button></div></div>
+      <div class="panel"><h2>Admin</h2><p class="muted">Nur wer das Admin-Passwort kennt, kommt in die Regie. Beim Ändern werden alle anderen Admin-Geräte abgemeldet.</p>
+        <div class="row"><input class="f" type="password" id="pwOld" placeholder="Aktuelles Passwort" autocomplete="current-password"><input class="f" type="password" id="pwNew" placeholder="Neues Passwort (mind. 8 Zeichen)" autocomplete="new-password"><button class="hb" id="pwSet">Passwort ändern</button><button class="hb red" id="logout">Abmelden</button></div></div>
       <div class="panel"><h2>Sicherung</h2><div class="row"><button class="hb" id="exp">Gesamten Stand exportieren</button><label class="hb">Importieren<input type="file" id="imp" accept=".json" hidden></label>${B('Alles zurücksetzen', 'reset', undefined, 'red', 'data-confirm="ALLES zurücksetzen (Inhalte, Punkte, Verbindungen)? Medien-Dateien bleiben erhalten."')}</div></div>`;
     $('#sSave').onclick = () => { const v = {}; ['family', 'subtitle', 'date', 'startTime', 'graphics', 'voice', 'publicUrl'].forEach((k) => (v[k] = $('#s_' + k).value)); v.reducedMotion = $('#s_reducedMotion').checked; v.tts = $('#s_tts').checked; saveCfg('settings', v).then(drawSettings); };
+    $('#logout').onclick = () => { logout(); location.reload(); };
+    $('#pwSet').onclick = async () => {
+      const old = $('#pwOld').value, nw = $('#pwNew').value; if (nw.length < 8) return toast('Neues Passwort: mindestens 8 Zeichen');
+      if (conn.mode === 'server') {
+        const r = await fetch('/api/password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: hostKey(), old, password: nw }) }).then((x) => x.json()).catch(() => ({ ok: false, error: 'Keine Verbindung' }));
+        if (!r.ok) return toast(r.error); store.set('hostKey', r.key); toast('Passwort geändert'); setTimeout(() => location.reload(), 800);
+      } else {
+        const sv = store.get('adminLocal'); if (sv && (await pbkdf2(old, sv.salt)) !== sv.hash) return toast('Aktuelles Passwort falsch');
+        const salt = crypto.getRandomValues(new Uint32Array(4)).join('-'); store.set('adminLocal', { salt, hash: await pbkdf2(nw, salt) }); toast('Passwort geändert');
+      }
+      $('#pwOld').value = $('#pwNew').value = '';
+    };
     $('#exp').onclick = () => { const b = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'christmas-experience-2026-sicherung.json'; a.click(); };
     $('#imp').onchange = async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); for (const k of ['settings', 'participants', 'program', 'library', 'spotify', 'intro', 'films', 'songs', 'book', 'prayer', 'story', 'review']) if (j[k]) await send('config:set', { key: k, value: j[k] }); if (j.missions?.pool) await send('config:set', { key: 'missionPool', value: j.missions.pool }); if (j.game?.rounds) await send('config:set', { key: 'gameRounds', value: j.game.rounds }); if (j.escape?.riddles) await send('config:set', { key: 'escapeData', value: j.escape }); toast('Importiert'); } catch { toast('Datei ungültig'); } };
   }

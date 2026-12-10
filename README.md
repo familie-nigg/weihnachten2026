@@ -9,6 +9,8 @@ Die App ist als GitHub-Webseite veröffentlicht: **https://familie-nigg.github.i
 
 Beim ersten Mal muss die Webseite einmal eingeschaltet werden: Repository → **Settings → Pages → Source: «GitHub Actions»**. Danach wird sie nach jeder Änderung automatisch aktualisiert.
 
+Beim ersten Öffnen legst du dein **Admin-Passwort** fest (mind. 8 Zeichen). Danach fragt die Regie in jedem neuen Tab danach. Das Passwort ist nur als Hash in deinem Browser gespeichert.
+
 Auf der GitHub-Webseite läuft die App im **Ein-Geräte-Modus**:
 - TV und Regie laufen im selben Browser (z. B. Laptop am TV, Regie in einem zweiten Fenster).
 - **Handys können sich dort nicht verbinden**, weil GitHub nur Dateien ausliefert und keinen Server betreibt. Die Spiele gibst du als Gastgeber in der Regie für alle ein.
@@ -24,9 +26,9 @@ Für Handys mit QR-Code startest du den Server auf dem Laptop (Abschnitt 1).
    - **Windows:** Doppelklick auf `start.bat`.
    - **Terminal:** `node server.mjs`
 3. Im Terminal stehen danach die Adressen:
-   - `http://localhost:8080` öffnet die Startseite auf dem Laptop. Auf dem Laptop selbst hast du automatisch die Host-Rechte.
-   - **Host-Link (geheim)** öffnet die Regie, auch auf einem anderen Gerät.
-   - **TV-Link** ist für den Fernseher, z. B. einen Laptop am TV über HDMI oder den Browser eines Smart-TV.
+   - `http://localhost:8080/#/host` öffnet die **Regie**. Beim ersten Mal legst du dort dein **Admin-Passwort** fest. Das geht nur direkt am Laptop. Danach kommt **nur mit diesem Passwort** jemand in die Regie, auch am Laptop selbst. Die Regie auf deinem Handy: `http://<IP>:8080/#/host` öffnen und mit dem Passwort anmelden.
+   - **TV-Link** ist für den Fernseher, z. B. einen Laptop am TV über HDMI oder den Browser eines Smart-TV. Er zeigt nur an und kann nichts steuern.
+   - Passwort vergessen? Server stoppen und `node server.mjs --reset-admin` starten.
 4. Auf dem TV den Bildschirm einmal antippen bzw. klicken. Erst dann erlaubt der Browser Ton und Vollbild. Danach ist auf dem TV nichts mehr zu bedienen.
 
 Tastatur auf dem TV: `→` nächster Punkt · `P` Pause · `F` Vollbild · `H` Regie öffnen.
@@ -83,7 +85,8 @@ Fotos und Videos von Personen bitte nur mit deren Einverständnis verwenden.
 
 - **Freigabe durch den Gastgeber:** Jedes Handy braucht dein «Zulassen» in der Regie. Mit «Entfernen» wirfst du ein Gerät jederzeit hinaus.
 - **6-stellige PIN** aus echtem Zufall. Nach 5 falschen Versuchen ist das Gerät gesperrt, zuerst für 1 Minute, danach jeweils doppelt so lange, höchstens für 60 Minuten. Mit «Neue PIN» werden alle alten QR-Codes ungültig.
-- **Host-Schlüssel:** 192 Bit Zufall, gespeichert nur in `data/secret.json` (nur für dich lesbar), nie auf GitHub. Am Laptop selbst braucht es keinen Schlüssel. Auf anderen Geräten nur über den Host-Link, den du **niemandem schickst**.
+- **Nur du bist Admin:** Die Regie ist mit deinem Admin-Passwort geschützt, auch am Laptop selbst. Das Passwort wird nur als scrypt-Hash gespeichert, nie im Klartext. Nach 5 falschen Passwörtern wird die Anmeldung für alle Geräte gesperrt, zuerst für 30 Sekunden, danach immer länger. «Passwort ändern» in den Einstellungen meldet alle anderen Admin-Geräte ab.
+- **Schlüssel:** Nach der Anmeldung erhält nur dein Gerät einen geheimen Schlüssel (192 Bit). Der TV hat einen eigenen Schlüssel, der nur anzeigen und nichts steuern kann. Beides liegt in `data/secret.json` (nur für dich lesbar) und nie auf GitHub.
 - **Ohne Schlüssel kein TV-Bild:** Fremde Geräte sehen nur die Beitrittsseite.
 - **Schutz gegen fremde Webseiten:** Content-Security-Policy, keine Einbettung in fremde Seiten, und Anfragen von anderen Webseiten werden abgelehnt.
 - **Uploads:** nur für den Gastgeber, nur Musik, Videos, Bilder und Untertitel, maximal 4 GB. Keine HTML- oder Skript-Dateien.

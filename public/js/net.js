@@ -11,11 +11,21 @@ export async function probeServer() {
   try { const r = await fetch('/api/info', { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return j.server ? j : null; } catch { return null; }
 }
 
+// Admin-Schlüssel (nach Passwort-Login) und TV-Schlüssel (aus dem TV-Link) getrennt speichern
+const isTvRoute = () => /^#\/?tv/i.test(location.hash);
 export function hostKey() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
-  const k = q.get('key'); if (k) store.set('hostKey', k);
-  return k || store.get('hostKey');
+  const k = q.get('key');
+  if (k && isTvRoute()) { store.set('tvKey', k); return k; }
+  if (k) store.set('hostKey', k);
+  return k || (isTvRoute() ? store.get('hostKey') || store.get('tvKey') : store.get('hostKey'));
 }
+export async function pbkdf2(pw, salt) {
+  const enc = new TextEncoder(); const base = await crypto.subtle.importKey('raw', enc.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 310000 }, base, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+export const logout = () => { store.set('hostKey', null); try { sessionStorage.removeItem('xmas26-admin-ok'); } catch {} };
 
 // Gemeinsames Interface: { mode, state, online, you, now(), send(type,payload), on(cb), upload(file,dir), close() }
 export async function connect(role, opts = {}) {
@@ -28,7 +38,7 @@ function serverConn(role, info, opts) {
   const c = { mode: 'server', info, state: null, online: null, you: null, status: 'connecting', lastMsg: 0 };
   const key = role === 'host' || role === 'tv' ? hostKey() : null;
   const token = () => store.get('token');
-  const qs = () => { const p = new URLSearchParams({ role }); if (key) p.set('key', key); if (role === 'host' && !key) p.set('role', 'host'); if (role === 'player' && token()) p.set('token', token()); if (role === 'tv') p.set('room', opts.room || info.room); return p.toString(); };
+  const qs = () => { const p = new URLSearchParams({ role }); if (key) p.set('key', key); if (role === 'player' && token()) p.set('token', token()); if (role === 'tv') p.set('room', opts.room || info.room); return p.toString(); };
   const open = () => {
     if (!alive) return; es?.close(); es = new EventSource('/api/stream?' + qs());
     es.onmessage = (e) => { const m = JSON.parse(e.data); offset = m.now - Date.now(); c.state = m.state; c.online = m.online; c.you = m.you; c.status = 'online'; c.lastMsg = Date.now(); subs.forEach((f) => f(c)); };
@@ -40,7 +50,7 @@ function serverConn(role, info, opts) {
   setInterval(() => { if (Date.now() - c.lastMsg > 40000) open(); }, 10000);
   c.now = () => Date.now() + offset;
   c.send = async (type, payload) => {
-    const body = { type, payload, token: token(), key, as: role === 'tv' ? 'tv' : undefined, role: role === 'host' || role === 'tv' ? 'host' : undefined };
+    const body = { type, payload, token: token(), key, as: role === 'tv' ? 'tv' : undefined };
     try { const r = await fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await r.json(); }
     catch { return { ok: false, error: 'Keine Verbindung zum Server' }; }
   };

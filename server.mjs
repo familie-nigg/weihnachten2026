@@ -31,6 +31,12 @@ catch { secret = { hostKey: crypto.randomBytes(24).toString('base64url'), tokens
 if (!secret.hostKey || secret.hostKey.length < 24) secret.hostKey = crypto.randomBytes(24).toString('base64url'); // alte, kurze Schlüssel ersetzen
 if (!/^\d{6}$/.test(state.room.pin || '')) state.room.pin = String(100000 + crypto.randomInt(900000));
 secret.tokens ||= {};
+secret.tvKey ||= crypto.randomBytes(24).toString('base64url'); // TV-Schlüssel: darf nur den Fernseher anzeigen, nichts steuern
+if (process.argv.includes('--reset-admin')) { delete secret.admin; secret.hostKey = crypto.randomBytes(24).toString('base64url'); console.log('\n  Admin-Passwort gelöscht. Beim nächsten Öffnen der Regie am Laptop neu festlegen.'); }
+// Admin-Passwort: nur als scrypt-Hash mit Salz gespeichert
+const hashPw = (pw, salt) => crypto.scryptSync(String(pw).normalize('NFC'), salt, 64, { N: 16384, r: 8, p: 1 }).toString('base64');
+const checkPw = (pw) => { if (!secret.admin || typeof pw !== 'string' || pw.length > 200) return false; const h = Buffer.from(hashPw(pw, secret.admin.salt)), x = Buffer.from(secret.admin.hash); return h.length === x.length && crypto.timingSafeEqual(h, x); };
+let loginFails = { n: 0, until: 0 }; // gilt für alle Geräte, auch den Laptop selbst
 const writeSecret = () => fs.writeFileSync(SECRET_FILE, JSON.stringify(secret, null, 2), { mode: 0o600 });
 writeSecret(); try { fs.chmodSync(SECRET_FILE, 0o600); } catch {}
 let saveTimer = null;
@@ -88,14 +94,15 @@ const readBody = (req, max = 2e6) => new Promise((ok, no) => { let b = ''; req.o
 function auth(req, url, body = {}) {
   const key = body.key || url.searchParams.get('key') || req.headers['x-host-key'];
   if (key && same(String(key), secret.hostKey)) return { role: 'host' };
-  if (isLocal(req) && (body.role === 'host' || url.searchParams.get('role') === 'host')) return { role: 'host' };
+  if (key && same(String(key), secret.tvKey)) return { role: 'tvdev' };
   const token = body.token || url.searchParams.get('token');
   if (typeof token === 'string' && token.length < 64 && Object.hasOwn(secret.tokens, token)) {
     const t = secret.tokens[token], pid = t.pid;
     if (state.participants.find((p) => p.id === pid)) return { role: t.approved ? 'player' : 'pending', pid, token };
   }
-  return { role: 'guest' };
+  return { role: isLocal(req) ? 'local' : 'guest' };
 }
+const canTV = (a) => a.role === 'host' || a.role === 'tvdev' || a.role === 'local';
 
 // ---------- Echtzeit (Server-Sent Events) ----------
 const clients = new Set(); // { res, role, pid, id }
@@ -173,26 +180,52 @@ async function handler(req, res) {
     if (p === '/api/info') {
       const a = auth(req, url);
       if (a.role === 'guest' && blocked(req)) return json(res, 429, { ok: false, error: 'Zu viele Fehlversuche. Bitte später erneut versuchen.' });
-      return json(res, 200, { ok: true, server: true, ips: a.role === 'host' ? lanIPs() : [], port: PORT, httpsPort: fs.existsSync(path.join(ROOT, 'certs/cert.pem')) ? HTTPS_PORT : null, room: state.room.code, role: a.role, family: state.settings.family, participants: state.participants.map(({ id, name, color }) => ({ id, name, color })), online: online() });
+      return json(res, 200, { ok: true, server: true, adminSet: !!secret.admin, local: isLocal(req), ips: a.role === 'host' || a.role === 'local' ? lanIPs() : [], port: PORT, httpsPort: fs.existsSync(path.join(ROOT, 'certs/cert.pem')) ? HTTPS_PORT : null, room: state.room.code, role: a.role, family: state.settings.family, participants: state.participants.map(({ id, name, color }) => ({ id, name, color })), online: online() });
     }
-    if (p === '/api/hostkey') { // nur lokal am Server-Rechner abrufbar
-      if (!isLocal(req)) return json(res, 403, { ok: false, error: 'Nur am Server-Rechner' });
-      return json(res, 200, { ok: true, key: secret.hostKey, pin: state.room.pin, room: state.room.code });
+    if (p === '/api/setup' && req.method === 'POST') { // Admin-Passwort zum ersten Mal festlegen – nur direkt am Laptop
+      if (secret.admin) return json(res, 409, { ok: false, error: 'Admin-Passwort ist bereits festgelegt' });
+      if (!isLocal(req)) return json(res, 403, { ok: false, error: 'Das Admin-Passwort kann nur direkt am Laptop festgelegt werden' });
+      const b = await readBody(req); const pw = String(b.password || '');
+      if (pw.length < 8) return json(res, 400, { ok: false, error: 'Mindestens 8 Zeichen' });
+      const salt = crypto.randomBytes(16).toString('base64'); secret.admin = { salt, hash: hashPw(pw, salt), at: Date.now() };
+      secret.hostKey = crypto.randomBytes(24).toString('base64url'); writeSecret();
+      return json(res, 200, { ok: true, key: secret.hostKey });
+    }
+    if (p === '/api/login' && req.method === 'POST') {
+      if (loginFails.until > Date.now()) return json(res, 429, { ok: false, error: `Zu viele falsche Passwörter. Bitte ${Math.ceil((loginFails.until - Date.now()) / 1000)} Sekunden warten.` });
+      const wait = blocked(req); if (wait) return json(res, 429, { ok: false, error: 'Gesperrt. Bitte später erneut versuchen.' });
+      const b = await readBody(req);
+      if (!secret.admin) return json(res, 409, { ok: false, error: 'Noch kein Admin-Passwort festgelegt', needsSetup: true });
+      if (!checkPw(b.password)) {
+        failed(req); loginFails.n++; if (loginFails.n >= 5) loginFails.until = Date.now() + Math.min(30 * 60e3, 30e3 * 2 ** (loginFails.n - 5));
+        return json(res, 403, { ok: false, error: 'Passwort falsch' });
+      }
+      loginFails = { n: 0, until: 0 }; succeeded(req);
+      return json(res, 200, { ok: true, key: secret.hostKey });
+    }
+    if (p === '/api/password' && req.method === 'POST') { // Passwort ändern: meldet alle anderen Admin-Geräte ab
+      const b = await readBody(req);
+      if (auth(req, url, b).role !== 'host' || !checkPw(b.old)) { failed(req); return json(res, 403, { ok: false, error: 'Aktuelles Passwort falsch' }); }
+      if (String(b.password || '').length < 8) return json(res, 400, { ok: false, error: 'Mindestens 8 Zeichen' });
+      const salt = crypto.randomBytes(16).toString('base64'); secret.admin = { salt, hash: hashPw(b.password, salt), at: Date.now() };
+      secret.hostKey = crypto.randomBytes(24).toString('base64url'); writeSecret();
+      for (const c of clients) if (c.role === 'host') c.res.end();
+      return json(res, 200, { ok: true, key: secret.hostKey });
     }
     if (p === '/api/stream') {
       const wait = blocked(req); if (wait) return json(res, 429, { ok: false, error: 'Zu viele Fehlversuche', wait });
       const a = auth(req, url);
       let role = url.searchParams.get('role');
       if (!['host', 'player', 'tv'].includes(role)) role = 'tv';
-      if (url.searchParams.get('key') && a.role !== 'host') { failed(req); return json(res, 403, { ok: false, error: 'Schlüssel falsch' }); }
+      if (url.searchParams.get('key') && a.role !== 'host' && a.role !== 'tvdev') { failed(req); return json(res, 403, { ok: false, error: 'Schlüssel falsch' }); }
       if (role === 'host' && a.role !== 'host') return json(res, 403, { ok: false, error: 'Host-Schlüssel fehlt' });
       if (role === 'player' && a.role !== 'player' && a.role !== 'pending') return json(res, 403, { ok: false, error: 'Bitte neu beitreten' });
-      if (role === 'tv' && a.role !== 'host' && !isLocal(req)) return json(res, 403, { ok: false, error: 'TV nur mit dem TV-Link' });
+      if (role === 'tv' && !canTV(a)) return json(res, 403, { ok: false, error: 'TV nur mit dem TV-Link' });
       const ip = clientIP(req);
       if (clients.size >= MAX_CLIENTS || [...clients].filter((x) => x.ip === ip).length >= MAX_PER_IP) return json(res, 503, { ok: false, error: 'Zu viele Verbindungen' });
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.write('retry: 1500\n\n');
-      const c = { res, role, pid: a.pid, token: a.token, ip, tvTrusted: a.role === 'host' || isLocal(req) };
+      const c = { res, role, pid: a.pid, token: a.token, ip, tvTrusted: canTV(a) };
       clients.add(c); send(c); broadcast();
       req.on('close', () => { clients.delete(c); broadcast(); });
       return;
@@ -220,7 +253,7 @@ async function handler(req, res) {
       const wait = blocked(req); if (wait) return json(res, 429, { ok: false, error: 'Zu viele Fehlversuche', wait });
       const b = await readBody(req);
       const a = auth(req, url, b);
-      if (b.key && a.role !== 'host') { failed(req); return json(res, 403, { ok: false, error: 'Schlüssel falsch' }); }
+      if (b.key && a.role !== 'host' && a.role !== 'tvdev') { failed(req); return json(res, 403, { ok: false, error: 'Schlüssel falsch' }); }
       if (typeof b.type !== 'string' || b.type.length > 40) return json(res, 400, { ok: false, error: 'Ungültig' });
       if (a.role === 'host' && (b.type === 'join:approve' || b.type === 'join:deny' || b.type === 'device:remove')) {
         const id = String(b.payload?.id || '');
@@ -239,7 +272,8 @@ async function handler(req, res) {
       }
       if (a.role === 'pending') return json(res, 403, { ok: false, error: 'Warte auf Freigabe durch den Gastgeber' });
       let role = a.role;
-      if (b.as === 'tv') role = a.role === 'host' ? 'tv' : 'guest';
+      if (b.as === 'tv') role = canTV(a) ? 'tv' : 'guest';
+      else if (role === 'local' || role === 'tvdev') role = 'guest'; // ohne Admin-Passwort keine Steuerung, auch nicht am Laptop
       if (role === 'guest') return json(res, 403, { ok: false, error: 'Keine Berechtigung' });
       if (b.as === 'tv' && b.type?.startsWith('tv:')) { /* TV-Status vom vertrauenswürdigen Bildschirm */ }
       const r = apply(state, { type: b.type, payload: b.payload }, { role: b.as === 'tv' ? 'tv' : role, pid: a.pid, now: Date.now() });
@@ -286,10 +320,10 @@ httpServer.listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log('\n  ★  CHRISTMAS EXPERIENCE 2026 – Server läuft\n');
   console.log(`  Auf diesem Laptop:   http://localhost:${PORT}`);
   ips.forEach((ip) => console.log(`  Im WLAN:             http://${ip}:${PORT}`));
-  console.log(`\n  Host-Link (geheim):  http://localhost:${PORT}/#/host?key=${secret.hostKey}`);
-  console.log(`  TV-Link:             http://localhost:${PORT}/#/tv?key=${secret.hostKey}`);
+  console.log(`\n  Regie (Admin):       http://localhost:${PORT}/#/host   → mit deinem Admin-Passwort${secret.admin ? '' : ' (beim ersten Öffnen festlegen)'}`);
+  console.log(`  TV-Link:             http://${ips[0] || 'localhost'}:${PORT}/#/tv?key=${secret.tvKey}   (zeigt nur an, steuert nichts)`);
   console.log(`  Raum ${state.room.code}  ·  PIN ${state.room.pin}\n`);
-  console.log('  Den Host-Link nicht weitergeben – er gibt volle Kontrolle.\n');
+  console.log('  Passwort vergessen?  node server.mjs --reset-admin\n');
   if (BEHIND_PROXY) console.log('  Proxy-Modus: Zugriff nur mit Schlüssel bzw. PIN, «localhost» hat keine Sonderrechte.\n');
 });
 const keyF = path.join(ROOT, 'certs/key.pem'), certF = path.join(ROOT, 'certs/cert.pem');
