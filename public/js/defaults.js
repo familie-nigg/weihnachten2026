@@ -326,3 +326,7 @@ export const LIBRARY = [
   "src": "music/celebration/ring-the-bells.mp3"
  }
 ];
+
+// Instrumental-Aufnahmen zum Mitsingen (Wikimedia Commons) mit automatisch ermittelten Zeitmarken je Zeile
+const SONG_MEDIA = {"O du fröhliche": {"audio": "songs/o-du-froehliche.mp3", "cues": [45.8, 55.6, 65.4, 75.2, 85.2, 95.5, 105.8, 116.0, 126.5, 136.8, 147.0, 157.2], "audioCredit": "Orgel: Aurel von Bismarck (Freie Kirchenmusik, CC BY-SA 4.0)"}, "Ihr Kinderlein kommet": {"audio": "songs/ihr-kinderlein.mp3", "cues": [33.2, 39.4, 45.6, 51.8, 58.2, 64.4, 70.6, 76.8, 83.2, 89.4, 95.6, 101.8, 108.2, 114.4, 120.6, 126.8], "audioCredit": "Orgel (holzgedackt), Wikimedia Commons"}, "Kommet, ihr Hirten": {"audio": "songs/kommet-ihr-hirten-3x.mp3", "cues": [1.7, 9.1, 16.5, 23.8, 31.2, 41.5, 48.9, 56.3, 63.6, 71.0, 81.3, 88.7, 96.1, 103.4, 110.8], "audioCredit": "Orgel: Matthias Roth (Wikimedia Commons)"}, "Stille Nacht, heilige Nacht": {"audio": "songs/stille-nacht.mp3", "cues": [40.0, 48.9, 57.8, 66.8, 75.7, 84.6, 94.0, 102.6, 111.2, 119.8, 128.3, 136.9, 146.0, 156.0, 166.0, 176.0, 186.0, 196.0], "audioCredit": "Orgel: Aurel von Bismarck (Freie Kirchenmusik, CC BY-SA 4.0)"}};
+SONGS.forEach((x) => Object.assign(x, SONG_MEDIA[x.title] || {}));

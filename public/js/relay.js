@@ -105,10 +105,15 @@ export function relayHostAction(type, payload) {
 }
 export const onRelayChange = (fn) => { RBC?.addEventListener('message', fn); addEventListener('storage', (e) => { if (e.key === RK || e.key === 'xmas26-relay-online') fn(); }); };
 
-export async function startRelayHost({ getState, setState, apply, viewFor, onChange }) {
+export async function startRelayHost({ getState, setState, apply, viewFor, onChange, onStatus = () => {} }) {
   if (navigator.locks) { // nur ein Tab ist der Server
     const got = await new Promise((ok) => { navigator.locks.request('xmas26-relay-host', { ifAvailable: true }, (l) => { ok(!!l); if (l) return new Promise(() => {}); }); });
-    if (!got) { navigator.locks.request('xmas26-relay-host', () => { location.reload(); return new Promise(() => {}); }); return null; }
+    if (!got) {
+      // Ein anderes Fenster hat die Verbindung – meldet es sich nicht (hängt/alt), übernimmt dieses Fenster nach 6 s
+      await new Promise((ok) => setTimeout(ok, 6000));
+      if (relayOnline()) { navigator.locks.request('xmas26-relay-host', () => { location.reload(); return new Promise(() => {}); }); return null; }
+      await new Promise((ok) => { navigator.locks.request('xmas26-relay-host', { steal: true }, () => { ok(); return new Promise(() => {}); }); });
+    }
   }
   let cfg = await relayConfig(); const kp = await loadKeyPair(cfg.kp); const tvKey = await aesKeyFromRaw(unb64u(cfg.tvKey));
   const keys = new Map(), seen = new Map(); let tvSeen = 0, lastTvPush = 0;
@@ -157,7 +162,7 @@ export async function startRelayHost({ getState, setState, apply, viewFor, onCha
       if (body.t === 'act' && typeof body.type === 'string' && body.type.startsWith('tv:')) { const s = getState(); const r = apply(s, { type: body.type, payload: body.payload }, { role: 'tv', now: Date.now() }); if (r.ok) setState(s, r.silent ? 'tv' : false); }
       if (body.t === 'ping' || !lastTvPush || Date.now() - lastTvPush > 10000) { lastTvPush = Date.now(); pushAll(); }
     }
-  }, (st) => { if (st === 'online') pushAll(); });
+  }, (st) => { onStatus(st); if (st === 'online') pushAll(); });
   setInterval(pushAll, 12000);
   setInterval(() => { try { localStorage.setItem('xmas26-relay-online', JSON.stringify({ t: Date.now(), o: online() })); } catch {} }, 3000);
   RBC?.addEventListener('message', (e) => {

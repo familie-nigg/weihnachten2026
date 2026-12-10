@@ -329,7 +329,7 @@ export async function startTV(conn, { home = false } = {}) {
     const so = S.song, song = S.songs[so.index]; if (!song) return;
     stage.set(song.scene || 'bells');
     songLines = []; song.verses.forEach((v, vi) => v.forEach((l) => songLines.push({ text: l, verse: vi })));
-    L.innerHTML = `<div class="song-title"><div class="kicker fade-up">Lied ${so.index + 1} von ${S.songs.length}</div><h1 class="title-l gold reveal-letters" style="margin-top:1.5vh">${letters(song.title, 0.3, 0.06)}</h1></div><div class="lyrics" id="ly"></div>`;
+    L.innerHTML = `<div class="song-title"><div class="kicker fade-up">Lied ${so.index + 1} von ${S.songs.length}</div><h1 class="title-l gold reveal-letters" style="margin-top:1.5vh">${letters(song.title, 0.3, 0.06)}</h1></div><div class="lyrics" id="ly"></div>${song.audioCredit ? `<div style="position:absolute;bottom:2vh;right:3vh;font-size:1.3vh;opacity:.45">${esc(song.credit || '')} · ${esc(song.audioCredit)}</div>` : ''}`;
     const ly = $('#ly');
     let lastIdx = -2;
     const draw = (idx) => {

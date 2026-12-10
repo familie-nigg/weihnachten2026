@@ -123,6 +123,7 @@ const fx = (s, name, now) => { s.fx = { seq: s.fx.seq + 1, name, at: now }; };
 // ctx: { role: 'host' | 'player' | 'tv', pid, now }
 export function apply(s, a, ctx) {
   if (!s.library?.length && D.LIBRARY) s.library = clone(D.LIBRARY);
+  s.songs?.forEach((x) => { const d = D.SONGS.find((y) => y.title === x.title); if (d?.audio && !x.audio) Object.assign(x, { audio: d.audio, cues: d.cues, audioCredit: d.audioCredit }); });
   const now = ctx.now || Date.now();
   const host = ctx.role === 'host';
   const t = a.type, p = a.payload || {};

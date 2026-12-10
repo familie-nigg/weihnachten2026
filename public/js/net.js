@@ -114,8 +114,8 @@ async function localConn(role) {
     import('./relay.js').then(async (m) => {
       rel = m; m.onRelayChange(() => emit());
       await m.relayConfig(); await links(); emit();
-      relay = await m.startRelayHost({ getState: read, setState: (s, silent) => write(s, silent), apply, viewFor, onChange: emit });
-      c.mode = relay || m.relayOnline() ? 'relay-host' : 'local'; emit();
+      relay = await m.startRelayHost({ getState: read, setState: (s, silent) => write(s, silent), apply, viewFor, onChange: emit, onStatus: (st) => { c.relayStatus = st; c.mode = st === 'online' ? 'relay-host' : 'local'; if (st === 'error') c.relayError = 'Supabase hat die Verbindung abgelehnt'; emit(); } });
+      c.mode = (relay && c.relayStatus === 'online') || (!relay && m.relayOnline()) ? 'relay-host' : 'local'; emit();
       if (!relay) setInterval(() => { const on = !!m.relayOnline(); if (on !== (c.mode === 'relay-host')) { c.mode = on ? 'relay-host' : 'local'; emit(); } }, 4000);
     }).catch((e) => { console.warn('Relay nicht verfügbar', e); c.relayError = String(e?.message || e); emit(); });
   } else links();
