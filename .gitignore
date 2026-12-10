@@ -1,0 +1,10 @@
+# Laufzeitdaten und Geheimnisse – nie hochladen
+data/*.json
+data/*.tmp
+certs/*.pem
+# Eigene Medien (Musik, Fotos, Filme) bleiben lokal
+media/**/*
+!media/**/
+!media/**/LIESMICH.txt
+node_modules/
+.DS_Store

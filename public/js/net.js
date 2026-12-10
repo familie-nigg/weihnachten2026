@@ -1,0 +1,98 @@
+// Verbindungsschicht: Server-Modus (SSE + HTTP, echte Mehrgeräte-Verbindung) oder Einzelgerätemodus (BroadcastChannel/localStorage).
+import { createState, apply, viewFor } from './engine.js';
+
+const LS_STATE = 'xmas26-local-state';
+export const store = {
+  get: (k, d = null) => { try { return JSON.parse(localStorage.getItem('xmas26-' + k)) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem('xmas26-' + k, JSON.stringify(v)); } catch {} },
+};
+
+export async function probeServer() {
+  try { const r = await fetch('/api/info', { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return j.server ? j : null; } catch { return null; }
+}
+
+export function hostKey() {
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  const k = q.get('key'); if (k) store.set('hostKey', k);
+  return k || store.get('hostKey');
+}
+
+// Gemeinsames Interface: { mode, state, online, you, now(), send(type,payload), on(cb), upload(file,dir), close() }
+export async function connect(role, opts = {}) {
+  const info = opts.info !== undefined ? opts.info : await probeServer();
+  return info ? serverConn(role, info, opts) : localConn(role);
+}
+
+function serverConn(role, info, opts) {
+  const subs = new Set(); let es = null; let offset = 0; let alive = true;
+  const c = { mode: 'server', info, state: null, online: null, you: null, status: 'connecting', lastMsg: 0 };
+  const key = role === 'host' || role === 'tv' ? hostKey() : null;
+  const token = () => store.get('token');
+  const qs = () => { const p = new URLSearchParams({ role }); if (key) p.set('key', key); if (role === 'host' && !key) p.set('role', 'host'); if (role === 'player' && token()) p.set('token', token()); if (role === 'tv') p.set('room', opts.room || info.room); return p.toString(); };
+  const open = () => {
+    if (!alive) return; es?.close(); es = new EventSource('/api/stream?' + qs());
+    es.onmessage = (e) => { const m = JSON.parse(e.data); offset = m.now - Date.now(); c.state = m.state; c.online = m.online; c.you = m.you; c.status = 'online'; c.lastMsg = Date.now(); subs.forEach((f) => f(c)); };
+    es.onerror = () => { c.status = 'reconnecting'; subs.forEach((f) => f(c)); if (es.readyState === 2) setTimeout(open, 2000); };
+  };
+  open();
+  // Wiederverbindung bei Schlafmodus / Netzwechsel
+  addEventListener('online', open); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - c.lastMsg > 20000) open(); });
+  setInterval(() => { if (Date.now() - c.lastMsg > 40000) open(); }, 10000);
+  c.now = () => Date.now() + offset;
+  c.send = async (type, payload) => {
+    const body = { type, payload, token: token(), key, as: role === 'tv' ? 'tv' : undefined, role: role === 'host' || role === 'tv' ? 'host' : undefined };
+    try { const r = await fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await r.json(); }
+    catch { return { ok: false, error: 'Keine Verbindung zum Server' }; }
+  };
+  c.on = (f) => { subs.add(f); if (c.state) f(c); return () => subs.delete(f); };
+  c.reopen = open;
+  c.upload = async (file, dir) => {
+    const r = await fetch(`/api/upload?dir=${encodeURIComponent(dir)}&name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: key ? { 'x-host-key': key } : {}, body: file });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error); return j.src;
+  };
+  c.close = () => { alive = false; es?.close(); };
+  return c;
+}
+
+// ---------- Einzelgerätemodus ----------
+let storyCache = null;
+async function loadStory() { if (storyCache) return storyCache; try { storyCache = await (await fetch('story.json')).json(); } catch { storyCache = null; } return storyCache; }
+
+async function localConn(role) {
+  const story = await loadStory();
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('xmas26') : null;
+  const read = () => { try { const s = JSON.parse(localStorage.getItem(LS_STATE)); if (s?.v === 1) return s; } catch {} const s = createState(story); localStorage.setItem(LS_STATE, JSON.stringify(s)); return s; };
+  const subs = new Set();
+  const c = { mode: 'local', info: null, status: 'online', online: { players: {}, tv: 1, hosts: 1 } };
+  const emit = () => { const s = read(); c.state = viewFor(s, role === 'host' ? 'host' : 'tv'); c.you = { role }; subs.forEach((f) => f(c)); };
+  bc && (bc.onmessage = emit); addEventListener('storage', (e) => { if (e.key === LS_STATE) emit(); });
+  c.now = () => Date.now();
+  c.send = async (type, payload) => {
+    const s = read(); const r = apply(s, { type, payload }, { role: type.startsWith('tv:') ? 'tv' : 'host', now: Date.now() });
+    const ns = r.reset ? createState(story) : s;
+    if (r.ok) { localStorage.setItem(LS_STATE, JSON.stringify(ns)); bc?.postMessage(1); if (!r.silent) emit(); }
+    return r;
+  };
+  c.on = (f) => { subs.add(f); f(c); return () => subs.delete(f); };
+  c.upload = async (file) => { const id = 'idb:' + Date.now() + '-' + file.name; await idbPut(id, file); return id; };
+  c.close = () => bc?.close();
+  emit();
+  return c;
+}
+
+// ---------- IndexedDB für Medien im Einzelgerätemodus ----------
+const idb = () => new Promise((ok, no) => { const r = indexedDB.open('xmas26-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function idbPut(k, v) { const db = await idb(); return new Promise((ok, no) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(v, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((ok) => { const r = db.transaction('f').objectStore('f').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); }
+const urlCache = new Map();
+export async function mediaUrl(src) {
+  if (!src) return '';
+  if (!src.startsWith('idb:')) return src.startsWith('/') || src.startsWith('http') || src.startsWith('blob:') ? src : '/media/' + src;
+  if (urlCache.has(src)) return urlCache.get(src);
+  const b = await idbGet(src); if (!b) return ''; const u = URL.createObjectURL(b); urlCache.set(src, u); return u;
+}
+export async function mediaExists(src) {
+  if (!src) return false;
+  if (src.startsWith('idb:')) return !!(await idbGet(src));
+  try { const r = await fetch(await mediaUrl(src), { method: 'HEAD', cache: 'no-store' }); return r.ok; } catch { return false; }
+}

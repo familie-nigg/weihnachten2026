@@ -1,0 +1,1 @@
+Filmclips: <id>.mp4 und optional <id>.vtt, z. B. c01.mp4, d1a.mp4, e12b.mp4. Liste: Regie -> Kinofilm 23:59 oder public/story.json

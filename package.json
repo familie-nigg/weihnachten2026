@@ -1,0 +1,9 @@
+{
+  "name": "christmas-experience-2026",
+  "version": "1.0.0",
+  "description": "CHRISTMAS EXPERIENCE 2026 – Ein Abend voller Wunder (Familie Nigg)",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=18" }
+}

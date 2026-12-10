@@ -1,0 +1,73 @@
+# Christmas Experience 2026 – Familie Nigg
+
+Web-App (PWA) für den Weihnachtsabend am 24.12.2026 mit **TV-Ansicht**, **Regie am Laptop** und **Handys per QR-Code**.
+Läuft lokal im WLAN, auch ohne Internet. Es braucht keine Installation von Paketen, nur Node.js.
+
+## 1. Starten
+
+1. Node.js 18 oder neuer installieren (https://nodejs.org, LTS).
+2. Den Ordner entpacken und starten:
+   - **Mac:** Doppelklick auf `start.command` (beim ersten Mal: Rechtsklick → Öffnen).
+   - **Windows:** Doppelklick auf `start.bat`.
+   - **Terminal:** `node server.mjs`
+3. Im Terminal stehen danach die Adressen:
+   - `http://localhost:8080` öffnet die Startseite auf dem Laptop. Auf dem Laptop selbst hast du automatisch die Host-Rechte.
+   - **Host-Link (geheim)** öffnet die Regie, auch auf einem anderen Gerät.
+   - **TV-Link** ist für den Fernseher, z. B. einen Laptop am TV über HDMI oder den Browser eines Smart-TV.
+4. Auf dem TV den Bildschirm einmal antippen bzw. klicken. Erst dann erlaubt der Browser Ton und Vollbild. Danach ist auf dem TV nichts mehr zu bedienen.
+
+Tastatur auf dem TV: `→` nächster Punkt · `P` Pause · `F` Vollbild · `H` Regie öffnen.
+
+## 2. Handys verbinden
+
+- Laptop und Handys müssen **im selben WLAN** sein.
+- Den QR-Code scannen, der auf dem TV (Startbild und Missionen) und in der Regie unter «Beitreten» steht.
+- Namen antippen. Es braucht kein Konto und keine Installation.
+- Der QR-Code enthält eine Raum-PIN. Fremde ohne PIN kommen nicht hinein. In der Regie kann man mit «Neue PIN» alle Geräte ausschliessen.
+- Wenn ein Handy die Verbindung verliert, verbindet es sich selbst wieder. Antworten werden nur einmal gezählt.
+- Funktioniert der QR-Code nicht, prüfe die Firewall: Port 8080 muss im privaten Netz erlaubt sein (Windows fragt beim ersten Start).
+
+**Ohne Server:** Öffnest du die App nur in einem Browser, läuft sie im Ein-Geräte-Modus. TV und Regie sind dann zwei Fenster am gleichen Computer, die Handys entfallen. Die Spiele kann der Host stellvertretend bedienen.
+
+## 3. Als App installieren (optional)
+
+Im WLAN funktioniert alles über `http`. Damit sich die App auf dem Handy «installieren» lässt, braucht es HTTPS:
+
+```
+mkdir -p certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 60 -keyout certs/key.pem -out certs/cert.pem -subj "/CN=weihnachten"
+```
+
+Danach läuft zusätzlich `https://<IP>:8443`. Das Zertifikat ist selbst signiert, deshalb muss man die Warnung im Browser einmal bestätigen.
+Online-Betrieb: Wenn der Server unter einer HTTPS-Adresse erreichbar ist, trägst du diese in der Regie unter *Einstellungen → Öffentliche Adresse* ein. Der QR-Code zeigt dann diese Adresse.
+
+## 4. Medien – was du selbst liefern musst
+
+Alles lässt sich in der Regie hochladen. Alternativ legst du die Dateien direkt in `media/`. Unter **Regie → Vorbereitung** ist alles Fehlende rot markiert.
+
+| Was | Wohin | Hinweis |
+|---|---|---|
+| Musik (5 Kategorien) | Regie → Musikbibliothek | nur eigene, lizenzierte Dateien (mp3/m4a). Spotify nur als Link |
+| Lieder (O du fröhliche, Ihr Kinderlein kommet, Kommet ihr Hirten, Stille Nacht) | Regie → Lieder & Timecodes | Instrumental-Aufnahme hochladen, danach im **Timecode-Editor** jede Zeile antippen (Leertaste) |
+| Kinofilm «CHRISTMAS: 23:59» | `media/film/<id>.mp4` (+ `<id>.vtt` Untertitel) | 29 Clips (c01–c10, d1a/d1b … d9a/d9b, e11a/e12a, e11b/e12b); Liste in Regie → Kinofilm 23:59; Struktur in `public/story.json` |
+| Intro-Video (optional) | Regie → Inhalte → Intro | ohne Video läuft das programmierte Kino-Intro (ca. 90 s) |
+| Jahresrückblick | Regie → Inhalte → Jahresrückblick | Fotos (Ken-Burns-Effekt) oder ein fertiges Video |
+| Weihnachtsbuch | Regie → Inhalte → Buch | Seitenbilder/Texte (optional, ihr lest aus dem echten Buch) |
+
+Fotos und Videos von Personen bitte nur mit deren Einverständnis verwenden.
+
+## 5. Ehrliche Grenzen
+
+- **Der interaktive Film ist nicht gedreht.** Player, Entscheidungen, beide Enden, Untertitel und der Import sind fertig und getestet. Die Videoclips selbst müsst ihr produzieren. Fehlende Szenen zeigt der TV als Texttafel mit Inhalt. Der Host kann weiterschalten, so bleibt die Geschichte trotzdem spielbar.
+- **Es ist keine Musik dabei.** Glocken und die Intro-Musik werden lizenzfrei direkt im Browser erzeugt.
+- **Netflix und Spotify** werden nur verlinkt, eine Steuerung findet nicht statt. Ob die 5 Filme in der Schweiz verfügbar sind, prüft ihr vorher. Die Links öffnen die Netflix-Suche.
+- **Liedtexte** (gemeinfrei) sind fertig. Die Zeitmarken entstehen erst mit eurer Aufnahme. Ohne sie schaltet der Host die Zeilen von Hand weiter.
+- **Schrift Cinzel:** Mit Internet wird sie automatisch geladen. Für den Offline-Betrieb `Cinzel.ttf` (Google Fonts, OFL) in `public/fonts/` legen. Montserrat ist bereits dabei.
+- Spielshow, Escape-Room, Missions-Auflösung und Bescherung sind nach bestem Ermessen umgesetzt, weil die Vorgabe ab Abschnitt 16 abgeschnitten war. Inhalte (Fragen, Rätsel, Missionen) sind in der Regie unter *Inhalte* frei editierbar.
+
+## 6. Daten
+
+- Der Fortschritt wird laufend in `data/state.json` gespeichert. Ein Absturz oder Neustart setzt dort fort.
+- `data/secret.json` enthält den Host-Schlüssel. Diese Datei nicht weitergeben.
+- Unter Regie → Einstellungen gibt es Export, Import und Zurücksetzen.
+- Den Ablauf ohne Familie kannst du im **Testmodus** durchspielen.
