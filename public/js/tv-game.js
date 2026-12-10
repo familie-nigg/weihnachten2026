@@ -121,7 +121,7 @@ export function renderGame(c) {
   let lastSec = -1;
   tick(() => {
     const G = c.S.game, tm = L.querySelector('#tm'), ac = L.querySelector('#ac'); if (!tm) return;
-    if (G.state === 'open' && G.endsAt) { const s = Math.max(0, Math.ceil((G.endsAt - now()) / 1000)); tm.textContent = s; if (s !== lastSec && s <= 5 && s > 0) chime('tick'); lastSec = s; } else tm.textContent = '';
+    if (G.state === 'open' && G.endsAt) { const s = Math.max(0, Math.ceil((G.endsAt - now()) / 1000)); tm.textContent = s; if (!G.startedAt0 || tm.dataset.e !== String(G.endsAt)) { tm.dataset.e = G.endsAt; tm.dataset.t = Math.max(1, G.endsAt - now()); } tm.style.setProperty('--pct', Math.max(0, Math.min(100, (G.endsAt - now()) / Number(tm.dataset.t) * 100)).toFixed(1) + '%'); tm.classList.toggle('low', s <= 5); if (s !== lastSec && s <= 5 && s > 0) chime('tick'); lastSec = s; } else tm.textContent = '';
     if (ac) ac.textContent = G.state === 'open' || G.state === 'closed' ? `${G.answerCount ?? 0} von ${S.participants.length} haben geantwortet` : '';
   }, 200);
 }
