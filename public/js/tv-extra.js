@@ -73,7 +73,7 @@ export function renderGifts(c) {
       <svg class="wpointer" viewBox="0 0 80 110"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#6e4a1c"/><stop offset=".4" stop-color="#fff0c8"/><stop offset=".6" stop-color="#d4af70"/><stop offset="1" stop-color="#5a3b12"/></linearGradient></defs><path d="M40 106 L8 30 A34 34 0 1 1 72 30 Z" fill="url(#pg)" stroke="#3a250a" stroke-width="2"/><circle cx="40" cy="34" r="13" fill="#9a2a3a" stroke="#fff0c8" stroke-width="2"/></svg>
     </div></div></div>`;
   const wwEl = c.L.querySelector('#ww');
-  if (c.canCtl && wwEl) { wwEl.onclick = () => { const s2 = c.S.gifts.spin; if (s2 && c.now() - s2.at < s2.dur + 2500) return; if (!giftPool(c.S).some((id) => !c.S.gifts.order.includes(id))) return; c.send('gifts:spin'); };
+  if (c.canCtl && wwEl) { wwEl.onclick = () => { const s2 = c.S.gifts.spin; if (s2 && c.now() - s2.at < s2.dur + 600) return; if (!giftPool(c.S).some((id) => !c.S.gifts.order.includes(id))) return; c.send('gifts:spin'); };
     if (!sp && people.length) c.L.querySelector('.gw-left')?.insertAdjacentHTML('beforeend', '<div class="kicker fade-up" style="margin-top:3vh;opacity:.8">🖱 Klicke auf das Rad zum Drehen</div>'); }
   if (!sp) return;
   const k = people.indexOf(sp.pid); const final = sp.turns * 360 + (360 - (k + 0.5) * seg) + (Math.sin(sp.at) * 0.3) * seg;
