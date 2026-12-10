@@ -33,10 +33,16 @@ function drawTeams(s) {
   const ids = shuffle(s.participants.map((x) => x.id)); const g = s.game;
   g.teams.on = true; g.teams.A = ids.filter((_, i) => i % 2 === 0); g.teams.B = ids.filter((_, i) => i % 2 === 1);
 }
+// Immer neue Fragen: bevorzugt Fragen, die an früheren Abenden/Durchgängen noch nie dran waren (g.seen bleibt beim Neustart erhalten)
+const qId = (q) => String(q?.q || q?.word || q?.term || JSON.stringify(q)).slice(0, 80);
 function nextUnused(g, round, filter = () => true) {
   const used = g.used[g.round] || [];
   const free = round.questions.map((q, i) => i).filter((i) => !used.includes(i) && filter(round.questions[i]));
-  return free.length ? pick(free) : -1;
+  if (!free.length) return -1;
+  g.seen ||= {}; const seen = new Set(g.seen[round.id] || []);
+  let fresh = free.filter((i) => !seen.has(qId(round.questions[i])));
+  if (!fresh.length) { g.seen[round.id] = []; fresh = free; } // alle schon einmal gespielt → von vorn
+  const i = pick(fresh); (g.seen[round.id] ||= []).push(qId(round.questions[i])); return i;
 }
 const markUsed = (g, qi) => { (g.used[g.round] ||= []).includes(qi) || g.used[g.round].push(qi); };
 

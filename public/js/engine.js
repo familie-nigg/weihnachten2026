@@ -103,7 +103,10 @@ function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function dealMissions(s) {
   // 3 Missionen pro Person, jede aus einer anderen Kategorie, keine doppelt
   const cat = (m) => (String(m).includes('|') ? String(m).split('|')[0].trim() : '');
-  let pool = shuffle(s.missions.pool); const used = new Set();
+  // Immer neue Missionen: zuerst solche, die noch nie verteilt wurden
+  const hist = new Set(s.missions.history || []);
+  let pool = shuffle(s.missions.pool); if (pool.filter((m) => !hist.has(m)).length < s.participants.length * 3) { s.missions.history = []; hist.clear(); }
+  pool = [...pool.filter((m) => !hist.has(m)), ...pool.filter((m) => hist.has(m))]; const used = new Set();
   s.missions.assigned = {}; s.missions.done = {}; s.missions.self = {};
   s.participants.forEach((p) => {
     const mine = []; const cats = new Set();
@@ -112,6 +115,7 @@ function dealMissions(s) {
     s.missions.assigned[p.id] = mine; s.missions.done[p.id] = [null, null, null]; s.missions.self[p.id] = [false, false, false];
   });
   s.missions.dealt = true;
+  s.missions.history = [...(s.missions.history || []), ...Object.values(s.missions.assigned).flat()];
 }
 
 const norm = (x) => String(x || '').trim().toUpperCase().replace(/\s+/g, '').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE');
@@ -169,8 +173,8 @@ export function apply(s, a, ctx) {
     case 'evening:start': { // jederzeit und beliebig oft möglich – auch vor der geplanten Zeit; setzt alles für einen frischen Abend zurück
       s.program.forEach((x) => { x.status = 'pending'; });
       s.evening = { ...s.evening, phase: 'idle', current: -1, startedAt: now, pausedAt: 0, announceUntil: 0, itemStartedAt: 0 };
-      const rounds = s.game.rounds, teamNames = s.game.teams?.names; s.game = gameState(); s.game.rounds = rounds; if (teamNames) s.game.teams.names = teamNames;
-      s.missions = { ...s.missions, assigned: {}, done: {}, self: {}, dealt: false, revealIndex: -1, envelope: 0 };
+      const rounds = s.game.rounds, teamNames = s.game.teams?.names, seen = s.game.seen; s.game = gameState(); s.game.rounds = rounds; s.game.seen = seen || {}; if (teamNames) s.game.teams.names = teamNames;
+      s.missions = { ...s.missions, assigned: {}, done: {}, self: {}, dealt: false, revealIndex: -1, envelope: 0, history: s.missions.history || [] };
       s.escape = escapeState(); s.gifts = { order: [], index: -1, spin: null, finale: false };
       s.movie = { node: null, history: [], awaitChoice: false, chosen: {}, seq: (s.movie?.seq || 0) + 1, cmd: 'reset' };
       s.selectedFilm = -1; s.bookPage = -1; s.song = { ...s.song, index: 0, playing: false, seq: s.song.seq + 1, cmd: 'stop', manualLine: -1 };
