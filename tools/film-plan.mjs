@@ -8,9 +8,9 @@ export const CAST = {
   MAMA: 'a slim warm woman around 48 with long straight blond hair parted to the side, light eyes, fine smile lines, gentle smile, small stud earrings, cream cable-knit sweater (outdoors: long camel coat, red wool scarf)',
   PAPA: 'a slim fit man around 52 with very short dark hair and a slightly receding hairline, short greyish stubble beard, blue-grey eyes with laugh lines, broad warm smile, dark green sweater (outdoors: navy winter coat)',
   JOEL: 'a young man around 21 with dark-blond hair and a long side-swept fringe, grey-blue eyes, fair skin, big open smile, grey hoodie (outdoors: black parka)',
-  LEVIN: 'a slim young man around 19 with short straight blond hair and a messy fringe, light blue eyes, fair skin, warm friendly smile, burgundy knit beanie, olive jacket',
-  TIMON: 'a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, round friendly face, big open smile, blue puffer jacket',
-  MICHA: 'a slim boy around 12 with short straight ash-blond hair and a fringe, blue-grey eyes, no glasses, shy warm smile, red jacket, yellow scarf',
+  LEVIN: 'a slim young man around 19 with short straight blond hair and a messy fringe, light blue eyes, fair skin, warm friendly smile, burgundy sweater (outdoors: burgundy knit beanie and olive jacket)',
+  TIMON: 'a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, round friendly face, big open smile, blue sweater (outdoors: blue puffer jacket)',
+  MICHA: 'a slim boy around 12 with short straight ash-blond hair and a fringe, blue-grey eyes, no glasses, shy warm smile, red sweater (outdoors: red jacket and yellow scarf)',
   ELIAS: 'a pale young man around 18 with dark curly hair, long grey wool scarf, old-fashioned dark wool coat',
   UHRMACHER: 'an old clockmaker around 75 with a white beard, round brass spectacles, leather apron over a brown coat',
 };

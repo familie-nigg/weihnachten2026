@@ -3,7 +3,7 @@
 Liest ~/weihnachten2026/FILM_SHOTS.json, rendert jeden noch fehlenden Shot nach media/film-raw/<id>.mp4.
 Aufruf:  python3 film-gen.py [shot-id-praefix ...]   (z. B. c01 oder c01_03)
 Stoppen: Ctrl+C – beim nächsten Start geht es beim nächsten fehlenden Clip weiter."""
-import json, os, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 
 HOME = os.path.expanduser('~')
 APP = os.path.join(HOME, 'weihnachten2026')
@@ -18,13 +18,33 @@ plan = json.load(open(os.path.join(APP, 'FILM_SHOTS.json')))
 STYLE = plan['style']
 CAST = plan['cast']
 NEG = ('cartoon, anime, illustration, CGI look, plastic skin, deformed hands, extra fingers, distorted face, '
-       'text, watermark, logo, subtitles, blurry, low quality, frozen frame, static image, slideshow')
+       'text, watermark, logo, subtitles, blurry, low quality, frozen frame, static image, slideshow, scene cut, '
+       'duplicate person, twins, extra people, glasses')
 
-def full_prompt(p):
-    used = [f'{k} is {v}' for k, v in CAST.items() if k in p]
-    return (f'{p}. ' + ' '.join(used) + ' ' + STYLE +
-            ' Natural realistic human motion, expressive emotional faces, real actors, 35mm film, '
-            'realistic skin texture, cinematic lighting, ambient sound of the scene, no music.')
+INDOOR = {'c01', 'd1a', 'd1b', 'c02', 'd2a', 'd2b', 'c08', 'd8a', 'd8b', 'c09', 'd9b', 'c10'}
+FAM_NAMES = ['MAMA', 'PAPA', 'JOEL', 'LEVIN', 'TIMON', 'MICHA']
+
+def look(name, indoor):
+    v = CAST[name]
+    m = re.search(r', ([^,]*) \(outdoors: ([^)]*)\)', v)
+    if not m:
+        return v
+    return v[:m.start()] + ', ' + (m.group(1) if indoor else m.group(2)) + v[m.end():]
+
+def full_prompt(p, sid):
+    indoor = sid in INDOOR and not p.lower().startswith(('outside', 'wide establishing'))
+    fam = 'family of six' in p
+    p = re.sub(r'the family of six \([^)]*\)', 'the whole family of six', p)
+    names = [k for k in CAST if k in p or (fam and k in FAM_NAMES)]
+    used = ' '.join(f'{k} is {look(k, indoor)}.' for k in names)
+    count = ''
+    if fam:
+        n = 6 + sum(1 for k in ('ELIAS', 'UHRMACHER') if k in p)
+        count = f' Exactly {n} people in the shot, each person appears only once, no extra people.'
+    place = 'Indoors.' if indoor else ''
+    return (f'{place} {p}. {used}{count} {STYLE} Single continuous shot without cuts, natural realistic human motion, '
+            'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
+            'ambient sound of the scene only, nobody speaks, no music.').strip()
 
 def log(msg):
     line = time.strftime('%d.%m %H:%M:%S ') + msg
@@ -42,7 +62,7 @@ def main():
         out = os.path.join(RAW, s['id'] + '.mp4')
         tmp = out + '.part.mp4'
         t0 = time.time()
-        cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', full_prompt(s['prompt']), '--negative-prompt', NEG,
+        cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', full_prompt(s['prompt'], sid), '--negative-prompt', NEG,
                '--model', MODEL, '--distilled', '--nag', '--width', str(W), '--height', str(H),
                '-f', str(FRAMES), '--frame-rate', '24', '-o', tmp, '-q']
         r = subprocess.run(cmd, cwd=LTX, capture_output=True, text=True)
