@@ -1,6 +1,7 @@
 // Smartphone-Modus: beitreten per QR-Code, private Missionen, Quiz, Schätzfragen, Buzzer, Tabu, Escape-Codes.
 import { $, $$, esc, toast } from './ui.js';
-import { store, connect, probeServer } from './net.js';
+import { store, connect, probeServer, relayParams } from './net.js';
+import { PARTICIPANTS } from './defaults.js';
 import { currentItem } from './engine.js';
 
 export async function startPhone() {
@@ -8,6 +9,7 @@ export async function startPhone() {
   const room = q.get('r') || store.get('room'), pin = q.get('k') || store.get('pin');
   document.body.innerHTML = `<div class="phone" id="P"></div>`; const P = $('#P');
   const info = await probeServer();
+  if (!info && relayParams().c) return relayStart();
   if (!info) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>${/github\.io$/.test(location.hostname) ? 'Auf der GitHub-Webseite können sich keine Handys verbinden. Dafür muss der Weihnachtsserver auf dem Laptop laufen (siehe Anleitung).' : 'Der Weihnachtsserver ist nicht erreichbar.'}</p><p style="opacity:.7;font-size:14px">Bitte mit dem gleichen WLAN wie der Laptop verbinden und den QR-Code auf dem Fernseher erneut scannen.</p><button class="pbtn" id="retry">Erneut versuchen</button></div>`; $('#retry').onclick = () => location.reload(); return; }
   if (room) store.set('room', room); if (pin) store.set('pin', pin);
   // Raum gewechselt (neuer Abend / neuer Server)? Dann altes Token verwerfen
@@ -27,19 +29,30 @@ export async function startPhone() {
     }
   }
 
-  async function run(info) {
-    const conn = await connect('player', { info });
+  // GitHub-Webseite: Verbindung über Supabase (QR-Code enthält Kanal und Fingerabdruck der Regie)
+  async function relayStart() {
+    P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard" style="text-align:center"><p>Verbinde …</p></div>`;
+    const conn = await connect('player');
+    if (conn.pid) return run(null, conn);
+    const COLORS = ['#D4AF70', '#E07A7A', '#7FB7A4', '#8FA8E0', '#D9A0E0', '#E8CB91'];
+    P.innerHTML = `<h1 class="gold">Familie Nigg</h1><p style="text-align:center;opacity:.7;margin:0">Wer bist du?</p><div class="pcard">${PARTICIPANTS.map((n, i) => `<button class="pbtn" data-pid="p${i + 1}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${COLORS[i % 6]};margin-right:10px"></span>${esc(n)}</button>`).join('')}</div>`;
+    $$('[data-pid]').forEach((b) => (b.onclick = async () => { await conn.join(b.dataset.pid); run(null, conn); }));
+  }
+
+  async function run(info, pre) {
+    const conn = pre || await connect('player', { info });
     let S = null, me = null, lastKey = '', lastQ = '';
     conn.on((c) => {
       if (!c.state) return;
-      if (c.state.removed) { conn.close?.(); store.set('token', null); P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Der Gastgeber hat dieses Gerät nicht zugelassen.</p></div>`; return; }
+      if (c.state.removed) { conn.close?.(); conn.reset?.(); store.set('token', null); P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Der Gastgeber hat dieses Gerät nicht zugelassen.</p></div>`; return; }
       if (c.state.pending) { S = c.state; lastKey = ''; P.innerHTML = `<h1 class="gold">${esc(c.state.family || 'Christmas Experience')}</h1><div class="pcard" style="text-align:center"><p style="font-size:20px">Hallo ${esc(c.state.name)}!</p><p>Warte auf die Freigabe durch den Gastgeber …</p><p style="opacity:.6;font-size:14px">Der Gastgeber sieht deine Anfrage jetzt in der Regie und tippt auf «Zulassen».</p></div>`; return; }
       S = c.state; me = S.participants.find((p) => p.id === c.you?.pid);
-      if (!me && c.status === 'online') { store.set('token', null); return pickName(info, store.get('room'), store.get('pin')); }
+      if (!me && c.status === 'online') { if (conn.mode === 'relay') return; store.set('token', null); return pickName(info, store.get('room'), store.get('pin')); }
       draw(c);
     });
     // Token ungültig → Stream wird mit 403 abgelehnt
-    setTimeout(() => { if (!S) { store.set('token', null); pickName(info, store.get('room'), store.get('pin')); } }, 6000);
+    if (conn.mode !== 'relay') setTimeout(() => { if (!S) { store.set('token', null); pickName(info, store.get('room'), store.get('pin')); } }, 6000);
+    else setTimeout(() => { if (!S) P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard" style="text-align:center"><p>Die Regie ist gerade nicht erreichbar.</p><p style="opacity:.7;font-size:14px">Ist die Regie auf dem Laptop geöffnet? Es verbindet sich automatisch, sobald sie da ist.</p></div>`; }, 8000);
     const send = async (t, p) => { const r = await conn.send(t, p); if (r && !r.ok) toast(r.error); return r; };
 
     const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
@@ -69,6 +82,16 @@ export async function startPhone() {
       $$('[data-mis]').forEach((el) => (el.onclick = (e) => { if (e.target.closest('label')) return; const i = +el.dataset.mis; missionOpen2 = missionOpen2 === i ? -1 : i; lastKey = ''; draw(c); }));
       $$('[data-self]').forEach((cb) => (cb.onchange = () => send('missions:self', { i: +cb.dataset.self, done: cb.checked })));
       bind(round, g);
+      const cs = $('#certShare'); if (cs) cs.onclick = async () => {
+        cs.disabled = true; $('#certMsg').textContent = 'Urkunde wird erstellt …';
+        const { certificatePNG } = await import('./cert.js'); const url = await certificatePNG(S, me.id);
+        const blob = await (await fetch(url)).blob(); const file = new File([blob], `Siegerurkunde-${me.name}.jpg`, { type: 'image/jpeg' });
+        try {
+          if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Meine Siegerurkunde', text: 'Ich habe die Familien-Spielshow gewonnen! 🏆' }); certMsg = '✅ Geteilt!'; }
+          else { const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); certMsg = '✅ Urkunde heruntergeladen.'; }
+        } catch { certMsg = ''; }
+        cs.disabled = false; lastKey = ''; draw(lastC);
+      };
       const cg = $('#certGo'); if (cg) cg.onclick = async () => {
         const email = $('#certMail').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { $('#certMsg').textContent = 'Bitte eine gültige E-Mail-Adresse eingeben.'; return; }
         cg.disabled = true; $('#certMsg').textContent = 'Urkunde wird erstellt und verschickt …';
@@ -83,9 +106,9 @@ export async function startPhone() {
       if (g.state === 'final') {
         const best = Math.max(...S.participants.map((x) => g.scores[x.id] || 0)); const won = (g.finalStep ?? 0) >= S.participants.length && best > 0 && (g.scores[me.id] || 0) === best;
         return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:24px">${won ? '🏆 Gewonnen!' : 'Siegerehrung!'}</p><div class="big-score">${g.scores[me.id] || 0}</div><p style="opacity:.7">deine Punkte</p></div>`
-          + (won ? `<div class="pcard"><p class="serif gold" style="font-size:19px;margin:0 0 6px;text-align:center;letter-spacing:.02em">Deine Siegerurkunde</p><p style="opacity:.75;margin:0 0 12px;font-size:14px">Gib deine E-Mail-Adresse ein – die Urkunde kommt direkt in dein Postfach.</p>
-            <input class="f" id="certMail" type="email" inputmode="email" autocomplete="email" placeholder="name@beispiel.ch" maxlength="120" style="width:100%;box-sizing:border-box">
-            <button class="pbtn sel" id="certGo" style="text-align:center;margin-top:10px">📩 Urkunde senden</button><p id="certMsg" style="font-size:14px;min-height:1.2em;margin:8px 0 0">${esc(certMsg)}</p></div>` : '');
+          + (won ? `<div class="pcard"><p class="serif gold" style="font-size:19px;margin:0 0 6px;text-align:center;letter-spacing:.02em">Deine Siegerurkunde</p><p style="opacity:.75;margin:0 0 12px;font-size:14px">${conn.mode === 'relay' ? 'Schick sie dir per Mail, WhatsApp oder speichere sie in deinen Fotos.' : 'Gib deine E-Mail-Adresse ein – die Urkunde kommt direkt in dein Postfach.'}</p>
+            ${conn.mode === 'relay' ? `<button class="pbtn sel" id="certShare" style="text-align:center">📤 Urkunde teilen / speichern</button>` : `<input class="f" id="certMail" type="email" inputmode="email" autocomplete="email" placeholder="name@beispiel.ch" maxlength="120" style="width:100%;box-sizing:border-box">
+            <button class="pbtn sel" id="certGo" style="text-align:center;margin-top:10px">📩 Urkunde senden</button>`}<p id="certMsg" style="font-size:14px;min-height:1.2em;margin:8px 0 0">${esc(certMsg)}</p></div>` : '');
       }
       const idle = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px;margin:0">${esc(round?.title || 'Spielshow')}</p><p style="opacity:.7">Schau auf den Fernseher.</p><div class="big-score">${g.scores[me.id] || 0}</div></div>`;
       if (!round) return idle;

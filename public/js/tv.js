@@ -154,7 +154,7 @@ export async function startTV(conn, { home = false } = {}) {
   function renderHome() {
     bgOff(); stage.set('home');
     const st = S.settings; const target = zurichDate(st.date, st.startTime);
-    const ju = joinUrl(st.publicUrl || joinBase, S.room.code, S.room.pin || '');
+    const ju = conn.joinLink || joinUrl(st.publicUrl || joinBase, S.room.code, S.room.pin || '');
     const showQR = !home && conn.mode === 'server' && S.room.pin;
     L.innerHTML = `
       <div class="center" style="padding-bottom:4vh">
@@ -260,7 +260,7 @@ export async function startTV(conn, { home = false } = {}) {
   }
 
   function rMissions() {
-    const ju = joinUrl(S.settings.publicUrl || joinBase, S.room.code, S.room.pin || '');
+    const ju = conn.joinLink || joinUrl(S.settings.publicUrl || joinBase, S.room.code, S.room.pin || '');
     L.innerHTML = `<div class="center"><div class="kicker fade-up">Streng geheim</div><h1 class="title-l gold fade-up" style="animation-delay:.4s;margin:2vh 0 1vh">Eure geheimen Missionen</h1>
       <div class="sub fade-up" style="animation-delay:.8s;font-size:2.4vh;max-width:70vw">Jeder erhält einen Auftrag – sichtbar nur auf dem eigenen Handy. Erfüllt ihn bis zum Ende des Abends, ohne aufzufliegen.</div>
       <div class="envelopes" style="margin-top:5vh">${S.participants.map((p, i) => `<div class="env ${conn.online?.players?.[p.id] ? 'joined' : ''}" style="--r:${(i % 2 ? 1 : -1) * (2 + i)}deg;animation-delay:${1 + i * 0.2}s"><b>${esc(p.name)}</b><div style="height:9vh"></div></div>`).join('')}</div></div>

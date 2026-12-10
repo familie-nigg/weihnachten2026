@@ -30,7 +30,17 @@ export const logout = () => { store.set('hostKey', null); try { sessionStorage.r
 // Gemeinsames Interface: { mode, state, online, you, now(), send(type,payload), on(cb), upload(file,dir), close() }
 export async function connect(role, opts = {}) {
   const info = opts.info !== undefined ? opts.info : await probeServer();
-  return info ? serverConn(role, info, opts) : localConn(role);
+  if (info) return serverConn(role, info, opts);
+  const q = relayParams();
+  if ((role === 'player' || role === 'tv') && q.c && (q.f || q.t)) { const { relayClient } = await import('./relay.js'); return relayClient(role, q, new Set()); }
+  return localConn(role);
+}
+// Parameter aus QR-Code (Handy: c+f) oder TV-Link (c+t)
+export function relayParams() {
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  const c = q.get('c'), f = q.get('f'), t = q.get('t');
+  if (c && /^xmas26-[A-Za-z0-9_-]{10,40}$/.test(c)) { const v = { c, f, t }; try { sessionStorage.setItem('xmas26-rp', JSON.stringify(v)); } catch {} return v; }
+  try { return JSON.parse(sessionStorage.getItem('xmas26-rp')) || {}; } catch { return {}; }
 }
 
 function serverConn(role, info, opts) {
@@ -74,18 +84,34 @@ async function localConn(role) {
   const read = () => { try { const s = JSON.parse(localStorage.getItem(LS_STATE)); if (s?.v === 1) return s; } catch {} const s = createState(story); localStorage.setItem(LS_STATE, JSON.stringify(s)); return s; };
   const subs = new Set();
   const c = { mode: 'local', info: null, status: 'online', online: { players: {}, tv: 1, hosts: 1 } };
-  const emit = () => { const s = read(); c.state = viewFor(s, role === 'host' ? 'host' : 'tv'); c.you = { role }; subs.forEach((f) => f(c)); };
+  let relay = null;
+  const links = () => import('./relay.js').then((m) => { const l = m.relayLinks(); if (l) { c.joinLink = l.join; c.tvLink = l.tv; } });
+  const emit = () => {
+    const s = read(); c.state = viewFor(s, role === 'host' ? 'host' : 'tv'); c.you = { role };
+    if (relay && role === 'host') { Object.assign(c.state, relay.lists()); c.online = relay.online(); }
+    subs.forEach((f) => f(c)); relay?.push();
+  };
   bc && (bc.onmessage = emit); addEventListener('storage', (e) => { if (e.key === LS_STATE) emit(); });
   c.now = () => Date.now();
+  const write = (ns, silent) => { localStorage.setItem(LS_STATE, JSON.stringify(ns)); bc?.postMessage(1); if (!silent) emit(); else relay?.push(); };
   c.send = async (type, payload) => {
+    if (relay && ['join:approve', 'join:deny', 'device:remove'].includes(type)) return relay.hostAction(type, payload);
     const s = read(); const r = apply(s, { type, payload }, { role: type.startsWith('tv:') ? 'tv' : 'host', now: Date.now() });
     const ns = r.reset ? createState(story) : s;
-    if (r.ok) { localStorage.setItem(LS_STATE, JSON.stringify(ns)); bc?.postMessage(1); if (!r.silent) emit(); }
+    if (r.ok) write(ns, r.silent);
     return r;
   };
   c.on = (f) => { subs.add(f); f(c); return () => subs.delete(f); };
   c.upload = async (file) => { const id = 'idb:' + Date.now() + '-' + file.name; await idbPut(id, file); return id; };
   c.close = () => bc?.close();
+  // Auf der Webseite ohne Laptop-Server: Regie verteilt alles über Supabase an Handys und Fernseher
+  if (role === 'host' && navigator.onLine !== false) {
+    import('./relay.js').then(async (m) => {
+      await m.relayConfig(); await links();
+      relay = await m.startRelayHost({ getState: read, setState: (s, silent) => write(s, silent), apply, viewFor, onChange: emit });
+      c.mode = relay ? 'relay-host' : 'local'; emit();
+    }).catch((e) => console.warn('Relay nicht verfügbar', e));
+  } else links();
   emit();
   return c;
 }
