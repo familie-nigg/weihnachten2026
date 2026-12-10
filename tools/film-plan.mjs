@@ -9,7 +9,7 @@ export const CAST = {
   PAPA: 'a calm man around 52 with short black hair and a trimmed dark beard, dark green sweater (outdoors: navy winter coat)',
   JOEL: 'a young man around 22 with short blond hair, grey hoodie (outdoors: black parka)',
   LEVIN: 'a slim young man around 19 with short straight blond hair and a messy fringe, light blue eyes, fair skin, warm friendly smile, burgundy knit beanie, olive jacket',
-  TIMON: 'a teenage boy around 16 with messy blond hair, blue puffer jacket',
+  TIMON: 'a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, round friendly face, big open smile, blue puffer jacket',
   MICHA: 'a teenage boy around 14 with short blond hair and round glasses, red jacket, yellow scarf',
   ELIAS: 'a pale young man around 18 with dark curly hair, long grey wool scarf, old-fashioned dark wool coat',
   UHRMACHER: 'an old clockmaker around 75 with a white beard, round brass spectacles, leather apron over a brown coat',
