@@ -19,7 +19,7 @@ STYLE = plan['style']
 CAST = plan['cast']
 NEG = ('cartoon, anime, illustration, CGI look, plastic skin, deformed hands, extra fingers, distorted face, '
        'text, watermark, logo, subtitles, blurry, low quality, frozen frame, static image, slideshow, scene cut, '
-       'duplicate person, twins, extra people, glasses')
+       'duplicate person, twins, extra people, seventh person, crowd, glasses, father looks young')
 
 INDOOR = {'c01', 'd1a', 'd1b', 'c02', 'd2a', 'd2b', 'c08', 'd8a', 'd8b', 'c09', 'd9b', 'c10'}
 FAM_NAMES = ['MAMA', 'PAPA', 'JOEL', 'LEVIN', 'TIMON', 'MICHA']
@@ -41,7 +41,10 @@ def full_prompt(p, sid):
     if fam:
         n = 6 + sum(1 for k in ('ELIAS', 'UHRMACHER') if k in p)
         count = f' Exactly {n} people in the shot, each person appears only once, no extra people.'
-    place = 'Indoors.' if indoor else ''
+    if fam:
+        used = ('Exactly six family members: one mother around 48, one father around 52 (the only dark-haired person), '
+                'and their four blond sons aged 21, 19, 15 and 12. Nobody else. ') + used
+    place = 'Indoors, inside a cosy wooden living room.' if indoor else ''
     return (f'{place} {p}. {used}{count} {STYLE} Single continuous shot without cuts, natural realistic human motion, '
             'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
             'ambient sound of the scene only, nobody speaks, no music.').strip()
