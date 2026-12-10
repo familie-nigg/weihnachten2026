@@ -8,7 +8,7 @@ export async function startPhone() {
   const room = q.get('r') || store.get('room'), pin = q.get('k') || store.get('pin');
   document.body.innerHTML = `<div class="phone" id="P"></div>`; const P = $('#P');
   const info = await probeServer();
-  if (!info) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Der Weihnachtsserver ist nicht erreichbar.</p><p style="opacity:.7;font-size:14px">Bitte mit dem gleichen WLAN wie der Laptop verbinden und den QR-Code auf dem Fernseher erneut scannen.</p><button class="pbtn" onclick="location.reload()">Erneut versuchen</button></div>`; return; }
+  if (!info) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Der Weihnachtsserver ist nicht erreichbar.</p><p style="opacity:.7;font-size:14px">Bitte mit dem gleichen WLAN wie der Laptop verbinden und den QR-Code auf dem Fernseher erneut scannen.</p><button class="pbtn" id="retry">Erneut versuchen</button></div>`; $('#retry').onclick = () => location.reload(); return; }
   if (room) store.set('room', room); if (pin) store.set('pin', pin);
   // Raum gewechselt (neuer Abend / neuer Server)? Dann altes Token verwerfen
   if (store.get('tokenRoom') && store.get('tokenRoom') !== info.room) { store.set('token', null); }
@@ -16,7 +16,7 @@ export async function startPhone() {
   run(info);
 
   async function pickName(info, room, pin) {
-    if (!room || !pin || room !== info.room) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Bitte den QR-Code auf dem Fernseher scannen.</p><label style="font-size:13px;opacity:.7">Oder PIN eingeben (Raum ${esc(info.room)}):</label><input class="f pin" id="pinIn" inputmode="numeric" maxlength="4" style="margin-top:8px"><button class="pbtn sel" id="pinGo" style="text-align:center">Weiter</button></div>`; $('#pinGo').onclick = () => { store.set('room', info.room); store.set('pin', $('#pinIn').value.trim()); pickName(info, info.room, $('#pinIn').value.trim()); }; return; }
+    if (!room || !pin || room !== info.room) { P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Bitte den QR-Code auf dem Fernseher scannen.</p><label style="font-size:13px;opacity:.7">Oder PIN eingeben (Raum ${esc(info.room)}):</label><input class="f pin" id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off" style="margin-top:8px"><button class="pbtn sel" id="pinGo" style="text-align:center">Weiter</button></div>`; $('#pinGo').onclick = () => { store.set('room', info.room); store.set('pin', $('#pinIn').value.trim()); pickName(info, info.room, $('#pinIn').value.trim()); }; return; }
     P.innerHTML = `<h1 class="gold">${esc(info.family)}</h1><p style="text-align:center;opacity:.7;margin:0">Wer bist du?</p><div class="pcard">${info.participants.map((p) => `<button class="pbtn" data-pid="${p.id}"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${p.color};margin-right:10px"></span>${esc(p.name)}${info.online?.players?.[p.id] ? ' <span style="opacity:.5;font-size:13px">(bereits verbunden)</span>' : ''}</button>`).join('')}</div>`;
     $$('[data-pid]').forEach((b) => (b.onclick = () => join(b.dataset.pid, false)));
     async function join(pid, force) {
@@ -31,7 +31,10 @@ export async function startPhone() {
     const conn = await connect('player', { info });
     let S = null, me = null, lastKey = '', missionOpen = false, lastQ = '';
     conn.on((c) => {
-      if (!c.state) return; S = c.state; me = S.participants.find((p) => p.id === c.you?.pid);
+      if (!c.state) return;
+      if (c.state.removed) { conn.close?.(); store.set('token', null); P.innerHTML = `<h1 class="gold">Christmas Experience</h1><div class="pcard"><p>Der Gastgeber hat dieses Gerät nicht zugelassen.</p></div>`; return; }
+      if (c.state.pending) { S = c.state; lastKey = ''; P.innerHTML = `<h1 class="gold">${esc(c.state.family || 'Christmas Experience')}</h1><div class="pcard" style="text-align:center"><p style="font-size:20px">Hallo ${esc(c.state.name)}!</p><p>Warte auf die Freigabe durch den Gastgeber …</p><p style="opacity:.6;font-size:14px">Der Gastgeber sieht deine Anfrage jetzt in der Regie und tippt auf «Zulassen».</p></div>`; return; }
+      S = c.state; me = S.participants.find((p) => p.id === c.you?.pid);
       if (!me && c.status === 'online') { store.set('token', null); return pickName(info, store.get('room'), store.get('pin')); }
       draw(c);
     });

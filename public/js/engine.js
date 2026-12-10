@@ -5,11 +5,27 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const rid = (n = 6) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 const COLORS = ['#D4AF70', '#E07A7A', '#7FB7A4', '#8FA8E0', '#D9A0E0', '#E8CB91', '#9ED07A', '#F0A868'];
 
+// Gefährliche Links (javascript:, data:text/html …) aus allen Inhalten entfernen
+const BAD_URL = /^\s*(javascript|vbscript|data:(?!image\/(png|jpe?g|webp|gif);))/i;
+function clean(v, depth = 0) {
+  if (depth > 12) return null;
+  if (typeof v === 'string') return BAD_URL.test(v) ? '' : v.slice(0, 20000);
+  if (Array.isArray(v)) return v.slice(0, 2000).map((x) => clean(x, depth + 1));
+  if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') o[k] = clean(x, depth + 1); return o; }
+  return v;
+}
+// 6-stellige PIN aus kryptografischem Zufall (Fallback nur für sehr alte Browser)
+function newPin() {
+  const c = globalThis.crypto;
+  if (c?.getRandomValues) { const a = new Uint32Array(1); let n; do { c.getRandomValues(a); n = a[0]; } while (n >= 4294000000); return String(100000 + (n % 900000)); }
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
 export function createState(story) {
   return {
     v: 1,
     rev: 0,
-    room: { code: rid(4), pin: String(Math.floor(1000 + Math.random() * 9000)) },
+    room: { code: rid(4), pin: newPin() },
     settings: { family: 'Familie Nigg', title: 'CHRISTMAS EXPERIENCE 2026', subtitle: 'Ein Abend voller Wunder', date: '2026-12-24', startTime: '17:00', graphics: 'high', reducedMotion: false, tts: true, voice: '', publicUrl: '' },
     participants: D.PARTICIPANTS.map((name, i) => ({ id: 'p' + (i + 1), name, color: COLORS[i % COLORS.length] })),
     program: D.PROGRAM.map((p, i) => ({ id: 'i' + (i + 1), status: 'pending', ...p })),
@@ -175,6 +191,7 @@ export function apply(s, a, ctx) {
     case 'config:set': {
       const allowed = ['settings', 'participants', 'program', 'library', 'spotify', 'intro', 'films', 'songs', 'book', 'prayer', 'story', 'review', 'escapeData', 'missionPool', 'gameRounds', 'teams'];
       if (!allowed.includes(p.key)) return err('Unbekannt');
+      p.value = clean(p.value);
       if (p.key === 'escapeData') { Object.assign(s.escape, { intro: p.value.intro, outro: p.value.outro, riddles: p.value.riddles }); }
       else if (p.key === 'missionPool') s.missions.pool = p.value;
       else if (p.key === 'gameRounds') s.game.rounds = p.value;
@@ -185,7 +202,7 @@ export function apply(s, a, ctx) {
       else s[p.key] = p.value;
       return ok();
     }
-    case 'room:newPin': s.room.pin = String(Math.floor(1000 + Math.random() * 9000)); return ok();
+    case 'room:newPin': s.room.pin = newPin(); return ok();
     case 'fx': fx(s, p.name, now); return ok();
     case 'say': s.say = { seq: s.say.seq + 1, text: String(p.text || '').slice(0, 600) }; return ok();
 

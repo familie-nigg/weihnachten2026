@@ -1,7 +1,11 @@
 // Router: #/ Startseite · #/tv Fernseher · #/host Regiezentrale · #/join Smartphone
-import { connect, probeServer, hostKey } from './net.js';
+import { connect, probeServer, hostKey, store } from './net.js';
 
 async function route() {
+  // Am Server-Rechner selbst: Host-Schlüssel einmalig lokal abholen (nur von localhost erlaubt)
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    try { const r = await fetch('/api/hostkey', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); if (j.key) store.set('hostKey', j.key); } } catch {}
+  }
   const r = (location.hash.replace(/^#\/?/, '').split('?')[0] || '').toLowerCase();
   document.body.className = '';
   if (r === 'join' || r === 'p') { const { startPhone } = await import('./phone.js'); return startPhone(); }
@@ -10,7 +14,9 @@ async function route() {
   const { startTV } = await import('./tv.js');
   // Startseite: auf dem Server-Rechner mit Gastgeber-Rechten, sonst als reine TV-Ansicht
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const role = r === 'tv' ? 'tv' : (!info || local || hostKey()) ? 'host' : 'tv';
+  // Fremde Geräte ohne Schlüssel landen auf der Beitritts-Seite statt auf dem TV
+  if (info && !local && !hostKey()) { location.replace('#/join'); return; }
+  const role = r === 'tv' ? 'tv' : 'host';
   return startTV(await connect(role, { info }), { home: r !== 'tv' });
 }
 let current = location.hash.split('?')[0];

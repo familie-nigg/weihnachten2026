@@ -40,7 +40,7 @@ export function startHost(conn) {
   const drawTabs = () => { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="hb ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join(''); $$('#tabs [data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; drawTabs(); drawMain(true); })); };
   drawTabs();
 
-  conn.on((c) => { S = c.state; O = c.online; drawHeader(c); drawProg(); drawStatus(c); drawMusic(); drawMain(false); });
+  let lastReq = 0; conn.on((c) => { S = c.state; O = c.online; const nr = (S?.joinRequests || []).length; if (nr > lastReq) toast(`Beitrittsanfrage: ${S.joinRequests.at(-1).name} – bitte in der Regie prüfen`); lastReq = nr; drawHeader(c); drawProg(); drawStatus(c); drawMusic(); drawMain(false); });
 
   function drawHeader(c) {
     const st = c.mode === 'local' ? '<span class="warn">● Einzelgerätemodus (ohne Server)</span>' : c.status === 'online' ? '<span class="ok">● Server verbunden</span>' : '<span class="bad">● Verbindung wird wiederhergestellt …</span>';
@@ -66,6 +66,8 @@ export function startHost(conn) {
       <span>TV</span><span>${tvOk ? `<span class="ok">verbunden</span>${S.tv.audioUnlocked ? '' : ' · <span class="warn">Ton noch nicht aktiviert</span>'}` : '<span class="bad">nicht verbunden</span>'}</span>
       <span>Medien</span><span>${S.tv.mediaDur ? `${S.tv.mediaPlaying ? '▶' : '❚❚'} ${fmt(S.tv.mediaTime)} / ${fmt(S.tv.mediaDur)}` : '—'}</span></div>
       <h3>Teilnehmer</h3>${S.participants.map((p) => `<div class="pl"><span class="sw" style="background:${p.color}"></span><span style="flex:1">${esc(p.name)}</span><span class="${O?.players?.[p.id] ? 'ok' : 'muted'}">${O?.players?.[p.id] ? '● online' : 'offline'}</span><b style="width:50px;text-align:right">${S.game.scores[p.id] || 0}</b></div>`).join('')}
+      ${(S.joinRequests || []).length ? `<h3 class="warn">Beitrittsanfragen – bitte prüfen</h3>${S.joinRequests.map((r) => `<div class="pl" style="gap:8px"><span style="flex:1"><b>${esc(r.name)}</b> <span class="muted">· ${esc(r.device)}</span></span>${B('Zulassen', 'join:approve', { id: r.id }, 'sm gold')}${B('Ablehnen', 'join:deny', { id: r.id }, 'sm')}</div>`).join('')}<p class="muted" style="font-size:12px">Nur zulassen, wenn die Person gerade wirklich ihr Handy verbindet.</p>` : ''}
+      ${(S.devices || []).length ? `<h3>Zugelassene Geräte</h3>${S.devices.map((r) => `<div class="pl" style="gap:8px"><span style="flex:1">${esc(r.name)} <span class="muted">· ${esc(r.device)}</span></span>${B('Entfernen', 'device:remove', { id: r.id }, 'sm', `data-confirm="Gerät von ${esc(r.name)} entfernen?"`)}</div>`).join('')}` : ''}
       ${conn.mode === 'server' ? `<h3>Beitreten</h3><div class="row" style="align-items:flex-start"><div style="width:110px">${qrSVG(ju)}</div><div style="flex:1;font-size:12px;word-break:break-all">Raum <b>${esc(S.room.code)}</b> · PIN <b>${esc(S.room.pin)}</b><br><span class="muted">${esc(ju)}</span><div style="margin-top:6px">${B('Neue PIN', 'room:newPin', undefined, 'sm', 'data-confirm="Neue PIN erzeugen? Bereits verbundene Handys bleiben verbunden, neue Geräte brauchen den neuen QR-Code."')}</div></div></div>` : '<p class="muted">Handys können nur im Server-Modus beitreten (siehe Anleitung). Alle Spiele funktionieren auch über die Regie-Eingabe.</p>'}`;
   }
 

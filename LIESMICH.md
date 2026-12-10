@@ -23,7 +23,8 @@ Tastatur auf dem TV: `→` nächster Punkt · `P` Pause · `F` Vollbild · `H` R
 - Laptop und Handys müssen **im selben WLAN** sein.
 - Den QR-Code scannen, der auf dem TV (Startbild und Missionen) und in der Regie unter «Beitreten» steht.
 - Namen antippen. Es braucht kein Konto und keine Installation.
-- Der QR-Code enthält eine Raum-PIN. Fremde ohne PIN kommen nicht hinein. In der Regie kann man mit «Neue PIN» alle Geräte ausschliessen.
+- Der Gastgeber muss jedes neue Handy in der Regie mit **«Zulassen»** freigeben. Vorher sieht das Handy nichts vom Abend und kann nichts eingeben.
+- Der QR-Code enthält eine 6-stellige Raum-PIN. Fremde ohne PIN kommen nicht einmal bis zur Anfrage.
 - Wenn ein Handy die Verbindung verliert, verbindet es sich selbst wieder. Antworten werden nur einmal gezählt.
 - Funktioniert der QR-Code nicht, prüfe die Firewall: Port 8080 muss im privaten Netz erlaubt sein (Windows fragt beim ersten Start).
 
@@ -65,7 +66,19 @@ Fotos und Videos von Personen bitte nur mit deren Einverständnis verwenden.
 - **Schrift Cinzel:** Mit Internet wird sie automatisch geladen. Für den Offline-Betrieb `Cinzel.ttf` (Google Fonts, OFL) in `public/fonts/` legen. Montserrat ist bereits dabei.
 - Spielshow, Escape-Room, Missions-Auflösung und Bescherung sind nach bestem Ermessen umgesetzt, weil die Vorgabe ab Abschnitt 16 abgeschnitten war. Inhalte (Fragen, Rätsel, Missionen) sind in der Regie unter *Inhalte* frei editierbar.
 
-## 6. Daten
+## 6. Sicherheit – so kommt nur eure Familie hinein
+
+- **Freigabe durch den Gastgeber:** Jedes Handy braucht dein «Zulassen» in der Regie. Mit «Entfernen» wirfst du ein Gerät jederzeit hinaus.
+- **6-stellige PIN** aus echtem Zufall. Nach 5 falschen Versuchen ist das Gerät gesperrt, zuerst für 1 Minute, danach jeweils doppelt so lange, höchstens für 60 Minuten. Mit «Neue PIN» werden alle alten QR-Codes ungültig.
+- **Host-Schlüssel:** 192 Bit Zufall, gespeichert nur in `data/secret.json` (nur für dich lesbar), nie auf GitHub. Am Laptop selbst braucht es keinen Schlüssel. Auf anderen Geräten nur über den Host-Link, den du **niemandem schickst**.
+- **Ohne Schlüssel kein TV-Bild:** Fremde Geräte sehen nur die Beitrittsseite.
+- **Schutz gegen fremde Webseiten:** Content-Security-Policy, keine Einbettung in fremde Seiten, und Anfragen von anderen Webseiten werden abgelehnt.
+- **Uploads:** nur für den Gastgeber, nur Musik, Videos, Bilder und Untertitel, maximal 4 GB. Keine HTML- oder Skript-Dateien.
+- **Private Daten:** Missionen und Antworten sieht jedes Handy nur für sich. Spielstand, Schlüssel und Medien landen nie auf GitHub (`.gitignore`).
+- **Am sichersten** betreibst du den Server nur im eigenen WLAN (Standard). Das WLAN-Passwort ist dabei die erste Schutzschicht, deshalb kein Gäste-WLAN ohne Passwort verwenden. Gib den Server nicht über eine Portweiterleitung im Router ins Internet frei.
+- **Online-Betrieb** nur hinter einem HTTPS-Proxy und mit `BEHIND_PROXY=1 node server.mjs`. Dann hat «localhost» keine Sonderrechte mehr.
+
+## 7. Daten
 
 - Der Fortschritt wird laufend in `data/state.json` gespeichert. Ein Absturz oder Neustart setzt dort fort.
 - `data/secret.json` enthält den Host-Schlüssel. Diese Datei nicht weitergeben.
