@@ -16,7 +16,7 @@ MODEL = os.environ.get('EL_MODEL', 'eleven_multilingual_v2')
 VOICES = {
     'ERZ':       ('JBFqnCBsd6RMkjVDRZzb', dict(stability=0.45, similarity_boost=0.8, style=0.55)),  # George – Erzähler
     'JOEL':      ('nPczCjzI2devNBz1zQrb', dict(stability=0.5, similarity_boost=0.8, style=0.35)),   # Brian – tief
-    'PAPA':      ('cjVigY5qzO86Huf0OWal', dict(stability=0.55, similarity_boost=0.8, style=0.3)),   # Eric – ruhig, warm
+    'PAPA':      ('iP95p4xoKVk53GoZ742B', dict(stability=0.55, similarity_boost=0.8, style=0.35)),  # Chris – ruhig, witzig, warm
     'LEVIN':     ('TX3LPaxmHKxFdv7VOQHJ', dict(stability=0.4, similarity_boost=0.8, style=0.45)),   # Liam – klar, begeistert
     'TIMON':     ('IKne3meq5aSn9XLyUdCD', dict(stability=0.35, similarity_boost=0.75, style=0.55)), # Charlie – frech
     'MICHA':     ('cgSgspJ2msm6clMCkdW9', dict(stability=0.3, similarity_boost=0.7, style=0.6)),    # hell, energiegeladen (wird ersetzt, falls Kinderstimme vorhanden)
@@ -29,6 +29,14 @@ CUSTOM = os.path.join(APP, 'media', 'film-raw', 'voice', 'voices.json')  # eigen
 if os.path.exists(CUSTOM):
     for k, vid in json.load(open(CUSTOM)).items():
         VOICES[k] = (vid, VOICES.get(k, (None, {}))[1])
+
+# Tonhöhe nachträglich anheben (Faktor), damit die Reihenfolge Joel < Papa < Levin < Timon < Micha stimmt
+PITCH = {'TIMON': 1.12, 'MICHA': 1.04}
+
+def shift(path, f):
+    tmp = path + '.p.mp3'
+    r = os.system(f'ffmpeg -v error -y -i "{path}" -af "asetrate=44100*{f},aresample=44100,atempo={1 / f:.4f}" -b:a 128k "{tmp}"')
+    if r == 0: os.replace(tmp, path)
 
 SAMPLES = {
     'ERZ': 'Heiligabend. Ein Chalet in den Bergen. Familie Nigg. Ein Abend wie jedes Jahr … dachten sie.',
@@ -52,7 +60,9 @@ def tts(who, text, out):
         try:
             data = urllib.request.urlopen(req, timeout=90).read()
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            open(out + '.tmp', 'wb').write(data); os.replace(out + '.tmp', out); return True
+            open(out + '.tmp', 'wb').write(data); os.replace(out + '.tmp', out)
+            if who in PITCH: shift(out, PITCH[who])
+            return True
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors='ignore')[:300]
             if e.code == 429: time.sleep(5 * (attempt + 1)); continue
