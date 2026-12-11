@@ -127,6 +127,7 @@ const fx = (s, name, now) => { s.fx = { seq: s.fx.seq + 1, name, at: now }; };
 // ctx: { role: 'host' | 'player' | 'tv', pid, now }
 export function apply(s, a, ctx) {
   if (!s.library?.length && D.LIBRARY) s.library = clone(D.LIBRARY);
+  if (s.missions && s.missions._v !== 2) { s.missions.pool = clone(MISSIONS_FULL); s.missions._v = 2; } // neue, bessere Abendaufträge
   if (!s.settings._noRobot) { s.settings.tts = false; s.settings._noRobot = true; } // keine Computerstimme – nur echte Aufnahmen
   s.songs?.forEach((x) => { const d = D.SONGS.find((y) => y.title === x.title); if (d?.audio && !x.audio) Object.assign(x, { audio: d.audio, cues: d.cues, audioCredit: d.audioCredit }); });
   const now = ctx.now || Date.now();
