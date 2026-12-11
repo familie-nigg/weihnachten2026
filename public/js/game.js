@@ -3,7 +3,7 @@ import { FAMILY_QUIZ, MILLIONAIRE, MIL_LADDER, MIL_SAFE, ESTIMATES, TABOO, BIBLE
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const MIL_SECONDS = 25;
+const MIL_SECONDS = 35; // inkl. Vorlesen der Frage
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 export function gameRounds() {
@@ -118,7 +118,7 @@ export function applyGame(s, t, p, ctx, h) {
       const r = g.rounds[g.round];
       if (r.teams) { drawTeams(s); g.taboo = { state: 'idle', deck: shuffle(r.questions.map((_, i) => i)), idx: { A: 0, B: 0 }, team: null, explainer: null, card: -1, endsAt: 0, turnPts: 0, turns: 0, results: { A: 0, B: 0 } }; }
       else g.teams.on = false;
-      if (r.type === 'millionaire') g.mil = { auto: true, state: 'intro', level: 0, qi: -1, nextAt: now + 7000, endsAt: 0, ans: {}, hits: {}, jokers: {}, hidden: [] };
+      if (r.type === 'millionaire') g.mil = { auto: true, state: 'intro', level: 0, qi: -1, nextAt: now + 11000, endsAt: 0, ans: {}, hits: {}, jokers: {}, hidden: [] };
       if (r.type === 'fivesec') g.five = { order: shuffle(s.participants.map((x) => x.id)), i: -1, pid: null, qi: -1, endsAt: 0, state: 'idle', ok: null };
       fx('round'); return ok();
     }

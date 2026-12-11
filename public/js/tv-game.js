@@ -44,6 +44,7 @@ export function renderGame(c) {
     L.innerHTML = `<div class="center final-show"><div class="kicker fade-up">Sieger der Spielshow ${esc(S.settings.title.match(/\d{4}/)?.[0] || '')}</div>
       <h1 class="title-xl gold reveal-letters" style="margin:1vh 0 1vh">${letters(winners, 0.4, 0.08)}</h1>${TROPHY_SVG}
       <div class="podium">${pod.map((r) => `<div class="pod p${r.place}" style="--c:${r.color}"><div class="pn">${esc(r.name)}</div><div class="pp">${r.pts} Punkte</div><div class="block"><span>${r.place}</span></div></div>`).join('')}</div>${teamLine}</div>`;
+    if (c.canCtl) certOverlay(c, rank.filter((r) => r.place === 1));
     return;
   }
 
@@ -67,10 +68,11 @@ export function renderGame(c) {
         c.voice(m.state === 'intro' ? 'round_mil' : 'mil_done', 'mil:' + m.state + ':' + c.S.evening.itemStartedAt, m.state === 'intro' ? 'Wer wird Weihnachtsmillionär?' : 'Alle zehn Fragen geschafft!');
         L.innerHTML = `<div class="center"><div class="kicker fade-up">${m.state === 'intro' ? 'Alle spielen mit – am Handy antworten' : 'Alle zehn Fragen gespielt'}</div>
           <h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0;--len:28">${letters(m.state === 'intro' ? 'Wer wird Weihnachtsmillionär?' : 'Geschafft!', 0.3, 0.05)}</h1>
-          <div class="sub fade-up" style="animation-delay:1s">${m.state === 'intro' ? '10 Fragen · 25 Sekunden pro Frage · ob du richtig lagst, siehst du auf deinem Handy' : 'Wer wie viele Punkte hat, bleibt geheim – bis zur Siegerehrung.'}</div></div>`;
+          <div class="sub fade-up" style="animation-delay:1s">${m.state === 'intro' ? '10 Fragen · der Moderator liest jede Frage vor · ob du richtig lagst, siehst du auf deinem Handy' : 'Wer wie viele Punkte hat, bleibt geheim – bis zur Siegerehrung.'}</div></div>`;
         return;
       }
       const rev = m.state === 'revealed';
+      if (!rev) c.voice('milq_' + m.qi, 'milq:' + m.qi + ':' + m.level + ':' + c.S.evening.itemStartedAt, q.q || '');
       L.innerHTML = `<div class="mil">
         <div class="mil-main"><div class="kicker fade-up">Frage ${m.level + 1} von 10</div>
           <div class="mil-q glass fade-up">${esc(q.q || '')}</div>
@@ -146,4 +148,50 @@ export function renderGame(c) {
     if (G.state === 'open' && G.endsAt) { const s = Math.max(0, Math.ceil((G.endsAt - now()) / 1000)); tm.textContent = s; if (!G.startedAt0 || tm.dataset.e !== String(G.endsAt)) { tm.dataset.e = G.endsAt; tm.dataset.t = Math.max(1, G.endsAt - now()); } tm.style.setProperty('--pct', Math.max(0, Math.min(100, (G.endsAt - now()) / Number(tm.dataset.t) * 100)).toFixed(1) + '%'); tm.classList.toggle('low', s <= 5); if (s !== lastSec && s <= 5 && s > 0) chime('tick'); lastSec = s; } else tm.textContent = '';
     if (ac) ac.textContent = G.state === 'open' || G.state === 'closed' ? `${G.answerCount ?? 0} von ${S.participants.length} haben geantwortet` : '';
   }, 200);
+}
+
+// ---------- Urkunde nach der Siegerehrung: gross zeigen, an den Gewinner schicken, weiter ----------
+let certTimer = null;
+function certOverlay(c, winners) {
+  const key = 'cert:' + c.S.evening.itemStartedAt + ':' + winners.map((w) => w.id).join();
+  if (document.getElementById('certOv')?.dataset.k === key || certTimer?.k === key) return;
+  clearTimeout(certTimer?.t); certTimer = { k: key, t: setTimeout(() => show(winners[0]), 9000) };
+  async function show(w) {
+    document.getElementById('certOv')?.remove();
+    const { certificatePNG } = await import('./cert.js');
+    const url = await certificatePNG(c.S, w.id);
+    const ov = document.createElement('div'); ov.id = 'certOv'; ov.dataset.k = key; ov.className = 'cert-ov';
+    ov.innerHTML = `<div class="cert-box glass">
+      <img src="${url}" alt="Siegerurkunde">
+      <div class="cert-side">
+        <div class="kicker">Siegerurkunde</div><h2 class="title-m gold" style="margin:.5vh 0 2vh">${esc(w.name)}</h2>
+        ${winners.length > 1 ? `<div class="row" style="gap:1vh;margin-bottom:2vh">${winners.map((x) => `<button class="cbtn ${x.id === w.id ? 'on' : ''}" data-w="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+        <label style="font-size:2vh;opacity:.8">E-Mail-Adresse von ${esc(w.name)}</label>
+        <input id="certMailTv" type="email" placeholder="name@beispiel.ch" autocomplete="off">
+        <button class="cbtn gold" id="certSend">📩 Urkunde senden</button>
+        <p id="certInfo" style="font-size:1.9vh;min-height:3em;opacity:.85"></p>
+        <button class="cbtn" id="certNext">Weiter zum nächsten Programmpunkt ›</button>
+      </div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => show(winners.find((x) => x.id === b.dataset.w))));
+    const info = ov.querySelector('#certInfo'), inp = ov.querySelector('#certMailTv');
+    setTimeout(() => inp.focus(), 300);
+    inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') ov.querySelector('#certSend').click(); };
+    ov.querySelector('#certSend').onclick = async () => {
+      const to = inp.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { info.textContent = 'Bitte eine gültige E-Mail-Adresse eingeben.'; return; }
+      const name = `Siegerurkunde-${w.name}.jpg`;
+      const subject = 'Deine Siegerurkunde – Christmas Experience 2026 🏆';
+      const body = `Herzlichen Glückwunsch, ${w.name}!\n\nDu hast die grosse Familien-Spielshow gewonnen. Im Anhang ist deine Siegerurkunde.\n\nFrohe Weihnachten!`;
+      const blob = await (await fetch(url)).blob(); const file = new File([blob], name, { type: 'image/jpeg' });
+      try { await navigator.clipboard?.writeText(to); } catch {}
+      if (navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: subject, text: body }); info.textContent = `✅ Geteilt. Die Adresse ${to} ist kopiert – im Mail einfach einfügen.`; return; } catch (e) { if (e?.name === 'AbortError') { info.textContent = 'Abgebrochen.'; return; } }
+      }
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      info.textContent = `✅ Mail an ${to} ist geöffnet. Die Urkunde liegt im Download-Ordner («${name}») – bitte ins Mail ziehen und senden.`;
+    };
+    ov.querySelector('#certNext').onclick = () => { ov.remove(); c.send('item:next'); };
+  }
 }

@@ -121,6 +121,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   function render(force) {
     if (!S) return;
+    if (document.getElementById('certOv') && !(currentItem(S)?.type === 'gameshow' && S.game.state === 'final')) document.getElementById('certOv').remove();
     const k = screenKey();
     const e = S.evening; const paused = e.phase === 'paused' && !home;
     if (paused !== O._p) { O._p = paused; O.innerHTML = paused ? `<div class="center fade-in" style="background:rgba(0,0,0,.6)"><div class="kicker">Kurze Pause</div><h1 class="title-l gold" style="margin-top:2vh">Gleich geht es weiter</h1><div class="ornament"></div></div>` : ''; }
