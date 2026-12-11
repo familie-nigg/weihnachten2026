@@ -557,7 +557,7 @@ export class Stage {
     if (!this.running) return; requestAnimationFrame((n) => this.loop(n));
     let dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     // automatische Leistungsanpassung
-    this.frameTimes.push(dt); if (this.frameTimes.length > 90) { const avg = this.frameTimes.reduce((a, b) => a + b) / this.frameTimes.length; this.frameTimes = []; if (avg > 1 / 40 && this.autoScale > 0.5) { this.autoScale -= 0.15; this.resize(); } else if (avg < 1 / 58 && this.autoScale < 1) { this.autoScale = Math.min(1, this.autoScale + 0.05); this.resize(); } }
+    this.frameTimes.push(dt); if (this.frameTimes.length > 45) { const avg = this.frameTimes.reduce((a, b) => a + b) / this.frameTimes.length; this.frameTimes = []; if (avg > 1 / 50 && this.autoScale > 0.35) { this.autoScale = Math.max(0.35, this.autoScale - 0.2); this.resize(); if (this.autoScale < 0.6 && this.mode !== 'performance') this.setMode('performance'); } else if (avg < 1 / 58 && this.autoScale < 1) { this.autoScale = Math.min(1, this.autoScale + 0.05); this.resize(); } }
     const motion = this.reduced ? 0.25 : 1; this.t += dt * (this.reduced ? 0.6 : 1);
     const t = this.timeOverride ?? this.t; const cam = { x: Math.sin(t * 0.045) * 0.6 * motion + (this.params.camX || 0), y: Math.sin(t * 0.031) * 0.3 * motion };
     const ctx = this.ctx, w = this.c.width, h = this.c.height;

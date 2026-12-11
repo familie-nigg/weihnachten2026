@@ -67,6 +67,31 @@ def full_prompt(p, sid):
             'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
             'ambient sound of the scene only, nobody speaks, no music.').strip()
 
+# Rücksicht auf den Benutzer: rendert nur, wenn der Mac nicht benutzt wird.
+# Sobald jemand Maus/Tastatur benutzt, wird die KI sofort angehalten (SIGSTOP) und läuft nach 2 Min. Ruhe weiter.
+import signal, threading
+ACTIVE_S, RESUME_S = 20, 120
+def idle_seconds():
+    try:
+        out = subprocess.run(['ioreg', '-c', 'IOHIDSystem'], capture_output=True, text=True, timeout=5).stdout
+        m = re.search(r'"HIDIdleTime" = (\d+)', out); return int(m.group(1)) / 1e9 if m else 9999
+    except Exception: return 9999
+def run_polite(cmd, cwd):
+    if os.environ.get('ALWAYS') == '1': return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    pr = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    paused = [False]
+    def watch():
+        while pr.poll() is None:
+            idle = idle_seconds()
+            try:
+                if idle < ACTIVE_S and not paused[0]: os.killpg(pr.pid, signal.SIGSTOP); paused[0] = True; log('Pause – Mac wird benutzt')
+                elif idle > RESUME_S and paused[0]: os.killpg(pr.pid, signal.SIGCONT); paused[0] = False; log('Weiter – Mac ist frei')
+            except ProcessLookupError: return
+            time.sleep(3)
+    threading.Thread(target=watch, daemon=True).start()
+    out, err = pr.communicate()
+    return subprocess.CompletedProcess(cmd, pr.returncode, out, err)
+
 def log(msg):
     line = time.strftime('%d.%m %H:%M:%S ') + msg
     print(line, flush=True)
@@ -96,7 +121,7 @@ def backgrounds():
             t0 = time.time(); tmp = raw + '.part.mp4'
             cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', f'{p}. {BG_STYLE}', '--negative-prompt', NEG + ', people, person, face, hands',
                    '--model', MODEL, '--distilled', '--nag', '--width', str(W), '--height', str(H), '-f', str(FRAMES), '--frame-rate', '24', '-o', tmp, '-q']
-            r = subprocess.run(cmd, cwd=LTX, capture_output=True, text=True)
+            r = run_polite(cmd, LTX)
             if r.returncode or not os.path.exists(tmp): log(f'Hintergrund {k} FEHLER: {(r.stderr or r.stdout)[-300:]}'); continue
             os.replace(tmp, raw); log(f'Hintergrund {k} fertig in {time.time() - t0:.0f}s')
         make_loop(raw, out)
@@ -118,7 +143,7 @@ def main():
         cmd = ['uv', 'run', 'ltx-2-mlx', 'generate', '-p', full_prompt(s['prompt'], sid), '--negative-prompt', getattr(full_prompt, 'neg', NEG),
                '--model', MODEL, '--distilled', '--nag', '--width', str(W), '--height', str(H),
                '-f', str(FRAMES), '--frame-rate', '24', '-o', tmp, '-q']
-        r = subprocess.run(cmd, cwd=LTX, capture_output=True, text=True)
+        r = run_polite(cmd, LTX)
         if r.returncode == 0 and os.path.exists(tmp):
             os.replace(tmp, out)
             log(f'[{i}/{len(todo)}] {s["id"]} fertig in {time.time() - t0:.0f}s')

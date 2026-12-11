@@ -38,7 +38,7 @@ export function createState(story) {
     v: 1,
     rev: 0,
     room: { code: rid(4), pin: newPin() },
-    settings: { family: 'Familie Nigg', title: 'CHRISTMAS EXPERIENCE 2026', subtitle: 'Ein Abend voller Wunder', date: '2026-12-24', startTime: '17:30', graphics: 'high', reducedMotion: false, tts: true, voice: '', publicUrl: '' },
+    settings: { family: 'Familie Nigg', title: 'CHRISTMAS EXPERIENCE 2026', subtitle: 'Ein Abend voller Wunder', date: '2026-12-24', startTime: '17:30', graphics: 'high', reducedMotion: false, tts: false, voice: '', publicUrl: '' },
     participants: D.PARTICIPANTS.map((name, i) => ({ id: 'p' + (i + 1), name, color: COLORS[i % COLORS.length] })),
     program: D.PROGRAM.map((p, i) => ({ id: 'i' + (i + 1), status: 'pending', ...p })),
     evening: { phase: 'idle', current: -1, startedAt: 0, pausedAt: 0, announceUntil: 0, itemStartedAt: 0 },
@@ -127,6 +127,7 @@ const fx = (s, name, now) => { s.fx = { seq: s.fx.seq + 1, name, at: now }; };
 // ctx: { role: 'host' | 'player' | 'tv', pid, now }
 export function apply(s, a, ctx) {
   if (!s.library?.length && D.LIBRARY) s.library = clone(D.LIBRARY);
+  if (!s.settings._noRobot) { s.settings.tts = false; s.settings._noRobot = true; } // keine Computerstimme – nur echte Aufnahmen
   s.songs?.forEach((x) => { const d = D.SONGS.find((y) => y.title === x.title); if (d?.audio && !x.audio) Object.assign(x, { audio: d.audio, cues: d.cues, audioCredit: d.audioCredit }); });
   const now = ctx.now || Date.now();
   const host = ctx.role === 'host';
