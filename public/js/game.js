@@ -46,6 +46,8 @@ function nextUnused(g, round, filter = () => true) {
   const i = pick(fresh); (g.seen[round.id] ||= []).push(qId(round.questions[i])); return i;
 }
 const markUsed = (g, qi) => { (g.used[g.round] ||= []).includes(qi) || g.used[g.round].push(qi); };
+// Tabu-Karte ziehen: zuerst Karten, die ihr noch nie hattet (auch über mehrere Abende)
+function drawCard(g, round) { let qi = nextUnused(g, round); if (qi < 0) { g.used[g.round] = []; qi = nextUnused(g, round); } if (qi >= 0) markUsed(g, qi); return qi; }
 
 
 // ---------- Antwort-Vergleich (Tippfehler und sinngemässe Antworten zählen) ----------
@@ -363,7 +365,7 @@ export function applyGame(s, t, p, ctx, h) {
       const tb = g.taboo; if (!tb) return err('Erst das Spiel «Tabu» wählen');
       const team = p.team === 'B' ? 'B' : 'A'; const members = g.teams[team]; if (!members.length) return err('Team leer');
       if (!tb.deck.length) tb.deck = shuffle(round.questions.map((_, i) => i));
-      Object.assign(tb, { team, explainer: members[tb.idx[team] % members.length], card: tb.deck.pop(), endsAt: 0, turnPts: 0, state: 'ready', readyAt: now });
+      Object.assign(tb, { team, explainer: members[tb.idx[team] % members.length], card: drawCard(g, round), endsAt: 0, turnPts: 0, state: 'ready', readyAt: now });
       tb.idx[team]++; tb.turns++; return ok();
     }
     case 'taboo:go': {
@@ -374,8 +376,7 @@ export function applyGame(s, t, p, ctx, h) {
       const tb = g.taboo; if (!tb || tb.state !== 'run') return err('Keine laufende Runde');
       if (now > tb.endsAt + 1500) { tb.state = 'over'; return err('Zeit ist abgelaufen'); }
       if (t === 'taboo:correct') { g.teams[tb.team].forEach((pid) => addScore(pid, round.points || 25, 'Tabu: Begriff erraten')); tb.turnPts++; tb.results[tb.team] += round.points || 25; fx('right'); }
-      if (!tb.deck.length) tb.deck = shuffle(round.questions.map((_, i) => i));
-      tb.card = tb.deck.pop(); return ok();
+      tb.card = drawCard(g, round); return ok();
     }
     case 'taboo:end': if (g.taboo) g.taboo.state = 'over'; return ok();
 
