@@ -13,7 +13,7 @@ export function gameRounds() {
     { id: 'est', type: 'estimate', title: 'Die grosse Schätz-Challenge', sub: 'Wer liegt am nächsten?', places: [150, 100, 50], plan: 6, questions: ESTIMATES },
     { id: 'taboo', type: 'taboo', title: 'Weihnachts-Tabu', sub: 'Erklären ohne verbotene Wörter', points: 25, seconds: 60, teams: true, plan: 4, questions: TABOO },
     { id: 'bible', type: 'buzz', title: 'Buzzer-Bibelquiz', sub: 'Wer zuerst drückt, muss antworten', points: 100, minus: 50, plan: 6, questions: BIBLE },
-    { id: 'five', type: 'fivesec', title: 'Die 5-Sekunden-Challenge', sub: 'Drei Begriffe – fünf Sekunden', points: 50, seconds: 5, plan: 12, questions: FIVESEC.map((q) => ({ q })) },
+    { id: 'five', type: 'fivesec', title: 'Die 5-Sekunden-Challenge', sub: 'Drei Begriffe – fünf Sekunden', points: 50, seconds: 5, plan: 6, questions: FIVESEC.map((q) => ({ q })) },
   ]);
 }
 export function gameState() {
@@ -160,13 +160,20 @@ export function applyGame(s, t, p, ctx, h) {
     }
     return ok();
   }
+
+  // ----- 5 Sekunden: Start am eigenen Handy, die anderen stimmen ab -----
+  if (t === 'five:go' && !host) { const f = g.five; if (!f || !ctx.pid || ctx.pid !== f.pid) return err('Du bist nicht dran'); }
+  if (t === 'five:vote') {
+    const f = g.five; if (!f || f.state !== 'vote') return err('Gerade keine Abstimmung'); if (!ctx.pid || ctx.pid === f.pid) return err('Du bist selbst dran');
+    f.votes[ctx.pid] = !!p.ok; return ok();
+  }
   // ----- Tabu: Knöpfe am Handy der erklärenden Person -----
   if ((t === 'taboo:go' || t === 'taboo:correct' || t === 'taboo:skip') && !host) {
     const tb = g.taboo; if (!tb || !ctx.pid || ctx.pid !== tb.explainer) return err('Du erklärst gerade nicht');
   }
 
   if (!t.startsWith('game:') && !t.startsWith('mil:') && !t.startsWith('taboo:') && !t.startsWith('five:') && !t.startsWith('bz:')) return null;
-  const explainer = g.taboo && ctx.pid && ctx.pid === g.taboo.explainer && ['taboo:go', 'taboo:correct', 'taboo:skip'].includes(t);
+  const explainer = (g.taboo && ctx.pid && ctx.pid === g.taboo.explainer && ['taboo:go', 'taboo:correct', 'taboo:skip'].includes(t)) || (t === 'five:go' && g.five && ctx.pid === g.five.pid);
   if (!host && !explainer) return err('Nur der Gastgeber darf das');
 
   switch (t) {
@@ -177,9 +184,10 @@ export function applyGame(s, t, p, ctx, h) {
       if (r.teams) { drawTeams(s); g.taboo = { state: 'idle', deck: shuffle(r.questions.map((_, i) => i)), idx: { A: 0, B: 0 }, team: null, explainer: null, card: -1, endsAt: 0, turnPts: 0, turns: 0, results: { A: 0, B: 0 } }; }
       else g.teams.on = false;
       if (r.type === 'millionaire') g.mil = { auto: true, state: 'intro', level: 0, qi: -1, nextAt: now + 11000, endsAt: 0, ans: {}, hits: {}, jokers: {}, hidden: [] };
+      g.aq = ['quiz', 'estimate'].includes(r.type) ? { state: 'intro', nextAt: now + 12000, n: 0 } : null; g.doneAt = 0;
       if (r.type === 'buzz') g.bz = { auto: true, state: 'intro', nextAt: now + 12000, n: 0, qi: -1, pid: null, locked: [], endsAt: 0, last: null };
       if (g.taboo) { g.taboo.auto = true; g.taboo.nextAt = now + 12000; }
-      if (r.type === 'fivesec') g.five = { order: shuffle(s.participants.map((x) => x.id)), i: -1, pid: null, qi: -1, endsAt: 0, state: 'idle', ok: null };
+      if (r.type === 'fivesec') g.five = { order: shuffle(s.participants.map((x) => x.id)), i: -1, pid: null, qi: -1, endsAt: 0, state: 'idle', ok: null, auto: true, nextAt: now + 12000, n: 0, votes: {} };
       fx('round'); return ok();
     }
     case 'game:nextq': case 'game:question': {
@@ -270,7 +278,56 @@ export function applyGame(s, t, p, ctx, h) {
 
 
     case 'game:tick': {
-      const b = g.bz, tb = g.taboo;
+      const b = g.bz, tb = g.taboo, aq = g.aq, f = g.five, R = (type, pl = {}) => applyGame(s, type, pl, { role: 'host' }, h);
+      // Ganze Spielshow automatisch: fertiges Spiel → nächstes Spiel → Siegerehrung
+      if (g.auto) {
+        if (g.state === 'final') {
+          const n = s.participants.length;
+          if (g.finalStep < n && now >= (g.finalNext || 0)) { g.finalStep++; g.finalNext = now + (g.finalStep >= n ? 0 : 3500); fx(g.finalStep >= n ? 'trophy' : 'reveal'); return ok(); }
+          return err('-');
+        }
+        const done = (g.mil && g.mil.state === 'done') || (b && b.state === 'done') || (tb && tb.state === 'done') || (aq && aq.state === 'done') || (f && f.state === 'done');
+        if (done && !g.doneAt) { g.doneAt = now; return ok(); }
+        if (done && now >= g.doneAt + 9000) {
+          if (g.round < g.rounds.length - 1) { R('game:round', { round: g.round + 1 }); return ok(); }
+          g.mil = null; g.bz = null; g.taboo = null; g.five = null; g.aq = null; R('game:final'); g.finalNext = now + 12000; return ok();
+        }
+      }
+      if (aq && ['quiz', 'estimate'].includes(round.type)) {
+        const plan = round.plan || 6;
+        if ((aq.state === 'intro' || aq.state === 'revealed') && now >= aq.nextAt) {
+          if (aq.n >= plan || R('game:nextq').ok === false) { aq.state = 'done'; return ok(); }
+          aq.n++; aq.state = 'show'; aq.nextAt = now + 6000; return ok();
+        }
+        if (aq.state === 'show' && now >= aq.nextAt) { R('game:open', { seconds: round.questions[g.q]?.free ? 45 : 30 }); aq.state = 'open'; return ok(); }
+        if (aq.state === 'open') {
+          const ans = g.answers[qKey(g)] || {}, qq = round.questions[g.q];
+          if (now >= g.endsAt || Object.keys(ans).length >= s.participants.length) {
+            let r = { ok: false };
+            if (round.type === 'quiz' && qq.players && qq.correct === undefined) { // Mehrheit entscheidet
+              const cnt = {}; Object.values(ans).forEach((a) => (cnt[a.value] = (cnt[a.value] || 0) + 1));
+              const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]; if (top) r = R('game:reveal', { correct: Number(top[0]) });
+            } else r = R('game:reveal');
+            if (!r.ok) { g.state = 'revealed'; g.endsAt = 0; }
+            aq.state = 'revealed'; aq.nextAt = now + 9000; return ok();
+          }
+        }
+        return err('-');
+      }
+      if (f?.auto && round.type === 'fivesec') {
+        const plan = Math.min(round.plan || 6, f.order.length);
+        if ((f.state === 'idle' || f.state === 'judged') && now >= (f.nextAt || 0)) {
+          if (f.n >= plan) { f.state = 'done'; fx('trophy'); return ok(); }
+          const r = R('five:next'); if (!r.ok) { f.state = 'done'; return ok(); } f.n++; f.votes = {}; return ok();
+        }
+        if (f.state === 'run' && now >= f.endsAt + 600) { f.state = 'vote'; f.voteEnds = now + 12000; f.votes = {}; return ok(); }
+        if (f.state === 'vote' && (now >= f.voteEnds || Object.keys(f.votes).length >= s.participants.length - 1)) {
+          const v = Object.values(f.votes), yes = v.filter(Boolean).length; R('five:judge', { ok: yes >= v.length - yes });
+          f.nextAt = now + 7000; return ok();
+        }
+        return err('-');
+      }
+
       if (b?.auto && round.type === 'buzz') {
         const ask = () => {
           if (b.n >= (round.plan || 6)) { b.state = 'done'; fx('trophy'); return; }
@@ -331,7 +388,7 @@ export function applyGame(s, t, p, ctx, h) {
     }
     case 'five:go': { const f = g.five; if (!f || f.state !== 'ready') return err('Erst eine Aufgabe ziehen'); f.endsAt = now + (round.seconds || 5) * 1000; f.state = 'run'; fx('countdown'); return ok(); }
     case 'five:judge': {
-      const f = g.five; if (!f || !['run', 'ready'].includes(f.state)) return err('Gerade nicht möglich');
+      const f = g.five; if (!f || !['run', 'ready', 'vote'].includes(f.state)) return err('Gerade nicht möglich');
       f.ok = !!p.ok; f.state = 'judged'; if (f.ok) { addScore(f.pid, round.points || 50, '5-Sekunden-Challenge'); fx('right'); } else fx('wrong'); return ok();
     }
   }

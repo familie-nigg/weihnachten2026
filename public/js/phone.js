@@ -60,7 +60,7 @@ export async function startPhone() {
     let lastC = null;
     function draw(c) {
       lastC = c; const it = currentItem(S); const g = S.game; const round = g.rounds[g.round];
-      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
+      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.n, g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
       if (key === lastKey) return; lastKey = key;
       const qk = g.round + ':' + g.q + ':' + g.state; if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
       const team = g.teams.on ? (g.teams.A.includes(me.id) ? g.teams.names.A : g.teams.B.includes(me.id) ? g.teams.names.B : '') : '';
@@ -163,6 +163,13 @@ export async function startPhone() {
         const myTeam = g.teams.A.includes(me.id) ? 'A' : 'B';
         return `<div class="pcard" style="text-align:center"><p style="font-size:18px">${tb.state === 'run' ? (tb.team === myTeam ? `${esc(nameOf(tb.explainer))} erklärt – <b>rate laut!</b>` : `Team ${esc(g.teams.names[tb.team])} ist dran – pass auf, dass keine verbotenen Wörter fallen!`) : (tb.state === 'ready' ? `${esc(nameOf(tb.explainer))} ist gleich dran …` : tb.state === 'done' ? 'Tabu ist vorbei!' : 'Gleich geht es weiter.')}</p></div>`;
       }
+      if (round.type === 'fivesec' && g.five?.auto) { const f = g.five; if (!f.pid || f.state === 'idle') return idle;
+        if (f.state === 'done') return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:22px">Geschafft! 🎉</p></div>`;
+        if (f.state === 'ready') return f.pid === me.id ? `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:24px">Du bist dran!</p><p>Wenn du Start drückst, erscheint die Aufgabe auf dem Fernseher – und du hast 5 Sekunden!</p><button class="buzzer" id="fvGo" style="background:radial-gradient(circle at 35% 30%,#7fe0a0,#1d7a44);font-size:26px">▶ Start</button></div>` : `<div class="pcard" style="text-align:center"><p>${esc(nameOf(f.pid))} ist gleich dran …</p></div>`;
+        if (f.state === 'run') return `<div class="pcard" style="text-align:center"><p class="serif" style="font-size:26px">${f.pid === me.id ? 'LOS! Schau auf den Fernseher!' : esc(nameOf(f.pid)) + ' legt los!'}</p></div>`;
+        if (f.state === 'vote') return f.pid === me.id ? `<div class="pcard" style="text-align:center"><p>Die anderen stimmen ab, ob es gereicht hat …</p></div>` : `<div class="pcard" style="text-align:center"><p style="font-size:18px">Hat ${esc(nameOf(f.pid))} es geschafft?</p><div style="display:flex;gap:12px"><button class="pbtn" data-fv="1" style="flex:1;font-size:40px;background:#1d7a44">👍</button><button class="pbtn" data-fv="0" style="flex:1;font-size:40px;background:#7a2a2a">👎</button></div></div>`;
+        return `<div class="pcard" style="text-align:center"><p class="serif" style="font-size:28px">${f.ok ? '✓ Geschafft!' : '✗ Nicht geschafft'}</p></div>`;
+      }
       if (round.type === 'fivesec') { const f = g.five; if (!f || !f.pid) return idle; return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:22px">${f.pid === me.id ? 'Du bist dran!' : esc(nameOf(f.pid)) + ' ist dran'}</p><p style="opacity:.7">Aufgabe und Countdown stehen auf dem Fernseher.</p></div>`; }
       const qq = round.questions[g.q];
       if (!qq || g.state === 'idle') return idle;
@@ -191,6 +198,8 @@ export async function startPhone() {
       $('#bzz') && ($('#bzz').onclick = () => { navigator.vibrate?.(150); $('#bzz').disabled = true; send('bz:buzz'); });
       if ($('#bzA')) { const go = () => { const v = $('#bzA').value.trim(); if (!v) return; $('#bzSend').disabled = true; send('bz:answer', { value: v }); }; $('#bzSend').onclick = go; $('#bzA').onkeydown = (e) => e.key === 'Enter' && go(); setTimeout(() => $('#bzA')?.focus(), 200);
         const el = $('#bzT'); const up = () => { if (!el.isConnected) return; el.textContent = Math.max(0, Math.ceil((S.game.bz.endsAt - conn.now()) / 1000)) + ' s'; setTimeout(up, 250); }; up(); }
+      $('#fvGo') && ($('#fvGo').onclick = () => { navigator.vibrate?.(60); send('five:go'); });
+      $$('[data-fv]').forEach((b) => (b.onclick = () => { $$('[data-fv]').forEach((x) => (x.disabled = true)); b.style.outline = '3px solid #fff'; send('five:vote', { ok: b.dataset.fv === '1' }); }));
       $('#tbGo') && ($('#tbGo').onclick = () => { navigator.vibrate?.(60); send('taboo:go'); });
       $('#tbOk') && ($('#tbOk').onclick = () => { navigator.vibrate?.(40); send('taboo:correct'); });
       $('#tbNo') && ($('#tbNo').onclick = () => { navigator.vibrate?.(40); send('taboo:skip'); });

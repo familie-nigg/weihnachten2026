@@ -108,7 +108,7 @@ async function localConn(role) {
   };
   c.on = (f) => { subs.add(f); f(c); return () => subs.delete(f); };
   // Automatische Spielabläufe (Millionär): läuft ohne Klicken weiter
-  setInterval(() => { const g = read().game; if (g?.mil?.auto && g.mil.state !== 'done') c.send('mil:tick'); if ((g?.bz?.auto && g.bz.state !== 'done') || (g?.taboo?.auto && g.taboo.state !== 'done')) c.send('game:tick'); }, 500);
+  setInterval(() => { const g = read().game; if (g?.mil?.auto && g.mil.state !== 'done') c.send('mil:tick'); if (g?.auto || (g?.bz?.auto && g.bz.state !== 'done') || (g?.taboo?.auto && g.taboo.state !== 'done')) c.send('game:tick'); }, 500);
   c.upload = async (file) => { const id = 'idb:' + Date.now() + '-' + file.name; await idbPut(id, file); return id; };
   c.close = () => bc?.close();
   // Auf der Webseite ohne Laptop-Server: Regie verteilt alles über Supabase an Handys und Fernseher

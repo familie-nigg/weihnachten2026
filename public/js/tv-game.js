@@ -8,7 +8,7 @@ export function gameKey(S, now) {
   const g = S.game, m = g.mil, tb = g.taboo, f = g.five;
   return [g.round, g.q, g.state, g.finalStep, g.teams.on, g.teams.A.join(), g.state === 'revealed' ? JSON.stringify(g.answers) : '',
     m ? [m.pid, m.qi, m.state, m.level, m.auto ? '' : '', m.choice, m.hidden.join(), m.level, JSON.stringify(m.jokers), m.poll ? (now < m.poll.endsAt ? 'open' : 'done') : ''].join(',') : '',
-    tb ? [tb.state, tb.team, tb.explainer, tb.turns, tb.turnPts].join(',') : '', f ? [f.pid, f.qi, f.state, f.ok].join(',') : '',
+    tb ? [tb.state, tb.team, tb.explainer, tb.turns, tb.turnPts].join(',') : '', f ? [f.pid, f.qi, f.state, f.ok, f.n].join(',') : '', g.aq ? g.aq.state : '',
     g.bz ? [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev].join(',') : ''].join(':');
 }
 
@@ -153,15 +153,23 @@ export function renderGame(c) {
 
   // ---------- 5-Sekunden-Challenge ----------
   if (round.type === 'fivesec') {
-    const f = g.five, q = round.questions[f.qi] || {};
+    const f = g.five, q = round.questions[f.qi] || {}, ev = c.S.evening.itemStartedAt;
+    if (f.state === 'done') { c.voice('five_done', 'fd:' + ev, 'Das war die 5-Sekunden-Challenge!'); L.innerHTML = `<div class="center"><div class="kicker">5-Sekunden-Challenge</div><h1 class="title-xl gold" style="margin:1.5vh 0">Geschafft!</h1><div class="sub">Gleich geht es weiter …</div></div>`; return; }
+    if (f.state === 'ready') { c.voice('five_ready', 'fr:' + f.n + ':' + ev, nameOf(f.pid) + ', du bist dran!', { name: nameOf(f.pid) }); L.innerHTML = `<div class="center"><div class="kicker">5-Sekunden-Challenge · ${f.n} von ${Math.min(round.plan || 6, f.order.length)}</div><h1 class="title-xl gold" style="margin:1vh 0">${esc(nameOf(f.pid))}</h1><div class="sub">Drück auf deinem Handy auf <b class="gold">▶ Start</b> – dann erscheint die Aufgabe und du hast 5 Sekunden!</div></div>`; return; }
+    if (f.state === 'vote') { c.voice('five_vote', 'fv:' + f.n + ':' + ev, 'Hat es gereicht? Stimmt ab!'); }
+    if (f.state === 'judged') c.voice(f.ok ? 'five_ok' : 'five_no', 'fj:' + f.n + ':' + ev, f.ok ? 'Geschafft!' : 'Leider nicht geschafft!');
     L.innerHTML = `<div class="center"><div class="kicker fade-up">5-Sekunden-Challenge</div><h1 class="title-l gold fade-up" style="margin:1vh 0">${esc(nameOf(f.pid))}</h1>
-      <div class="glass q-card fade-up"><div class="q" style="font-size:5.5vh">${esc(q.q || '')}</div></div>
-      <div class="giant ${f.state === 'judged' ? (f.ok ? 'ok' : 'no') : ''}" id="tm">${f.state === 'judged' ? (f.ok ? '✓' : '✗') : '5'}</div></div>`;
+      <div class="glass q-card fade-up"><div class="q" style="font-size:5.5vh">${esc(q.q || '')}</div></div>${f.state === 'vote' ? `<div class="sub" style="margin-top:2vh">👍 oder 👎 – hat es gereicht? Stimmt am Handy ab!</div>` : ''}
+      ${f.state === 'vote' ? '' : `<div class="giant ${f.state === 'judged' ? (f.ok ? 'ok' : 'no') : ''}" id="tm">${f.state === 'judged' ? (f.ok ? '✓' : '✗') : '5'}</div>`}</div>`;
     if (f.state === 'run') { let last = -1; tick(() => { const el = L.querySelector('#tm'); if (!el || c.S.game.five.state !== 'run') return; const ms = f.endsAt - now(); const s = Math.max(0, Math.ceil(ms / 1000)); el.textContent = s ? s : 'STOPP'; el.classList.add('hot'); if (s !== last) { chime(s ? 'tick' : 'buzz'); last = s; } }, 100); }
     return;
   }
 
   // ---------- Quiz / Bibel / Familie / Schätzen ----------
+  if (g.aq) { const ev = c.S.evening.itemStartedAt, kq = g.round + ':' + g.q + ':' + ev;
+    if (g.aq.state === 'done') { c.voice('aq_done', 'aqd:' + g.round + ':' + ev, 'Spiel geschafft!'); L.innerHTML = `<div class="center"><div class="kicker">${esc(round.title)}</div><h1 class="title-xl gold" style="margin:1.5vh 0">Geschafft!</h1><div class="sub">Gleich kommt das nächste Spiel …</div></div>`; return; }
+    if (g.aq.state === 'open') c.voice('aq_open', 'aqo:' + kq, 'Ihr habt dreissig Sekunden!');
+    if (g.aq.state === 'revealed') c.voice('aq_reveal', 'aqr:' + kq, 'Und hier ist die Auflösung!'); }
   const q = round.questions[g.q]; if (!q) { L.innerHTML = ''; return; }
   const ans = g.answers[g.round + ':' + g.q] || {}; const rev = g.state === 'revealed';
   let body = '';

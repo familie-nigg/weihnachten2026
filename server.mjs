@@ -131,7 +131,7 @@ let bcTimer = null;
 function broadcast() { if (bcTimer) return; bcTimer = setTimeout(() => { bcTimer = null; for (const c of clients) send(c); }, 15); }
 setInterval(() => { for (const c of clients) c.res.write(`: ping ${Date.now()}\n\n`); }, 15000);
 // Automatische Spielabläufe (Millionär)
-setInterval(() => { const g = state.game; for (const [on, type] of [[g?.mil?.auto && g.mil.state !== 'done', 'mil:tick'], [(g?.bz?.auto && g.bz.state !== 'done') || (g?.taboo?.auto && g.taboo.state !== 'done'), 'game:tick']]) { if (!on) continue; const r = apply(state, { type }, { role: 'host', now: Date.now() }); if (r.ok) { save(); broadcast(); } } }, 500);
+setInterval(() => { const g = state.game; for (const [on, type] of [[g?.mil?.auto && g.mil.state !== 'done', 'mil:tick'], [g?.auto || (g?.bz?.auto && g.bz.state !== 'done') || (g?.taboo?.auto && g.taboo.state !== 'done'), 'game:tick']]) { if (!on) continue; const r = apply(state, { type }, { role: 'host', now: Date.now() }); if (r.ok) { save(); broadcast(); } } }, 500);
 
 // ---------- Medienprüfung ----------
 function listMedia(dir = MEDIA, base = '') {
