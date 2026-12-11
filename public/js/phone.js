@@ -119,6 +119,7 @@ export async function startPhone() {
           if (m.state === 'intro') return card('Wer wird Weihnachtsmillionär?', 'Alle spielen mit! Gleich kommt Frage 1 von 10.');
           if (m.state === 'done') return card('Geschafft! 🎉', `Du hattest ${m.myHits || 0} von 10 Fragen richtig.`);
           const head = `<p style="opacity:.7;margin:0">Frage ${m.level + 1} von 10</p>`;
+          if (m.state === 'reading') return `<div class="pcard">${head}<p style="font-size:18px">${esc(q.q || '')}</p><p style="text-align:center;opacity:.75">🎙️ Hör gut zu – gleich kannst du antworten!</p></div>`;
           if (m.state === 'open') {
             if (m.mine !== undefined) return `<div class="pcard" style="text-align:center">${head}<p class="serif gold" style="font-size:22px">Eingeloggt: ${'ABCD'[m.mine]}</p><p style="opacity:.7">Warte auf die Auflösung …</p></div>`;
             return `<div class="pcard">${head}<p style="font-size:18px">${esc(q.q || '')}</p>${(q.options || []).map((o, i) => `<button class="pbtn" data-mila="${i}"><b style="margin-right:10px">${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}<div class="big-score" id="ptmM" style="font-size:30px"></div></div>`;

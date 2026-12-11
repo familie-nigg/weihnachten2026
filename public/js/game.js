@@ -3,7 +3,7 @@ import { FAMILY_QUIZ, MILLIONAIRE, MIL_LADDER, MIL_SAFE, ESTIMATES, TABOO, BIBLE
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const MIL_SECONDS = 35; // inkl. Vorlesen der Frage
+const MIL_SECONDS = 30; // Antwortzeit, startet erst nach dem Vorlesen
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 export function gameRounds() {
@@ -73,6 +73,10 @@ export function applyGame(s, t, p, ctx, h) {
     if (g.state !== 'open' || round.type !== 'buzzer') return err('Buzzer nicht aktiv');
     if (g.buzz.find((b) => b.pid === ctx.pid)) return err('Schon gebuzzert');
     g.buzz.push({ pid: ctx.pid, at: now }); if (g.buzz.length === 1) fx('buzz'); return ok();
+  }
+  if (t === 'tv:milread') { // Fernseher: Frage fertig vorgelesen → jetzt 30 s antworten
+    if (ctx.role !== 'tv' && !host) return err('-'); const m = g.mil; if (!m?.auto || m.state !== 'reading' || p.qi !== m.qi) return err('-');
+    m.state = 'open'; m.endsAt = now + MIL_SECONDS * 1000; fx('countdown'); return ok();
   }
   // Millionär: Antwort / Joker / Aussteigen durch den Kandidaten
   if (t === 'mil:answer' || t === 'mil:joker' || t === 'mil:stop' || t === 'mil:vote') {
@@ -161,9 +165,10 @@ export function applyGame(s, t, p, ctx, h) {
       const ask = (level) => {
         let qi = nextUnused(g, round, (x) => x.level === level + 1); if (qi < 0) qi = nextUnused(g, round, (x) => x.level >= level + 1); if (qi < 0) qi = nextUnused(g, round);
         if (qi < 0) { m.state = 'done'; return; }
-        markUsed(g, qi); Object.assign(m, { level, qi, state: 'open', endsAt: now + MIL_SECONDS * 1000, ans: {}, nextAt: 0 }); fx('countdown');
+        markUsed(g, qi); Object.assign(m, { level, qi, state: 'reading', readAt: now, endsAt: 0, ans: {}, nextAt: 0 });
       };
       if (m.state === 'intro' && now >= m.nextAt) { ask(0); return ok(); }
+      if (m.state === 'reading' && now >= m.readAt + 30000) { m.state = 'open'; m.endsAt = now + MIL_SECONDS * 1000; fx('countdown'); return ok(); } // Sicherheitsnetz, falls der Fernseher nichts meldet
       if (m.state === 'open' && (now >= m.endsAt || Object.keys(m.ans).length >= s.participants.length)) {
         const qq = round.questions[m.qi]; const pts = round.ladder[m.level] || 50;
         Object.entries(m.ans).forEach(([pid, v]) => { if (v === qq.correct) { m.hits[pid] = (m.hits[pid] || 0) + 1; addScore(pid, pts, 'Millionär: richtige Antwort'); } });
@@ -175,7 +180,7 @@ export function applyGame(s, t, p, ctx, h) {
       }
       return err('-');
     }
-    case 'mil:skip': { const m = g.mil; if (!m?.auto) return err('-'); if (m.state === 'open') m.endsAt = now; else m.nextAt = now; return ok(); }
+    case 'mil:skip': { const m = g.mil; if (!m?.auto) return err('-'); if (m.state === 'reading') { m.state = 'open'; m.endsAt = now + MIL_SECONDS * 1000; } else if (m.state === 'open') m.endsAt = now; else m.nextAt = now; return ok(); }
     case 'mil:start': {
       if (round.type !== 'millionaire') return err('Erst das Spiel «Millionär» wählen');
       let pid = p.pid;

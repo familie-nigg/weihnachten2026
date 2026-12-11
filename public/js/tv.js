@@ -2,6 +2,7 @@
 import { Stage } from './fx.js';
 import { MusicPlayer, unlockAudio, introScore, speak, chime, setChannels, ambience } from './audio.js';
 import { mediaUrl, mediaExists } from './net.js';
+import * as D from './defaults.js';
 import { $, esc, letters, pad, fmt, zurichDate, SCENE_FOR, TYPE_LABEL, joinUrl, TROPHY_SVG } from './ui.js';
 import { qrSVG } from './qr.js';
 import { currentItem, giftName } from './engine.js';
@@ -361,7 +362,7 @@ export async function startTV(conn, { home = false } = {}) {
     if (c === 'seek') songAudio.currentTime = Math.max(0, songAudio.currentTime + (S.song.arg || 0));
     if (c === 'restart') songAudio.currentTime = 0;
     if (c === 'seekTo') songAudio.currentTime = S.song.arg || 0;
-    if (S.song.playing && S.evening.phase !== 'paused') { if (c === 'load') setTimeout(() => songAudio?.play().catch(() => {}), 4500); else songAudio.play().catch(() => {}); } else songAudio.pause();
+    if (S.song.playing && S.evening.phase !== 'paused') { if (c === 'load') { const a = songAudio; setTimeout(() => modQ.then(() => setTimeout(() => { if (a === songAudio && S.song.playing) a.play().catch(() => {}); }, 5000)), 3200); } else songAudio.play().catch(() => {}); } else songAudio.pause();
   }
 
   // ---------- Buch ----------
@@ -453,15 +454,16 @@ export async function startTV(conn, { home = false } = {}) {
   const uiStore = {}; const spoken = new Set(); let modQ = Promise.resolve(); // Ansagen nacheinander, nie übereinander
   // Moderator: clip = Anlass (z. B. «item_gameshow», «gift», «finale»), uniq verhindert Wiederholungen
   function voice(clipKey, uniq, text, vars = {}) {
-    if (!unlocked || spoken.has(uniq) || S.moderator?.enabled === false) return; spoken.add(uniq);
+    if (spoken.has(uniq)) return; const end = () => { const f = vars.onend; vars.onend = null; f?.(); };
+    if (!unlocked || S.moderator?.enabled === false) { setTimeout(end, 4000); return; } spoken.add(uniq);
     if (!clipKey.startsWith('item_') && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
     let clip = vars.name ? S.moderator?.clips?.[clipKey + ':' + vars.name] : S.moderator?.clips?.[clipKey];
     // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
-    if (!clip && !custom) clip = '/media/voice/mod/' + (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_') + '.mp3';
+    if (!clip && !custom) { const mk = (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_'); clip = '/media/voice/mod/' + mk + '.mp3'; if (D.MOD_TEXTS?.[mk]) text = D.MOD_TEXTS[mk]; }
     if (clip) {
-      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) return S.settings.tts ? say(text) : null; modQ = modQ.then(() => new Promise((done) => { const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; const fin = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); setTimeout(done, 500); }; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
+      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, 4000); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; const fin = () => { music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {

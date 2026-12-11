@@ -191,7 +191,7 @@ export function startHost(conn) {
       }
       if (round.type === 'millionaire') {
         const m = g.mil; const q = m && round.questions[m.qi];
-        if (m?.auto) h += `<p><b>Läuft automatisch:</b> alle spielen mit, 10 Fragen à 25 Sekunden. ${({ intro: 'Startet gleich …', open: `Frage ${m.level + 1} – ${m.count ?? Object.keys(m.ans || {}).length} von ${S.participants.length} haben geantwortet`, revealed: `Frage ${m.level + 1} aufgelöst`, done: 'Fertig – alle 10 Fragen gespielt.' })[m.state]}</p>
+        if (m?.auto) h += `<p><b>Läuft automatisch:</b> alle spielen mit, 10 Fragen à 25 Sekunden. ${({ intro: 'Startet gleich …', reading: `Frage ${m.level + 1} wird vorgelesen …`, open: `Frage ${m.level + 1} – ${m.count ?? Object.keys(m.ans || {}).length} von ${S.participants.length} haben geantwortet`, revealed: `Frage ${m.level + 1} aufgelöst`, done: 'Fertig – alle 10 Fragen gespielt.' })[m.state]}</p>
             ${q && m.state !== 'done' ? `<p style="font-size:16px">${esc(q.q || '')}</p><p class="muted">Richtig: ${sol(esc(q.options?.[q.correct] || ''))}</p>` : ''}
             <div class="row">${m.state !== 'done' ? B('⏭ Sofort weiter', 'mil:skip', undefined, 'gold') : ''}${B('↺ Millionär neu starten', 'game:round', { round: g.round })}</div>`;
         else if (!m) h += `<p>Wähle einen Kandidaten. Jede Person kommt höchstens einmal dran (${g.milDone.length} gespielt).</p><div class="row">${B('🎲 Zufälliger Kandidat', 'mil:start', { pid: 'random' }, 'gold')}${S.participants.map((p) => B(esc(p.name) + (g.milDone.includes(p.id) ? ' ✓' : ''), 'mil:start', { pid: p.id }, 'sm')).join('')}</div>`;

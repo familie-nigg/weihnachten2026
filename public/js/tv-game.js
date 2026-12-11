@@ -72,14 +72,14 @@ export function renderGame(c) {
         return;
       }
       const rev = m.state === 'revealed';
-      if (!rev) c.voice('milq_' + m.qi, 'milq:' + m.qi + ':' + m.level + ':' + c.S.evening.itemStartedAt, q.q || '');
+      if (m.state === 'reading') { const qi = m.qi; c.voice('milq_' + qi, 'milq:' + qi + ':' + m.level + ':' + c.S.evening.itemStartedAt, q.q || '', { onend: () => setTimeout(() => c.send('tv:milread', { qi }), 400) }); }
       L.innerHTML = `<div class="mil">
         <div class="mil-main"><div class="kicker fade-up">Frage ${m.level + 1} von 10</div>
           <div class="mil-q glass fade-up">${esc(q.q || '')}</div>
           <div class="mil-opts">${(q.options || []).map((o, i) => `<div class="mo ${rev ? (i === q.correct ? 'right' : 'gone') : ''}"><b>${'ABCD'[i]}:</b> ${esc(o)}</div>`).join('')}</div>
-          <div class="row" style="justify-content:center;gap:4vh;margin-top:3vh">${rev ? `<div class="sub fade-up">Richtig ist <b class="gold">${'ABCD'[q.correct]}</b> – schau auf dein Handy!</div>` : `<div class="timer" id="tm"></div><div id="ac" style="font-size:2.2vh;opacity:.75"></div>`}</div></div>
+          <div class="row" style="justify-content:center;gap:4vh;margin-top:3vh">${rev ? `<div class="sub fade-up">Richtig ist <b class="gold">${'ABCD'[q.correct]}</b> – schau auf dein Handy!</div>` : m.state === 'reading' ? `<div class="sub">🎙️ Hört gut zu … gleich könnt ihr antworten</div>` : `<div class="timer" id="tm"></div><div id="ac" style="font-size:2.2vh;opacity:.75"></div>`}</div></div>
         <div class="ladder glass">${ladder}</div></div>`;
-      if (!rev) { let last = -1; tick(() => { const tm = L.querySelector('#tm'), ac = L.querySelector('#ac'); if (!tm) return; const M = c.S.game.mil; const sec = Math.max(0, Math.ceil((M.endsAt - now()) / 1000)); tm.textContent = sec; tm.style.setProperty('--pct', Math.max(0, Math.min(100, (M.endsAt - now()) / 250))); if (sec !== last && sec <= 5 && sec > 0) chime('tick'); last = sec; if (ac) ac.textContent = `${M.count ?? 0} von ${S.participants.length} haben geantwortet`; }, 200); }
+      if (m.state === 'open') { let last = -1; tick(() => { const tm = L.querySelector('#tm'), ac = L.querySelector('#ac'); if (!tm) return; const M = c.S.game.mil; const sec = Math.max(0, Math.ceil((M.endsAt - now()) / 1000)); tm.textContent = sec; tm.style.setProperty('--pct', Math.max(0, Math.min(100, (M.endsAt - now()) / 300))); if (sec !== last && sec <= 5 && sec > 0) chime('tick'); last = sec; if (ac) ac.textContent = `${M.count ?? 0} von ${S.participants.length} haben geantwortet`; }, 200); }
       return;
     }
     const pollDone = m.poll && now() >= m.poll.endsAt; const votes = m.poll && pollDone ? Object.values(m.poll.votes || {}) : [];
