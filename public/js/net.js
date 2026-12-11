@@ -144,7 +144,7 @@ export async function mediaUrl(src) {
   const u = URL.createObjectURL(b); urlCache.set(src, u); return u;
 }
 // Frei lizenzierte Musik und Lieder liegen direkt auf der Webseite (public/media), alles Private kommt per Medienordner
-const PUBLIC_MEDIA = /^(music|songs|voice\/mod)\//;
+const PUBLIC_MEDIA = /^(music|songs|voice\/mod|bg)\//;
 export async function importMediaFiles(files, onProgress = () => {}) {
   let n = 0, bytes = 0; const list = [...files].filter((f) => /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|vtt|jpg|jpeg|png|webp)$/i.test(f.name) && !/film-raw|\/raw\/|_sample_|_cand_/.test(f.webkitRelativePath || f.name));
   for (const f of list) {

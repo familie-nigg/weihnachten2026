@@ -248,7 +248,7 @@ export async function startTV(conn, { home = false } = {}) {
       <h1 class="title-xl gold reveal-letters" style="margin-top:2vh;max-width:90vw">${letters(it.title, 1, 0.05)}</h1>
       <div class="ornament fade-in" style="animation-delay:2.2s"></div>
       <div class="sub fade-up" style="animation-delay:2.6s">${esc(it.subtitle)}</div></div>`;
-    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`), 2600); } }
+    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'fondue', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book', 'songs', 'prayer'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`), 2600); } }
     const left = S.evening.announceUntil - conn.now(); setTimeout(() => render(), Math.max(200, left + 50));
     if (canCtl) { L.querySelector('.announce')?.addEventListener('click', () => send('item:live')); L.querySelector('.announce')?.insertAdjacentHTML('beforeend', '<div class="fade-in" style="position:absolute;bottom:4vh;left:0;right:0;text-align:center;opacity:.55;font-size:1.6vh;letter-spacing:.2em">KLICKEN ZUM ÜBERSPRINGEN</div>'); }
   }
@@ -448,18 +448,18 @@ export async function startTV(conn, { home = false } = {}) {
   }
 
   // ---------- Spielshow, Escape-Room, Missionen, Bescherung (eigene Module) ----------
-  const uiStore = {}; const spoken = new Set();
+  const uiStore = {}; const spoken = new Set(); let modQ = Promise.resolve(); // Ansagen nacheinander, nie übereinander
   // Moderator: clip = Anlass (z. B. «item_gameshow», «gift», «finale»), uniq verhindert Wiederholungen
   function voice(clipKey, uniq, text, vars = {}) {
     if (!unlocked || spoken.has(uniq) || S.moderator?.enabled === false) return; spoken.add(uniq);
-    if (['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
+    if (!clipKey.startsWith('item_') && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
     let clip = vars.name ? S.moderator?.clips?.[clipKey + ':' + vars.name] : S.moderator?.clips?.[clipKey];
     // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
     if (!clip && !custom) clip = '/media/voice/mod/' + (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_') + '.mp3';
     if (clip) {
-      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) return S.settings.tts ? say(text) : null; const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; a.onended = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); }; a.play().catch(() => S.settings.tts && say(text)); });
+      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) return S.settings.tts ? say(text) : null; modQ = modQ.then(() => new Promise((done) => { const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); SUB.innerHTML = `<div class="subtitle-bar fade-up">${esc(text)}</div>`; const fin = () => { music.setDuck(1); setTimeout(() => (SUB.innerHTML = ''), 1200); setTimeout(done, 500); }; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {

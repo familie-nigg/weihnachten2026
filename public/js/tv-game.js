@@ -32,6 +32,7 @@ export function renderGame(c) {
     rank.forEach((r) => { r.place = 1 + rank.filter((x) => x.pts > r.pts).length; });
     const n = rank.length, step = g.finalStep ?? n; const shown = rank.slice(Math.max(0, n - step));
     if (step < n) {
+      c.voice('final_intro', 'final:' + c.S.evening.itemStartedAt, 'Trommelwirbel, bitte! Es ist Zeit für die Siegerehrung.');
       L.innerHTML = `<div class="center"><div class="kicker fade-up">Siegerehrung</div><h1 class="title-l gold fade-up" style="margin:1vh 0 4vh">Die Rangliste</h1>
         <div class="ranklist">${rank.map((r, i) => { const vis = shown.includes(r); return `<div class="glass rk ${vis ? 'in' : ''}" style="--d:${i}"><b>${vis ? r.place + '.' : '?'}</b><span>${vis ? esc(r.name) : '• • •'}</span><em>${vis ? r.pts : ''}</em></div>`; }).join('')}</div></div>`;
       return;
@@ -39,6 +40,7 @@ export function renderGame(c) {
     const pod = [rank[1], rank[0], rank[2]].filter(Boolean);
     const tr = g.taboo?.results; const teamLine = tr && (tr.A || tr.B) ? `<div class="sub fade-up" style="animation-delay:3s">Tabu-Teamwertung: ${esc(g.teams.names.A)} ${tr.A} · ${esc(g.teams.names.B)} ${tr.B}</div>` : '';
     const winners = rank.filter((r) => r.place === 1).map((r) => r.name).join(' & ');
+    { const w1 = rank.filter((r) => r.place === 1); c.voice('final_winner', 'winner:' + c.S.evening.itemStartedAt, 'Und die goldene Trophäe geht an … ' + winners + '!', w1.length === 1 ? { name: w1[0].name } : {}); }
     L.innerHTML = `<div class="center final-show"><div class="kicker fade-up">Sieger der Spielshow ${esc(S.settings.title.match(/\d{4}/)?.[0] || '')}</div>
       <h1 class="title-xl gold reveal-letters" style="margin:1vh 0 1vh">${letters(winners, 0.4, 0.08)}</h1>${TROPHY_SVG}
       <div class="podium">${pod.map((r) => `<div class="pod p${r.place}" style="--c:${r.color}"><div class="pn">${esc(r.name)}</div><div class="pp">${r.pts} Punkte</div><div class="block"><span>${r.place}</span></div></div>`).join('')}</div>${teamLine}</div>`;
@@ -49,6 +51,7 @@ export function renderGame(c) {
   const showIntro = !round || (g.state === 'idle' && !g.mil && !(g.taboo && g.taboo.state !== 'idle') && !(g.five && g.five.state !== 'idle'));
   if (showIntro) {
     stage.set('stage');
+    if (round && g.state === 'idle') c.voice('round_' + round.id, 'round:' + g.round + ':' + c.S.evening.itemStartedAt, round.title);
     const teams = g.teams.on ? `<div class="teams fade-up" style="animation-delay:1.2s">${['A', 'B'].map((t) => `<div class="glass team t${t}"><b>${esc(g.teams.names[t])}</b><span>${g.teams[t].map((p) => esc(nameOf(p))).join(' · ')}</span></div>`).join('<div class="vs">VS</div>')}</div>` : '';
     L.innerHTML = `<div class="center">${round ? `<div class="kicker fade-up">Spiel ${g.round + 1} von ${g.rounds.length}</div><h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0 1vh;--len:${round.title.length}">${letters(round.title, 0.3, 0.05)}</h1><div class="sub fade-up" style="animation-delay:1s;margin-bottom:4vh">${esc(round.sub || '')}</div>` : ''}${teams}${scoreboard(S, nameOf)}
       <div class="gamesbar">${g.rounds.map((r, i) => `<span class="${i === g.round ? 'on' : i < g.round ? 'done' : ''}">${i + 1}. ${esc(r.title)}</span>`).join('')}</div></div>`;
@@ -61,6 +64,7 @@ export function renderGame(c) {
     if (m.auto) {
       const ladder = round.ladder.map((pts, i) => `<div class="lv ${i === m.level && m.state !== 'done' && m.state !== 'intro' ? 'cur' : ''} ${i < m.level || m.state === 'done' ? 'done' : ''} ${round.safe.includes(i) ? 'safe' : ''}"><b>${i + 1}</b><span>Frage ${i + 1}</span></div>`).reverse().join('');
       if (m.state === 'intro' || m.state === 'done') {
+        c.voice(m.state === 'intro' ? 'round_mil' : 'mil_done', 'mil:' + m.state + ':' + c.S.evening.itemStartedAt, m.state === 'intro' ? 'Wer wird Weihnachtsmillionär?' : 'Alle zehn Fragen geschafft!');
         L.innerHTML = `<div class="center"><div class="kicker fade-up">${m.state === 'intro' ? 'Alle spielen mit – am Handy antworten' : 'Alle zehn Fragen gespielt'}</div>
           <h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0;--len:28">${letters(m.state === 'intro' ? 'Wer wird Weihnachtsmillionär?' : 'Geschafft!', 0.3, 0.05)}</h1>
           <div class="sub fade-up" style="animation-delay:1s">${m.state === 'intro' ? '10 Fragen · 25 Sekunden pro Frage · ob du richtig lagst, siehst du auf deinem Handy' : 'Wer wie viele Punkte hat, bleibt geheim – bis zur Siegerehrung.'}</div></div>`;
