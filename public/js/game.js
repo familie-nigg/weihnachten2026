@@ -10,7 +10,7 @@ export function gameRounds() {
   return clone([
     { id: 'family', type: 'quiz', title: 'Persönliches Familienquiz', sub: 'Wie gut kennt ihr euch wirklich?', points: 100, plan: 6, questions: FAMILY_QUIZ },
     { id: 'mil', type: 'millionaire', title: 'Wer wird Weihnachtsmillionär?', sub: 'Zehn Stufen bis zur Krone', ladder: MIL_LADDER, safe: MIL_SAFE, plan: 2, questions: MILLIONAIRE },
-    { id: 'est', type: 'estimate', title: 'Die grosse Schätz-Challenge', sub: 'Wer liegt am nächsten?', places: [150, 100, 50], plan: 6, questions: ESTIMATES },
+    { id: 'est', type: 'estimate', title: 'Die grosse Schätz-Challenge', sub: 'Wer liegt am nächsten?', places: [150, 100, 50], plan: 7, questions: ESTIMATES },
     { id: 'taboo', type: 'taboo', title: 'Weihnachts-Tabu', sub: 'Erklären ohne verbotene Wörter', points: 25, seconds: 60, teams: true, plan: 4, questions: TABOO },
     { id: 'bible', type: 'buzz', title: 'Buzzer-Bibelquiz', sub: 'Wer zuerst drückt, muss antworten', points: 100, minus: 50, plan: 6, questions: BIBLE },
     { id: 'five', type: 'fivesec', title: 'Die 5-Sekunden-Challenge', sub: 'Drei Begriffe – fünf Sekunden', points: 50, seconds: 5, plan: 6, questions: FIVESEC.map((q) => ({ q })) },
