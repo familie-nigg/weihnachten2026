@@ -7,7 +7,7 @@ const fmtNum = (n) => (typeof n === 'number' ? n.toLocaleString('de-CH') : esc(n
 export function gameKey(S, now) {
   const g = S.game, m = g.mil, tb = g.taboo, f = g.five;
   return [g.round, g.q, g.state, g.finalStep, g.teams.on, g.teams.A.join(), g.state === 'revealed' ? JSON.stringify(g.answers) : '',
-    m ? [m.pid, m.qi, m.state, m.choice, m.hidden.join(), m.level, JSON.stringify(m.jokers), m.poll ? (now < m.poll.endsAt ? 'open' : 'done') : ''].join(',') : '',
+    m ? [m.pid, m.qi, m.state, m.level, m.auto ? '' : '', m.choice, m.hidden.join(), m.level, JSON.stringify(m.jokers), m.poll ? (now < m.poll.endsAt ? 'open' : 'done') : ''].join(',') : '',
     tb ? [tb.state, tb.team, tb.explainer, tb.turns, tb.turnPts].join(',') : '', f ? [f.pid, f.qi, f.state, f.ok].join(',') : ''].join(':');
 }
 
@@ -58,6 +58,24 @@ export function renderGame(c) {
   // ---------- Wer wird Weihnachtsmillionär? ----------
   if (round.type === 'millionaire') {
     const m = g.mil; const q = round.questions[m.qi] || {}; stage.set('stage', { spot: 1 });
+    if (m.auto) {
+      const ladder = round.ladder.map((pts, i) => `<div class="lv ${i === m.level && m.state !== 'done' && m.state !== 'intro' ? 'cur' : ''} ${i < m.level || m.state === 'done' ? 'done' : ''} ${round.safe.includes(i) ? 'safe' : ''}"><b>${i + 1}</b><span>Frage ${i + 1}</span></div>`).reverse().join('');
+      if (m.state === 'intro' || m.state === 'done') {
+        L.innerHTML = `<div class="center"><div class="kicker fade-up">${m.state === 'intro' ? 'Alle spielen mit – am Handy antworten' : 'Alle zehn Fragen gespielt'}</div>
+          <h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0;--len:28">${letters(m.state === 'intro' ? 'Wer wird Weihnachtsmillionär?' : 'Geschafft!', 0.3, 0.05)}</h1>
+          <div class="sub fade-up" style="animation-delay:1s">${m.state === 'intro' ? '10 Fragen · 25 Sekunden pro Frage · ob du richtig lagst, siehst du auf deinem Handy' : 'Wer wie viele Punkte hat, bleibt geheim – bis zur Siegerehrung.'}</div></div>`;
+        return;
+      }
+      const rev = m.state === 'revealed';
+      L.innerHTML = `<div class="mil">
+        <div class="mil-main"><div class="kicker fade-up">Frage ${m.level + 1} von 10</div>
+          <div class="mil-q glass fade-up">${esc(q.q || '')}</div>
+          <div class="mil-opts">${(q.options || []).map((o, i) => `<div class="mo ${rev ? (i === q.correct ? 'right' : 'gone') : ''}"><b>${'ABCD'[i]}:</b> ${esc(o)}</div>`).join('')}</div>
+          <div class="row" style="justify-content:center;gap:4vh;margin-top:3vh">${rev ? `<div class="sub fade-up">Richtig ist <b class="gold">${'ABCD'[q.correct]}</b> – schau auf dein Handy!</div>` : `<div class="timer" id="tm"></div><div id="ac" style="font-size:2.2vh;opacity:.75"></div>`}</div></div>
+        <div class="ladder glass">${ladder}</div></div>`;
+      if (!rev) { let last = -1; tick(() => { const tm = L.querySelector('#tm'), ac = L.querySelector('#ac'); if (!tm) return; const M = c.S.game.mil; const sec = Math.max(0, Math.ceil((M.endsAt - now()) / 1000)); tm.textContent = sec; tm.style.setProperty('--pct', Math.max(0, Math.min(100, (M.endsAt - now()) / 250))); if (sec !== last && sec <= 5 && sec > 0) chime('tick'); last = sec; if (ac) ac.textContent = `${M.count ?? 0} von ${S.participants.length} haben geantwortet`; }, 200); }
+      return;
+    }
     const pollDone = m.poll && now() >= m.poll.endsAt; const votes = m.poll && pollDone ? Object.values(m.poll.votes || {}) : [];
     const pct = [0, 1, 2, 3].map((i) => votes.length ? Math.round(100 * votes.filter((v) => v === i).length / votes.length) : 0);
     const cls = (i) => { if (m.hidden.includes(i)) return 'gone'; const revealed = ['right', 'wrong', 'won'].includes(m.state); if (revealed && i === q.correct) return 'right'; if (revealed && i === m.choice) return 'wrong'; if (m.choice === i) return 'locked'; return ''; };

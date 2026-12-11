@@ -114,6 +114,21 @@ export async function startPhone() {
       if (!round) return idle;
       if (round.type === 'millionaire') {
         const m = g.mil; if (!m) return idle; const q = round.questions[m.qi] || {};
+        if (m.auto) {
+          const card = (t, sub, cls = '') => `<div class="pcard" style="text-align:center"><p class="serif gold ${cls}" style="font-size:24px;margin:6px 0">${t}</p><p style="opacity:.75">${sub}</p></div>`;
+          if (m.state === 'intro') return card('Wer wird Weihnachtsmillionär?', 'Alle spielen mit! Gleich kommt Frage 1 von 10.');
+          if (m.state === 'done') return card('Geschafft! 🎉', `Du hattest ${m.myHits || 0} von 10 Fragen richtig.`);
+          const head = `<p style="opacity:.7;margin:0">Frage ${m.level + 1} von 10</p>`;
+          if (m.state === 'open') {
+            if (m.mine !== undefined) return `<div class="pcard" style="text-align:center">${head}<p class="serif gold" style="font-size:22px">Eingeloggt: ${'ABCD'[m.mine]}</p><p style="opacity:.7">Warte auf die Auflösung …</p></div>`;
+            return `<div class="pcard">${head}<p style="font-size:18px">${esc(q.q || '')}</p>${(q.options || []).map((o, i) => `<button class="pbtn" data-mila="${i}"><b style="margin-right:10px">${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}<div class="big-score" id="ptmM" style="font-size:30px"></div></div>`;
+          }
+          const right = m.mine !== undefined && m.mine === q.correct;
+          const sol = `${'ABCD'[q.correct]}: ${esc((q.options || [])[q.correct] || '')}`;
+          if (m.mine === undefined) return card('Keine Antwort', `Richtig war ${sol}`);
+          return right ? `<div class="pcard" style="text-align:center;background:rgba(40,160,90,.25)">${head}<p class="serif" style="font-size:34px;margin:10px 0">✓ Richtig!</p><p style="opacity:.8">${sol}</p></div>`
+            : `<div class="pcard" style="text-align:center;background:rgba(190,50,50,.22)">${head}<p class="serif" style="font-size:30px;margin:10px 0">✗ Leider falsch</p><p style="opacity:.8">Richtig war ${sol}</p></div>`;
+        }
         if (m.pid === me.id) {
           if (m.state !== 'ask') return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:22px">${m.state === 'locked' ? 'Eingeloggt!' : m.state === 'right' ? 'Richtig! 🎉' : m.state === 'wrong' ? 'Leider falsch' : m.state === 'won' ? 'Weihnachtsmillionär! 🏆' : 'Ausgestiegen'}</p><p style="opacity:.7">Stufe ${m.level} · schau auf den Fernseher</p></div>`;
           return `<div class="pcard"><p style="opacity:.7;margin:0">Du bist im Kandidatenstuhl · Stufe ${m.level + 1}</p><p style="font-size:18px">${esc(q.q)}</p>${(q.options || []).map((o, i) => m.hidden.includes(i) ? '' : `<button class="pbtn" data-mil="${i}"><b style="margin-right:10px">${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}
@@ -153,6 +168,8 @@ export async function startPhone() {
       $('#estGo') && ($('#estGo').onclick = () => send('answer', { value: $('#est').value }));
       $('#freeGo') && ($('#freeGo').onclick = () => send('answer', { value: $('#free').value }));
       $('#bz') && ($('#bz').onclick = () => { navigator.vibrate?.(120); send('buzz'); });
+      $$('[data-mila]').forEach((b) => (b.onclick = () => { $$('[data-mila]').forEach((x) => (x.disabled = true)); b.classList.add('sel'); navigator.vibrate?.(30); send('mil:answer', { value: +b.dataset.mila }); }));
+      { const el = $('#ptmM'); const mm = S.game.mil; if (el && mm?.endsAt) { const up = () => { if (!el.isConnected) return; el.textContent = Math.max(0, Math.ceil((mm.endsAt - conn.now()) / 1000)); setTimeout(up, 250); }; up(); } }
       $$('[data-mil]').forEach((b) => (b.onclick = () => { if (confirm(`Antwort ${'ABCD'[+b.dataset.mil]} einloggen?`)) send('mil:answer', { value: +b.dataset.mil }); }));
       $$('[data-jk]').forEach((b) => (b.onclick = () => send('mil:joker', { kind: b.dataset.jk })));
       $$('[data-vote]').forEach((b) => (b.onclick = () => send('mil:vote', { value: +b.dataset.vote })));

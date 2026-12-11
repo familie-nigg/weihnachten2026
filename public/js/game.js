@@ -3,6 +3,7 @@ import { FAMILY_QUIZ, MILLIONAIRE, MIL_LADDER, MIL_SAFE, ESTIMATES, TABOO, BIBLE
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MIL_SECONDS = 25;
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 export function gameRounds() {
@@ -77,6 +78,14 @@ export function applyGame(s, t, p, ctx, h) {
   if (t === 'mil:answer' || t === 'mil:joker' || t === 'mil:stop' || t === 'mil:vote') {
     const m = g.mil; if (!m || round.type !== 'millionaire') return err('Kein Kandidat aktiv');
     const isCand = host || ctx.pid === m.pid;
+    if (m.auto) {
+      if (t !== 'mil:answer') return err('Gerade nicht möglich');
+      if (!ctx.pid) return err('Nicht beigetreten');
+      if (m.state !== 'open') return err('Antworten sind geschlossen');
+      if (m.ans[ctx.pid] !== undefined) return err('Antwort bereits gezählt');
+      const v = Number(p.value); if (!(v >= 0 && v < 4)) return err('Ungültig');
+      m.ans[ctx.pid] = v; return ok();
+    }
     if (t === 'mil:vote') {
       if (!m.poll || now > m.poll.endsAt) return err('Abstimmung geschlossen');
       if (!ctx.pid || ctx.pid === m.pid) return err('Nur die Familie stimmt ab');
@@ -109,6 +118,7 @@ export function applyGame(s, t, p, ctx, h) {
       const r = g.rounds[g.round];
       if (r.teams) { drawTeams(s); g.taboo = { state: 'idle', deck: shuffle(r.questions.map((_, i) => i)), idx: { A: 0, B: 0 }, team: null, explainer: null, card: -1, endsAt: 0, turnPts: 0, turns: 0, results: { A: 0, B: 0 } }; }
       else g.teams.on = false;
+      if (r.type === 'millionaire') g.mil = { auto: true, state: 'intro', level: 0, qi: -1, nextAt: now + 7000, endsAt: 0, ans: {}, hits: {}, jokers: {}, hidden: [] };
       if (r.type === 'fivesec') g.five = { order: shuffle(s.participants.map((x) => x.id)), i: -1, pid: null, qi: -1, endsAt: 0, state: 'idle', ok: null };
       fx('round'); return ok();
     }
@@ -146,6 +156,26 @@ export function applyGame(s, t, p, ctx, h) {
     case 'game:hostPlays': g.hostPlays = !!p.on; return ok();
 
     // ---- Millionär ----
+    case 'mil:tick': {
+      const m = g.mil; if (!m?.auto || round.type !== 'millionaire') return err('-');
+      const ask = (level) => {
+        let qi = nextUnused(g, round, (x) => x.level === level + 1); if (qi < 0) qi = nextUnused(g, round, (x) => x.level >= level + 1); if (qi < 0) qi = nextUnused(g, round);
+        if (qi < 0) { m.state = 'done'; return; }
+        markUsed(g, qi); Object.assign(m, { level, qi, state: 'open', endsAt: now + MIL_SECONDS * 1000, ans: {}, nextAt: 0 }); fx('countdown');
+      };
+      if (m.state === 'intro' && now >= m.nextAt) { ask(0); return ok(); }
+      if (m.state === 'open' && (now >= m.endsAt || Object.keys(m.ans).length >= s.participants.length)) {
+        const qq = round.questions[m.qi]; const pts = round.ladder[m.level] || 50;
+        Object.entries(m.ans).forEach(([pid, v]) => { if (v === qq.correct) { m.hits[pid] = (m.hits[pid] || 0) + 1; addScore(pid, pts, 'Millionär: richtige Antwort'); } });
+        m.state = 'revealed'; m.nextAt = now + 7000; fx('reveal'); return ok();
+      }
+      if (m.state === 'revealed' && now >= m.nextAt) {
+        if (m.level + 1 >= round.ladder.length) { m.state = 'done'; fx('trophy'); return ok(); }
+        ask(m.level + 1); return ok();
+      }
+      return err('-');
+    }
+    case 'mil:skip': { const m = g.mil; if (!m?.auto) return err('-'); if (m.state === 'open') m.endsAt = now; else m.nextAt = now; return ok(); }
     case 'mil:start': {
       if (round.type !== 'millionaire') return err('Erst das Spiel «Millionär» wählen');
       let pid = p.pid;
@@ -222,12 +252,13 @@ export function viewGame(v, s, pid) {
       if (!keep(qi)) return null; // Fragen nur zeigen, wenn sie dran sind
       const out = { ...q };
       if (r.type === 'quiz' || r.type === 'estimate') { if (!(qi === sg.q && sg.state === 'revealed')) { delete out.correct; delete out.answer; } }
-      if (r.type === 'millionaire') { const m = sg.mil; if (!(m && ['right', 'wrong', 'won'].includes(m.state))) delete out.correct; }
+      if (r.type === 'millionaire') { const m = sg.mil; if (!(m && ['right', 'wrong', 'won', 'revealed'].includes(m.state))) delete out.correct; }
       if (r.type === 'taboo') { if (!(pid && sg.taboo?.explainer === pid && sg.taboo.state === 'run')) { out.q = '•••'; delete out.taboo; } }
       return out;
     }), count: r.questions.length };
   });
   if (g.mil?.poll && Date.now() < g.mil.poll.endsAt) { g.mil.poll = { ...g.mil.poll, count: Object.keys(g.mil.poll.votes).length, mine: pid ? g.mil.poll.votes[pid] : undefined, votes: {} }; }
+  if (g.mil?.auto) { const m = sg.mil; g.mil = { ...g.mil, count: Object.keys(m.ans).length, mine: pid ? m.ans[pid] : undefined, myHits: pid ? m.hits[pid] || 0 : undefined, ans: {}, hits: {} }; }
   if (g.taboo) delete g.taboo.deck;
   delete g.used;
 }

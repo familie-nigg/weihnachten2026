@@ -130,6 +130,8 @@ function send(c, extra) {
 let bcTimer = null;
 function broadcast() { if (bcTimer) return; bcTimer = setTimeout(() => { bcTimer = null; for (const c of clients) send(c); }, 15); }
 setInterval(() => { for (const c of clients) c.res.write(`: ping ${Date.now()}\n\n`); }, 15000);
+// Automatische Spielabläufe (Millionär)
+setInterval(() => { const m = state.game?.mil; if (!m?.auto || m.state === 'done') return; const r = apply(state, { type: 'mil:tick' }, { role: 'host', now: Date.now() }); if (r.ok) { save(); broadcast(); } }, 500);
 
 // ---------- Medienprüfung ----------
 function listMedia(dir = MEDIA, base = '') {
