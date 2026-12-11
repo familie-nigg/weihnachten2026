@@ -82,7 +82,7 @@ function activate(s, idx, now) {
   if (it.music) { s.music.category = it.music; s.music.playing = true; s.music.cmd = 'category'; s.music.seq++; }
   else { s.music.playing = false; s.music.cmd = 'pause'; s.music.seq++; }
   // Pro Typ initialisieren
-  if (it.type === 'songs') { s.song.index = 0; s.song.playing = false; s.song.manualLine = -1; }
+  if (it.type === 'songs') { s.song.index = 0; s.song.playing = true; s.song.manualLine = -1; s.song.cmd = 'load'; s.song.seq++; } // Lieder starten automatisch
   if (it.type === 'book') s.bookPage = -1;
   if (it.type === 'film' && s.story) { s.movie = { node: s.story.start, history: [s.story.start], awaitChoice: false, chosen: {}, seq: s.movie.seq + 1, cmd: 'start' }; }
   if (it.type === 'review') s.reviewSeq++;
@@ -234,10 +234,10 @@ export function apply(s, a, ctx) {
     // Weihnachtslieder
     case 'song': {
       const so = s.song; const c = p.cmd;
-      if (c === 'select') { so.index = p.index; so.playing = false; so.manualLine = -1; }
+      if (c === 'select') { so.index = p.index; so.playing = true; so.manualLine = -1; }
       if (c === 'play') so.playing = true; if (c === 'pause') so.playing = false;
-      if (c === 'next' && so.index < s.songs.length - 1) { so.index++; so.playing = false; so.manualLine = -1; }
-      if (c === 'prev' && so.index > 0) { so.index--; so.playing = false; so.manualLine = -1; }
+      if (c === 'next' && so.index < s.songs.length - 1) { so.index++; so.playing = true; so.manualLine = -1; }
+      if (c === 'prev' && so.index > 0) { so.index--; so.playing = true; so.manualLine = -1; }
       if (c === 'line') so.manualLine = Math.max(-1, p.line);
       so.cmd = c; so.arg = p.value ?? null; so.seq++; return ok();
     }

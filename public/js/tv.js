@@ -330,7 +330,7 @@ export async function startTV(conn, { home = false } = {}) {
     const so = S.song, song = S.songs[so.index]; if (!song) return;
     stage.set(song.scene || 'bells');
     songLines = []; song.verses.forEach((v, vi) => v.forEach((l) => songLines.push({ text: l, verse: vi })));
-    L.innerHTML = `<div class="song-title"><div class="kicker fade-up">Lied ${so.index + 1} von ${S.songs.length}</div><h1 class="title-l gold reveal-letters" style="margin-top:1.5vh">${letters(song.title, 0.3, 0.06)}</h1></div><div class="lyrics" id="ly"></div>${song.audioCredit ? `<div style="position:absolute;bottom:2vh;right:3vh;font-size:1.3vh;opacity:.45">${esc(song.credit || '')} · ${esc(song.audioCredit)}</div>` : ''}`;
+    L.innerHTML = `<div class="song-title"><div class="kicker fade-up">Lied ${so.index + 1} von ${S.songs.length}</div><h1 class="title-l gold reveal-letters" style="margin-top:1.5vh">${letters(song.title, 0.3, 0.06)}</h1></div><div class="sub" id="songcd" style="position:absolute;left:0;right:0;top:24vh;text-align:center;font-size:3vh;color:var(--gold2)"></div><div class="lyrics" id="ly"></div>${song.audioCredit ? `<div style="position:absolute;bottom:2vh;right:3vh;font-size:1.3vh;opacity:.45">${esc(song.credit || '')} · ${esc(song.audioCredit)}</div>` : ''}`;
     const ly = $('#ly');
     let lastIdx = -2;
     const draw = (idx) => {
@@ -351,6 +351,7 @@ export async function startTV(conn, { home = false } = {}) {
       if (!songAudio && S.song.manualLine < 0) return draw(-1);
       if (S.song.manualLine >= 0 || !cues.length) return draw(S.song.manualLine);
       const t = songAudio.currentTime; let i = -1; for (let k = 0; k < cues.length; k++) if (cues[k] != null && cues[k] <= t) i = k; draw(i);
+      const cd = $('#songcd'); if (cd) { const first = cues.find((x) => x != null); const left = Math.ceil((first ?? 0) - t); cd.textContent = i < 0 && left > 0 ? (songAudio.paused ? 'Gleich geht es los …' : `Vorspiel – Einsatz in ${left} s`) : ''; }
     };
     tick = setInterval(loop, 60);
     lastSongSeq = null; applySong();
