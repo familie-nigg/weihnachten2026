@@ -556,3 +556,6 @@ body.cursor #dock, #dock:hover, #dock.pin { transform: translate(-50%, 0); opaci
 .cbtn { font: inherit; font-size: 2.3vh; padding: 1.4vh 2vh; border-radius: 1.2vh; border: 1px solid rgba(232,203,145,.45); background: rgba(255,255,255,.06); color: #f3e6c8; cursor: pointer; }
 .cbtn.gold, .cbtn.on { background: linear-gradient(180deg, #e8cb91, #b8904f); color: #1a1206; font-weight: 700; }
 .cbtn:hover { filter: brightness(1.1); }
+
+.bz-free { font-family: var(--serif, serif); font-size: 7vh; color: #ff5a5a; text-shadow: 0 0 4vh rgba(255,60,60,.6); animation: timerPulse 1s ease-in-out infinite; margin: 1vh 0; }
+.bz-who { font-family: var(--serif, serif); font-size: 6vh; color: var(--gold2, #f1d9a6); margin: 1vh 0; }

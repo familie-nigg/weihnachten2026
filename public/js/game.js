@@ -12,7 +12,7 @@ export function gameRounds() {
     { id: 'mil', type: 'millionaire', title: 'Wer wird Weihnachtsmillionär?', sub: 'Zehn Stufen bis zur Krone', ladder: MIL_LADDER, safe: MIL_SAFE, plan: 2, questions: MILLIONAIRE },
     { id: 'est', type: 'estimate', title: 'Die grosse Schätz-Challenge', sub: 'Wer liegt am nächsten?', places: [150, 100, 50], plan: 6, questions: ESTIMATES },
     { id: 'taboo', type: 'taboo', title: 'Weihnachts-Tabu', sub: 'Erklären ohne verbotene Wörter', points: 25, seconds: 60, teams: true, plan: 4, questions: TABOO },
-    { id: 'bible', type: 'quiz', title: 'Bibelquiz', sub: 'Von der Krippe bis zur Offenbarung', points: 100, plan: 6, questions: BIBLE },
+    { id: 'bible', type: 'buzz', title: 'Buzzer-Bibelquiz', sub: 'Wer zuerst drückt, muss antworten', points: 100, minus: 50, plan: 6, questions: BIBLE },
     { id: 'five', type: 'fivesec', title: 'Die 5-Sekunden-Challenge', sub: 'Drei Begriffe – fünf Sekunden', points: 50, seconds: 5, plan: 12, questions: FIVESEC.map((q) => ({ q })) },
   ]);
 }
@@ -46,6 +46,28 @@ function nextUnused(g, round, filter = () => true) {
   const i = pick(fresh); (g.seen[round.id] ||= []).push(qId(round.questions[i])); return i;
 }
 const markUsed = (g, qi) => { (g.used[g.round] ||= []).includes(qi) || g.used[g.round].push(qi); };
+
+
+// ---------- Antwort-Vergleich (Tippfehler und sinngemässe Antworten zählen) ----------
+const NUMW = { eins: 1, ein: 1, eine: 1, zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwoelf: 12, zwanzig: 20, dreissig: 30, vierzig: 40, hundert: 100 };
+const STOP = new Set(['der', 'die', 'das', 'ein', 'eine', 'einen', 'und', 'oder', 'von', 'vom', 'im', 'in', 'am', 'an', 'zum', 'zur', 'den', 'dem', 'des', 'mit', 'auf', 'ist', 'es', 'sankt', 'st', 'heilige', 'heiliger', 'koenig', 'prophet', 'apostel']);
+export function normAns(x) {
+  return String(x || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean).map((w) => (NUMW[w] != null ? String(NUMW[w]) : w)).filter((w) => !STOP.has(w)).join(' ');
+}
+function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+const simi = (a, b) => 1 - lev(a, b) / Math.max(a.length, b.length, 1);
+export function answerMatches(given, correct, alts = []) {
+  const g = normAns(given); if (!g) return false;
+  for (const c0 of [correct, ...alts]) {
+    const c = normAns(c0); if (!c) continue;
+    if (g === c || simi(g, c) >= 0.78) return true;
+    if (g.length >= 4 && (c.includes(g) || g.includes(c))) return true;
+    const gw = g.split(' '), cw = c.split(' ').filter((w) => w.length >= 4 || /^\d+$/.test(w));
+    if (cw.some((w) => gw.some((v) => (v.length >= 3 || /^\d+$/.test(v)) && (v === w || (w.length >= 5 && simi(v, w) >= 0.8))))) return true;
+  }
+  return false;
+}
 
 // Gibt null zurück, wenn die Aktion kein Spielshow-Befehl ist.
 export function applyGame(s, t, p, ctx, h) {
@@ -112,17 +134,51 @@ export function applyGame(s, t, p, ctx, h) {
     }
   }
 
-  if (!t.startsWith('game:') && !t.startsWith('mil:') && !t.startsWith('taboo:') && !t.startsWith('five:')) return null;
-  if (!host) return err('Nur der Gastgeber darf das');
+
+  // ----- Buzzer-Bibelquiz -----
+  if (t === 'bz:buzz' || t === 'bz:answer') {
+    const b = g.bz; if (!b || round.type !== 'buzz') return err('Gerade kein Buzzer-Spiel');
+    if (!ctx.pid) return err('Nicht beigetreten');
+    if (t === 'bz:buzz') {
+      if (b.state !== 'open') return err('Buzzer ist nicht frei');
+      if (b.locked.includes(ctx.pid)) return err('Du bist bei dieser Frage raus');
+      Object.assign(b, { state: 'answering', pid: ctx.pid, endsAt: now + 20000 }); fx('buzz'); return ok();
+    }
+    if (b.state !== 'answering' || b.pid !== ctx.pid) return err('Du bist nicht dran');
+    const given = String(p.value || '').trim().slice(0, 80); if (!given) return err('Bitte eine Antwort eingeben');
+    return bzJudge(given) ;
+  }
+  function bzJudge(given) {
+    const b = g.bz, qq = round.questions[b.qi]; const right = given != null && answerMatches(given, qq.options[qq.correct], qq.alt || []);
+    const pts = round.points || 100, minus = round.minus || 50;
+    if (right) { addScore(b.pid, pts, 'Buzzer: richtige Antwort'); b.last = { kind: 'right', pid: b.pid, given, ev: (b.last?.ev || 0) + 1 }; Object.assign(b, { state: 'result', nextAt: now + 11000 }); fx('right'); }
+    else {
+      addScore(b.pid, -minus, given == null ? 'Buzzer: zu spät geantwortet' : 'Buzzer: falsche Antwort');
+      b.last = { kind: given == null ? 'late' : 'wrong', pid: b.pid, given, ev: (b.last?.ev || 0) + 1 }; b.locked.push(b.pid); b.pid = null; fx('wrong');
+      if (b.locked.length >= s.participants.length) Object.assign(b, { state: 'result', nextAt: now + 11000, last: { ...b.last, kind: 'allwrong' } });
+      else Object.assign(b, { state: 'open', endsAt: now + 30000 + 6000 }); // nach der Ansage wieder 30 s frei
+    }
+    return ok();
+  }
+  // ----- Tabu: Knöpfe am Handy der erklärenden Person -----
+  if ((t === 'taboo:go' || t === 'taboo:correct' || t === 'taboo:skip') && !host) {
+    const tb = g.taboo; if (!tb || !ctx.pid || ctx.pid !== tb.explainer) return err('Du erklärst gerade nicht');
+  }
+
+  if (!t.startsWith('game:') && !t.startsWith('mil:') && !t.startsWith('taboo:') && !t.startsWith('five:') && !t.startsWith('bz:')) return null;
+  const explainer = g.taboo && ctx.pid && ctx.pid === g.taboo.explainer && ['taboo:go', 'taboo:correct', 'taboo:skip'].includes(t);
+  if (!host && !explainer) return err('Nur der Gastgeber darf das');
 
   switch (t) {
     case 'game:round': {
       g.round = Math.max(0, Math.min(g.rounds.length - 1, Number(p.round) || 0)); g.q = -1; g.state = 'idle'; g.endsAt = 0; g.buzz = []; g.tabooPlayer = null; g.correctPick = null;
-      g.mil = null; g.taboo = null; g.five = null; g.finalStep = -1;
+      g.mil = null; g.taboo = null; g.five = null; g.bz = null; g.finalStep = -1;
       const r = g.rounds[g.round];
       if (r.teams) { drawTeams(s); g.taboo = { state: 'idle', deck: shuffle(r.questions.map((_, i) => i)), idx: { A: 0, B: 0 }, team: null, explainer: null, card: -1, endsAt: 0, turnPts: 0, turns: 0, results: { A: 0, B: 0 } }; }
       else g.teams.on = false;
       if (r.type === 'millionaire') g.mil = { auto: true, state: 'intro', level: 0, qi: -1, nextAt: now + 11000, endsAt: 0, ans: {}, hits: {}, jokers: {}, hidden: [] };
+      if (r.type === 'buzz') g.bz = { auto: true, state: 'intro', nextAt: now + 12000, n: 0, qi: -1, pid: null, locked: [], endsAt: 0, last: null };
+      if (g.taboo) { g.taboo.auto = true; g.taboo.nextAt = now + 12000; }
       if (r.type === 'fivesec') g.five = { order: shuffle(s.participants.map((x) => x.id)), i: -1, pid: null, qi: -1, endsAt: 0, state: 'idle', ok: null };
       fx('round'); return ok();
     }
@@ -212,13 +268,50 @@ export function applyGame(s, t, p, ctx, h) {
     }
     case 'mil:end': g.mil = null; return ok();
 
+
+    case 'game:tick': {
+      const b = g.bz, tb = g.taboo;
+      if (b?.auto && round.type === 'buzz') {
+        const ask = () => {
+          if (b.n >= (round.plan || 6)) { b.state = 'done'; fx('trophy'); return; }
+          const qi = nextUnused(g, round); if (qi < 0) { b.state = 'done'; return; }
+          markUsed(g, qi); Object.assign(b, { qi, n: b.n + 1, state: 'reading', nextAt: now + 7000, endsAt: 0, pid: null, locked: [], last: null });
+        };
+        if (b.state === 'intro' && now >= b.nextAt) { ask(); return ok(); }
+        if (b.state === 'reading' && now >= b.nextAt) { b.state = 'open'; b.endsAt = now + 30000; fx('countdown'); return ok(); }
+        if (b.state === 'open' && now >= b.endsAt) { Object.assign(b, { state: 'result', nextAt: now + 10000, last: { kind: 'nobody', ev: (b.last?.ev || 0) + 1 } }); return ok(); }
+        if (b.state === 'answering' && now >= b.endsAt) return bzJudge(null);
+        if (b.state === 'result' && now >= b.nextAt) { ask(); return ok(); }
+        return err('-');
+      }
+      if (tb?.auto && round.type === 'taboo') {
+        const plan = round.plan || 4;
+        const next = () => { if (tb.turns >= plan) { tb.state = 'done'; fx('trophy'); return; } return applyGame(s, 'taboo:turn', { team: tb.team === 'A' ? 'B' : 'A' }, { role: 'host' }, h); };
+        if (tb.state === 'idle' && tb.nextAt && now >= tb.nextAt) { tb.nextAt = 0; applyGame(s, 'taboo:turn', { team: 'A' }, { role: 'host' }, h); return ok(); }
+        if (tb.state === 'run' && now >= tb.endsAt + 500) { tb.state = 'over'; tb.nextAt = now + 9000; fx('buzz'); return ok(); }
+        if (tb.state === 'over' && tb.nextAt && now >= tb.nextAt) { tb.nextAt = 0; next(); return ok(); }
+        return err('-');
+      }
+      return err('-');
+    }
+    case 'bz:skip': { const b = g.bz; if (!b) return err('-'); if (b.state === 'answering') return bzJudge(null); if (b.state === 'open') b.endsAt = now; else b.nextAt = now; return ok(); }
+    case 'bz:override': { // Gastgeber: letzte Antwort war doch richtig
+      const b = g.bz; if (!b?.last || !['wrong', 'late', 'allwrong'].includes(b.last.kind) || !b.last.pid) return err('-');
+      const pid = b.last.pid; addScore(pid, (round.points || 100) + (round.minus || 50), 'Buzzer: vom Gastgeber als richtig gewertet');
+      b.locked = b.locked.filter((x) => x !== pid); b.last = { kind: 'right', pid, given: b.last.given, ev: b.last.ev + 1 }; Object.assign(b, { state: 'result', nextAt: now + 11000 }); fx('right'); return ok();
+    }
+
     // ---- Tabu ----
     case 'taboo:turn': {
       const tb = g.taboo; if (!tb) return err('Erst das Spiel «Tabu» wählen');
       const team = p.team === 'B' ? 'B' : 'A'; const members = g.teams[team]; if (!members.length) return err('Team leer');
       if (!tb.deck.length) tb.deck = shuffle(round.questions.map((_, i) => i));
-      Object.assign(tb, { team, explainer: members[tb.idx[team] % members.length], card: tb.deck.pop(), endsAt: now + (round.seconds || 60) * 1000, turnPts: 0, state: 'run' });
-      tb.idx[team]++; tb.turns++; fx('countdown'); return ok();
+      Object.assign(tb, { team, explainer: members[tb.idx[team] % members.length], card: tb.deck.pop(), endsAt: 0, turnPts: 0, state: 'ready', readyAt: now });
+      tb.idx[team]++; tb.turns++; return ok();
+    }
+    case 'taboo:go': {
+      const tb = g.taboo; if (!tb || tb.state !== 'ready') return err('Gerade nicht möglich');
+      tb.state = 'run'; tb.endsAt = now + (round.seconds || 60) * 1000; fx('countdown'); return ok();
     }
     case 'taboo:correct': case 'taboo:skip': {
       const tb = g.taboo; if (!tb || tb.state !== 'run') return err('Keine laufende Runde');
@@ -252,12 +345,13 @@ export function viewGame(v, s, pid) {
   else { g.answers = { [k]: ans }; g.answerCount = Object.keys(ans).length; if (pid && ans[pid]) g.myAnswer = ans[pid].value; }
   g.rounds = sg.rounds.map((r, ri) => {
     const isRound = ri === sg.round;
-    const keep = (qi) => isRound && (qi === sg.q || (sg.mil && qi === sg.mil.qi) || (sg.five && qi === sg.five.qi) || (sg.taboo && qi === sg.taboo.card));
+    const keep = (qi) => isRound && (qi === sg.q || (sg.mil && qi === sg.mil.qi) || (sg.bz && qi === sg.bz.qi) || (sg.five && qi === sg.five.qi) || (sg.taboo && qi === sg.taboo.card));
     return { ...r, questions: r.questions.map((q, qi) => {
       if (!keep(qi)) return null; // Fragen nur zeigen, wenn sie dran sind
       const out = { ...q };
       if (r.type === 'quiz' || r.type === 'estimate') { if (!(qi === sg.q && sg.state === 'revealed')) { delete out.correct; delete out.answer; } }
       if (r.type === 'millionaire') { const m = sg.mil; if (!(m && ['right', 'wrong', 'won', 'revealed'].includes(m.state))) delete out.correct; }
+      if (r.type === 'buzz') { delete out.alt; if (!(sg.bz && sg.bz.state === 'result')) { delete out.correct; delete out.options; } }
       if (r.type === 'taboo') { if (!(pid && sg.taboo?.explainer === pid && sg.taboo.state === 'run')) { out.q = '•••'; delete out.taboo; } }
       return out;
     }), count: r.questions.length };

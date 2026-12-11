@@ -8,7 +8,8 @@ export function gameKey(S, now) {
   const g = S.game, m = g.mil, tb = g.taboo, f = g.five;
   return [g.round, g.q, g.state, g.finalStep, g.teams.on, g.teams.A.join(), g.state === 'revealed' ? JSON.stringify(g.answers) : '',
     m ? [m.pid, m.qi, m.state, m.level, m.auto ? '' : '', m.choice, m.hidden.join(), m.level, JSON.stringify(m.jokers), m.poll ? (now < m.poll.endsAt ? 'open' : 'done') : ''].join(',') : '',
-    tb ? [tb.state, tb.team, tb.explainer, tb.turns, tb.turnPts].join(',') : '', f ? [f.pid, f.qi, f.state, f.ok].join(',') : ''].join(':');
+    tb ? [tb.state, tb.team, tb.explainer, tb.turns, tb.turnPts].join(',') : '', f ? [f.pid, f.qi, f.state, f.ok].join(',') : '',
+    g.bz ? [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev].join(',') : ''].join(':');
 }
 
 export function teamTotals(g) { return ['A', 'B'].map((t) => g.teams[t].reduce((s, pid) => s + (g.scores[pid] || 0), 0)); }
@@ -49,7 +50,7 @@ export function renderGame(c) {
   }
 
   // ---------- Übersicht / Rundenstart ----------
-  const showIntro = !round || (g.state === 'idle' && !g.mil && !(g.taboo && g.taboo.state !== 'idle') && !(g.five && g.five.state !== 'idle'));
+  const showIntro = !round || (g.state === 'idle' && !g.mil && !g.bz && !(g.taboo && g.taboo.state !== 'idle') && !(g.five && g.five.state !== 'idle'));
   if (showIntro) {
     stage.set('stage');
     if (round && g.state === 'idle') c.voice('round_' + round.id, 'round:' + g.round + ':' + c.S.evening.itemStartedAt, round.title);
@@ -103,14 +104,50 @@ export function renderGame(c) {
   }
 
   // ---------- Weihnachts-Tabu ----------
+
+  // ---------- Buzzer-Bibelquiz (automatisch) ----------
+  if (round.type === 'buzz') {
+    const b = g.bz, q = round.questions[b.qi] || {}, ev = c.S.evening.itemStartedAt; stage.set('stage', { spot: 1 });
+    const nm = (pid) => esc(nameOf(pid)), sol = q.options ? esc(q.options[q.correct]) : '';
+    if (b.state === 'intro' || b.state === 'done') {
+      c.voice(b.state === 'intro' ? 'round_bible' : 'bz_done', 'bz:' + b.state + ':' + ev, b.state === 'intro' ? round.title : 'Das Buzzer-Bibelquiz ist vorbei!');
+      L.innerHTML = `<div class="center"><div class="kicker fade-up">${b.state === 'intro' ? 'Wer zuerst drückt, muss antworten – falsch gibt Minuspunkte' : 'Runde geschafft'}</div>
+        <h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0;--len:20">${letters(b.state === 'intro' ? 'Buzzer-Bibelquiz' : 'Geschafft!', 0.3, 0.05)}</h1>
+        <div class="sub fade-up" style="animation-delay:1s">${b.state === 'intro' ? `Richtig: +${round.points || 100} · Falsch oder zu langsam: −${round.minus || 50} · Tippfehler sind egal` : 'Der Punktestand bleibt geheim – bis zur Siegerehrung.'}</div></div>`;
+      return;
+    }
+    if (b.state === 'open') c.voice('bz_open', 'bzo:' + b.n + ':' + (b.last?.ev || 0) + ':' + ev, 'Der Buzzer ist frei!');
+    if (b.state === 'answering') c.voice('bz_buzz', 'bzb:' + b.n + ':' + b.pid + ':' + ev, nameOf(b.pid) + ' hat den Buzzer gedrückt!', { name: nameOf(b.pid) });
+    if (b.last) { const k = b.last.kind, u = 'bzl:' + b.n + ':' + b.last.ev + ':' + ev;
+      c.voice('bz_' + k, u, ({ right: 'Richtig!', wrong: 'Leider falsch – der Buzzer ist wieder frei!', late: 'Zu spät! Der Buzzer ist wieder frei!', nobody: 'Niemand traut sich!', allwrong: 'Alle sind raus!' })[k] || '');
+      if (b.state === 'result') c.voice('bz_ans_' + b.qi, u + ':a', 'Die richtige Antwort: ' + (q.options ? q.options[q.correct] : '')); }
+    let status = '';
+    if (b.state === 'reading') status = `<div class="sub">📖 Lest die Frage … gleich ist der Buzzer frei!</div>`;
+    if (b.state === 'open') status = `<div class="bz-free">🔴 BUZZER FREI</div><div class="timer" id="tm"></div>${b.locked.length ? `<div class="sub" style="font-size:2.2vh">Raus bei dieser Frage: ${b.locked.map(nm).join(', ')}</div>` : ''}`;
+    if (b.state === 'answering') status = `<div class="bz-who">🔔 ${nm(b.pid)} hat gebuzzert!</div><div class="sub">… tippt die Antwort ins Handy</div><div class="timer" id="tm"></div>`;
+    if (b.state === 'result') status = b.last?.kind === 'right'
+      ? `<div class="bz-who" style="color:#7fe0a0">✓ Richtig, ${nm(b.last.pid)}!</div><div class="sub">«${esc(b.last.given || '')}» · Lösung: <b class="gold">${sol}</b></div>`
+      : `<div class="bz-who">${b.last?.kind === 'nobody' ? 'Niemand hat gebuzzert' : 'Alle sind raus'}</div><div class="sub">Lösung: <b class="gold">${sol}</b></div>`;
+    if (b.last && b.state === 'open' && ['wrong', 'late'].includes(b.last.kind)) status = `<div class="sub" style="color:#ff8a8a">✗ ${nm(b.last.pid)}: ${b.last.kind === 'late' ? 'zu spät' : `«${esc(b.last.given || '')}» ist falsch`} · −${round.minus || 50}</div>` + status;
+    L.innerHTML = `<div class="center"><div class="kicker">Buzzer-Bibelquiz · Frage ${b.n} von ${round.plan || 6}</div><div class="mil-q glass" style="margin:2vh auto;max-width:80vw">${esc(q.q || '')}</div>${status}</div>`;
+    if (b.state === 'open' || b.state === 'answering') { let last = -1; tick(() => { const tm = L.querySelector('#tm'); if (!tm) return; const B = c.S.game.bz; const sec = Math.max(0, Math.ceil((B.endsAt - now()) / 1000)); tm.textContent = sec; if (sec !== last && sec <= 5 && sec > 0) chime('tick'); last = sec; }, 200); }
+    return;
+  }
+
   if (round.type === 'taboo') {
     const tb = g.taboo, tt = [tb.results.A, tb.results.B]; // faire Teamwertung: nur Punkte dieser Tabu-Runde
     const head = `<div class="teams small">${['A', 'B'].map((t, i) => `<div class="glass team t${t} ${tb.team === t ? 'active' : ''}"><b>${esc(g.teams.names[t])}</b><span>${g.teams[t].map((p) => esc(nameOf(p))).join(' · ')}</span><em>${tt[i]}</em></div>`).join('<div class="vs">VS</div>')}</div>`;
+    const ev = c.S.evening.itemStartedAt;
+    if (tb.state === 'ready') c.voice('tb_ready', 'tbr:' + tb.turns + ':' + ev, nameOf(tb.explainer) + ' ist dran!', { name: nameOf(tb.explainer) });
+    if (tb.state === 'run') c.voice('tb_go', 'tbg:' + tb.turns + ':' + ev, 'Die Zeit läuft!');
+    if (tb.state === 'over') c.voice('tb_over', 'tbo:' + tb.turns + ':' + ev, 'Zeit um!');
+    if (tb.state === 'done') c.voice('tb_done', 'tbd:' + ev, 'Tabu ist vorbei!');
+    if (tb.state === 'ready') { L.innerHTML = `<div class="center">${head}<div class="kicker" style="margin-top:4vh">${esc(g.teams.names[tb.team])} ist dran</div><h1 class="title-xl gold" style="margin:1vh 0">${esc(nameOf(tb.explainer))}</h1><div class="sub">Stell dich nach vorne – und drück auf deinem Handy auf <b class="gold">▶ Start</b>, wenn du bereit bist.</div></div>`; return; }
     if (tb.state === 'run') {
       L.innerHTML = `<div class="center">${head}<div class="kicker" style="margin-top:4vh">${esc(g.teams.names[tb.team])} ist dran</div><h1 class="title-xl gold" style="margin:1vh 0">${esc(nameOf(tb.explainer))} erklärt</h1>
         <div class="giant" id="tm">60</div><div class="sub">Der Begriff steht nur auf dem Handy von ${esc(nameOf(tb.explainer))} · <b class="gold" id="tp">${tb.turnPts}</b> erraten</div></div>`;
       let last = -1; tick(() => { const el = L.querySelector('#tm'); if (!el) return; const s = Math.max(0, Math.ceil((tb.endsAt - now()) / 1000)); el.textContent = s; el.classList.toggle('hot', s <= 10); if (s !== last && s <= 10 && s > 0) chime('tick'); if (s === 0 && last !== 0) chime('buzz'); last = s; }, 200);
-    } else L.innerHTML = `<div class="center"><div class="kicker">Weihnachts-Tabu</div><h1 class="title-l gold" style="margin:1vh 0 4vh">${tb.state === 'over' ? `Zeit um! ${tb.turnPts} Begriffe erraten` : 'Welches Team beginnt?'}</h1>${head}</div>`;
+    } else L.innerHTML = `<div class="center"><div class="kicker">Weihnachts-Tabu</div><h1 class="title-l gold" style="margin:1vh 0 4vh">${tb.state === 'over' ? `Zeit um! ${tb.turnPts} Begriffe erraten` : tb.state === 'done' ? 'Tabu ist vorbei!' : 'Gleich geht es los …'}</h1>${head}</div>`;
     return;
   }
 

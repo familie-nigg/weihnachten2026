@@ -1,6 +1,6 @@
 // Gemeinsame Zustands-Engine. Läuft identisch auf dem Node-Server und im Einzelgerätemodus im Browser.
 import * as D from './defaults.js';
-import { gameState, applyGame, viewGame } from './game.js';
+import { gameState, gameRounds, applyGame, viewGame } from './game.js';
 import { MISSIONS_FULL } from './content.js';
 import { escapeState, escapeAct, RIDDLES, current as escCurrent } from './escape.js';
 
@@ -128,6 +128,7 @@ const fx = (s, name, now) => { s.fx = { seq: s.fx.seq + 1, name, at: now }; };
 export function apply(s, a, ctx) {
   if (!s.library?.length && D.LIBRARY) s.library = clone(D.LIBRARY);
   if (s.missions && s.missions._v !== 2) { s.missions.pool = clone(MISSIONS_FULL); s.missions._v = 2; } // neue, bessere Abendaufträge
+  if (s.game && !s.game._v3) { s.game.rounds = gameRounds(); s.game._v3 = true; } // neue Spielrunden (Buzzer-Bibelquiz, Tabu mit Handy-Knöpfen)
   if (!s.settings._noRobot) { s.settings.tts = false; s.settings._noRobot = true; } // keine Computerstimme – nur echte Aufnahmen
   s.songs?.forEach((x) => { const d = D.SONGS.find((y) => y.title === x.title); if (d?.audio && !x.audio) Object.assign(x, { audio: d.audio, cues: d.cues, audioCredit: d.audioCredit }); });
   const now = ctx.now || Date.now();

@@ -202,8 +202,16 @@ export function startHost(conn) {
             <div class="row">${m.state === 'locked' ? B('Auflösen', 'mil:reveal', undefined, 'gold') : ''}${m.state === 'right' ? B('Nächste Stufe ›', 'mil:next', undefined, 'gold') : ''}${m.state === 'ask' ? ['fifty', 'family', 'swap'].map((k) => m.jokers[k] ? B({ fifty: '50:50', family: 'Familienjoker', swap: 'Frage tauschen' }[k], 'mil:joker', { kind: k }, 'sm') : '').join('') + (m.level ? B(`Aussteigen (${round.ladder[m.level - 1]})`, 'mil:stop', undefined, 'sm', 'data-confirm="Kandidat steigt aus?"') : '') : ''}${['right', 'wrong', 'won', 'stopped'].includes(m.state) || m.state === 'ask' ? B('Kandidat beenden', 'mil:end', undefined, 'sm red', 'data-confirm="Kandidat beenden?"') : ''}</div>`;
         }
       }
+      if (round.type === 'buzz') {
+        const b = g.bz; const q = b && round.questions[b.qi];
+        h += `<p><b>Läuft automatisch.</b> ${b ? ({ intro: 'Startet gleich …', reading: `Frage ${b.n}: wird gezeigt`, open: `Frage ${b.n}: Buzzer frei`, answering: `Frage ${b.n}: ${esc(nameOf(b.pid))} antwortet`, result: `Frage ${b.n}: aufgelöst`, done: 'Fertig.' })[b.state] : ''}</p>`;
+        if (q && !hp) h += `<p class="muted">Lösung: ${esc(q.options?.[q.correct] || '')}</p>`;
+        if (b?.last && ['wrong', 'late', 'allwrong'].includes(b.last.kind) && b.last.pid) h += `<p>Letzte Antwort von ${esc(nameOf(b.last.pid))}: «${esc(b.last.given || '–')}» → falsch gewertet ${B('Doch richtig ✓', 'bz:override', undefined, 'sm')}</p>`;
+        h += `<div class="row">${b && b.state !== 'done' ? B('⏭ Sofort weiter', 'bz:skip', undefined, 'gold') : ''}${B('↺ Runde neu starten', 'game:round', { round: g.round })}</div>`;
+      }
       if (round.type === 'taboo') {
         const tb = g.taboo; const card = tb && round.questions[tb.card];
+        if (tb?.auto) h += `<p><b>Läuft automatisch:</b> ${tb.turns} von ${round.plan || 4} Zügen. Die erklärende Person startet und wertet am eigenen Handy. ${tb.state === 'ready' ? B('▶ Start für ' + esc(nameOf(tb.explainer)), 'taboo:go', undefined, 'sm') : ''}</p>`;
         h += `<div class="row">${tb?.state === 'run' ? '' : B(`▶ ${esc(g.teams.names.A)} startet (60 s)`, 'taboo:turn', { team: 'A' }, 'gold') + B(`▶ ${esc(g.teams.names.B)} startet (60 s)`, 'taboo:turn', { team: 'B' }, 'gold')}</div>`;
         if (tb?.state === 'run') h += `<p><b>${esc(nameOf(tb.explainer))}</b> erklärt · <span id="tbt"></span> · ${tb.turnPts} erraten</p>${hp ? '' : `<p style="font-size:18px">Karte: <b>${esc(card?.q || '')}</b> <span class="muted">– verboten: ${esc((card?.taboo || []).join(', '))}</span></p>`}
           <div class="row">${B('✓ Erraten (+25 je Teammitglied)', 'taboo:correct', undefined, 'gold')}${B('Überspringen / Tabu-Wort', 'taboo:skip')}${B('Runde beenden', 'taboo:end', undefined, 'sm red')}</div>`;

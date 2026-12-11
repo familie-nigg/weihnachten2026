@@ -60,7 +60,7 @@ export async function startPhone() {
     let lastC = null;
     function draw(c) {
       lastC = c; const it = currentItem(S); const g = S.game; const round = g.rounds[g.round];
-      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
+      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
       if (key === lastKey) return; lastKey = key;
       const qk = g.round + ':' + g.q + ':' + g.state; if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
       const team = g.teams.on ? (g.teams.A.includes(me.id) ? g.teams.names.A : g.teams.B.includes(me.id) ? g.teams.names.B : '') : '';
@@ -138,11 +138,30 @@ export async function startPhone() {
         if (m.poll && conn.now() < m.poll.endsAt) return `<div class="pcard"><p class="serif gold" style="margin-top:0">Familienjoker für ${esc(nameOf(m.pid))}</p><p style="font-size:17px">${esc(q.q)}</p>${m.poll.mine !== undefined ? '<p style="text-align:center">Stimme abgegeben ✓</p>' : (q.options || []).map((o, i) => m.hidden.includes(i) ? '' : `<button class="pbtn" data-vote="${i}"><b style="margin-right:10px">${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div>`;
         return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px">${esc(nameOf(m.pid))} spielt</p><p style="opacity:.7">Fiebere mit – beim Familienjoker darfst du abstimmen.</p></div>`;
       }
+      if (round.type === 'buzz') {
+        const b = g.bz; if (!b) return idle; const q = round.questions[b.qi] || {}; const head = `<p style="opacity:.7;margin:0">Buzzer-Bibelquiz · Frage ${b.n} von ${round.plan || 6}</p>`;
+        if (b.state === 'intro') return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:24px">Buzzer-Bibelquiz</p><p>Wer zuerst drückt, muss am Handy antworten. Richtig: +${round.points || 100}, falsch oder zu langsam: −${round.minus || 50}. Tippfehler sind egal.</p></div>`;
+        if (b.state === 'done') return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:24px">Runde geschafft! 🎉</p></div>`;
+        const qtxt = `<p style="font-size:18px">${esc(q.q || '')}</p>`;
+        if (b.state === 'reading') return `<div class="pcard">${head}${qtxt}<p style="text-align:center;opacity:.75">Gleich ist der Buzzer frei …</p></div>`;
+        if (b.state === 'open') {
+          const out = b.locked.includes(me.id); const fb = b.last && b.last.pid === me.id && ['wrong', 'late'].includes(b.last.kind) ? `<p style="color:#ff8a8a;text-align:center">✗ ${b.last.kind === 'late' ? 'Zu spät' : 'Leider falsch'} · −${round.minus || 50}</p>` : '';
+          return `<div class="pcard" style="text-align:center">${head}${qtxt}${fb}${out ? '<p style="opacity:.75">Du bist bei dieser Frage raus.</p>' : '<button class="buzzer" id="bzz">BUZZER</button>'}</div>`;
+        }
+        if (b.state === 'answering') {
+          if (b.pid !== me.id) return `<div class="pcard" style="text-align:center">${head}${qtxt}<p>🔔 <b>${esc(nameOf(b.pid))}</b> hat gebuzzert und antwortet …</p></div>`;
+          return `<div class="pcard">${head}${qtxt}<p class="serif gold" style="text-align:center;font-size:22px">Du bist dran! Deine Antwort:</p><input class="f" id="bzA" autocomplete="off" autocapitalize="sentences" placeholder="Antwort eintippen"><button class="pbtn" id="bzSend" style="margin-top:10px">Antwort senden</button><div class="big-score" id="bzT" style="font-size:30px"></div></div>`;
+        }
+        const sol = q.options ? esc(q.options[q.correct]) : '';
+        const mine = b.last?.pid === me.id;
+        return `<div class="pcard" style="text-align:center">${head}${b.last?.kind === 'right' ? (mine ? `<p class="serif" style="font-size:30px;color:#7fe0a0">✓ Richtig! +${round.points || 100}</p>` : `<p>✓ ${esc(nameOf(b.last.pid))} hatte recht.</p>`) : ''}<p>Lösung: <b>${sol}</b></p></div>`;
+      }
       if (round.type === 'taboo') {
         const tb = g.taboo; if (!tb) return idle; const card = round.questions[tb.card];
-        if (tb.state === 'run' && tb.explainer === me.id && card?.taboo) return `<div class="pcard">${`<div class="big-score" id="ptm2" style="font-size:34px"></div>`}<div class="secret"><div class="k">Nur du siehst diese Karte · erkläre den Begriff</div><div class="serif" style="font-size:32px;margin:10px 0">${esc(card.q)}</div><div class="k" style="margin-top:12px">Verbotene Wörter</div><div style="font-size:18px">${card.taboo.map(esc).join(' · ')}</div></div><p style="opacity:.6;font-size:13px">Der Gastgeber zählt die erratenen Begriffe.</p></div>`;
+        if (tb.state === 'ready' && tb.explainer === me.id) return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:26px;margin:6px 0">Du bist dran!</p><p>Stell dich vor die anderen. Du hast 60 Sekunden, um möglichst viele Begriffe zu erklären – ohne die verbotenen Wörter.</p><button class="buzzer" id="tbGo" style="background:radial-gradient(circle at 35% 30%,#7fe0a0,#1d7a44);font-size:26px">▶ Start</button></div>`;
+        if (tb.state === 'run' && tb.explainer === me.id && card?.taboo) return `<div class="pcard"><div class="big-score" id="ptm2" style="font-size:34px"></div><div class="secret"><div class="k">Nur du siehst diese Karte · erkläre den Begriff</div><div class="serif" style="font-size:32px;margin:10px 0">${esc(card.q)}</div><div class="k" style="margin-top:12px">Verbotene Wörter</div><div style="font-size:18px">${card.taboo.map(esc).join(' · ')}</div></div><div style="display:flex;gap:10px;margin-top:14px"><button class="pbtn" id="tbOk" style="flex:1;background:#1d7a44;font-size:20px">✓ Geschafft</button><button class="pbtn" id="tbNo" style="flex:1;background:#7a2a2a;font-size:20px">✗ Nicht geschafft</button></div><p style="opacity:.6;font-size:13px;text-align:center">${tb.turnPts} erraten</p></div>`;
         const myTeam = g.teams.A.includes(me.id) ? 'A' : 'B';
-        return `<div class="pcard" style="text-align:center"><p style="font-size:18px">${tb.state === 'run' ? (tb.team === myTeam ? `${esc(nameOf(tb.explainer))} erklärt – <b>rate laut!</b>` : `Team ${esc(g.teams.names[tb.team])} ist dran – pass auf, dass keine verbotenen Wörter fallen!`) : 'Gleich geht es weiter.'}</p></div>`;
+        return `<div class="pcard" style="text-align:center"><p style="font-size:18px">${tb.state === 'run' ? (tb.team === myTeam ? `${esc(nameOf(tb.explainer))} erklärt – <b>rate laut!</b>` : `Team ${esc(g.teams.names[tb.team])} ist dran – pass auf, dass keine verbotenen Wörter fallen!`) : (tb.state === 'ready' ? `${esc(nameOf(tb.explainer))} ist gleich dran …` : tb.state === 'done' ? 'Tabu ist vorbei!' : 'Gleich geht es weiter.')}</p></div>`;
       }
       if (round.type === 'fivesec') { const f = g.five; if (!f || !f.pid) return idle; return `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:22px">${f.pid === me.id ? 'Du bist dran!' : esc(nameOf(f.pid)) + ' ist dran'}</p><p style="opacity:.7">Aufgabe und Countdown stehen auf dem Fernseher.</p></div>`; }
       const qq = round.questions[g.q];
@@ -169,6 +188,12 @@ export async function startPhone() {
       $('#estGo') && ($('#estGo').onclick = () => send('answer', { value: $('#est').value }));
       $('#freeGo') && ($('#freeGo').onclick = () => send('answer', { value: $('#free').value }));
       $('#bz') && ($('#bz').onclick = () => { navigator.vibrate?.(120); send('buzz'); });
+      $('#bzz') && ($('#bzz').onclick = () => { navigator.vibrate?.(150); $('#bzz').disabled = true; send('bz:buzz'); });
+      if ($('#bzA')) { const go = () => { const v = $('#bzA').value.trim(); if (!v) return; $('#bzSend').disabled = true; send('bz:answer', { value: v }); }; $('#bzSend').onclick = go; $('#bzA').onkeydown = (e) => e.key === 'Enter' && go(); setTimeout(() => $('#bzA')?.focus(), 200);
+        const el = $('#bzT'); const up = () => { if (!el.isConnected) return; el.textContent = Math.max(0, Math.ceil((S.game.bz.endsAt - conn.now()) / 1000)) + ' s'; setTimeout(up, 250); }; up(); }
+      $('#tbGo') && ($('#tbGo').onclick = () => { navigator.vibrate?.(60); send('taboo:go'); });
+      $('#tbOk') && ($('#tbOk').onclick = () => { navigator.vibrate?.(40); send('taboo:correct'); });
+      $('#tbNo') && ($('#tbNo').onclick = () => { navigator.vibrate?.(40); send('taboo:skip'); });
       $$('[data-mila]').forEach((b) => (b.onclick = () => { $$('[data-mila]').forEach((x) => (x.disabled = true)); b.classList.add('sel'); navigator.vibrate?.(30); send('mil:answer', { value: +b.dataset.mila }); }));
       { const el = $('#ptmM'); const mm = S.game.mil; if (el && mm?.endsAt) { const up = () => { if (!el.isConnected) return; el.textContent = Math.max(0, Math.ceil((mm.endsAt - conn.now()) / 1000)); setTimeout(up, 250); }; up(); } }
       $$('[data-mil]').forEach((b) => (b.onclick = () => { if (confirm(`Antwort ${'ABCD'[+b.dataset.mil]} einloggen?`)) send('mil:answer', { value: +b.dataset.mil }); }));
