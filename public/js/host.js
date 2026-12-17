@@ -40,7 +40,7 @@ export function startHost(conn) {
   $('#sayBtn').onclick = () => { const t = $('#sayTxt').value.trim(); if (t) send('say', { text: t }); };
   $('#sayQuick').onchange = (e) => { if (e.target.value) { send('say', { text: e.target.value }); e.target.value = ''; } };
 
-  const TABS = [['live', 'Regie'], ['prep', 'Vorbereitung'], ['content', 'Inhalte'], ['songs', 'Lieder & Timecodes'], ['film', 'Kinofilm 23:59'], ['musiclib', 'Musikbibliothek'], ['people', 'Teilnehmer'], ['settings', 'Einstellungen'], ['test', 'Testmodus']];
+  const TABS = [['live', 'Regie'], ['prep', 'Vorbereitung'], ['content', 'Inhalte'], ['songs', 'Lieder & Timecodes'], ['film', 'Kinofilm'], ['musiclib', 'Musikbibliothek'], ['people', 'Teilnehmer'], ['settings', 'Einstellungen'], ['test', 'Testmodus']];
   const drawTabs = () => { $('#tabs').innerHTML = TABS.map(([k, l]) => `<button class="hb ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join(''); $$('#tabs [data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; drawTabs(); drawMain(true); })); };
   drawTabs();
 
@@ -134,7 +134,7 @@ export function startHost(conn) {
       <div class="row">${B('‹ Zeile', 'song', { cmd: 'line', line: so.manualLine - 1 })}${B('Zeile ›', 'song', { cmd: 'line', line: so.manualLine + 1 }, 'gold')}${B('Automatik', 'song', { cmd: 'line', line: -1 })}</div>
       <p class="muted">Die Musik-Wiedergabe läuft über die TV-Lautsprecher. Hintergrundmusik ist während der Lieder pausiert.</p>`; },
     film: () => { const st = S.story, n = st?.nodes[S.movie.node]; if (!n) return '<p>Keine story.json geladen.</p>';
-      return `<h2>CHRISTMAS: 23:59</h2><p>Kapitel ${n.chapter} · <b>${esc(n.title)}</b> <span class="muted">(${esc(S.movie.node)})</span> ${S.movie.ended ? '<span class="ok">Film beendet</span>' : ''}</p>
+      return `<h2>DAS LETZTE LICHT</h2><p>Kapitel ${n.chapter} · <b>${esc(n.title)}</b> <span class="muted">(${esc(S.movie.node)})</span> ${S.movie.ended ? '<span class="ok">Film beendet</span>' : ''}</p>
       <p class="muted">${esc(n.synopsis)}</p>
       ${S.movie.awaitChoice ? `<div class="panel" style="border-color:var(--gold2)"><h2>Entscheidung</h2><p style="font-size:16px">${esc(n.choice.question)}</p><div class="row">${n.choice.options.map((o, i) => B(`${i ? 'B' : 'A'}: ${esc(o.label)}`, 'movie:choose', { option: i }, 'gold', `data-confirm="Entscheidung «${esc(o.label)}» bestätigen?"`)).join('')}</div></div>` : ''}
       <div class="row">${B('▶', 'movie:cmd', { cmd: 'play' })}${B('❚❚', 'movie:cmd', { cmd: 'pause' })}${B('−10 s', 'movie:cmd', { cmd: 'seek', value: -10 })}${B('+10 s', 'movie:cmd', { cmd: 'seek', value: 10 })}${B('Untertitel', 'movie:cmd', { cmd: 'subs' })}${B('Szene neu', 'movie:cmd', { cmd: 'restartNode' })}${B('Szene überspringen ›', 'movie:skipNode')}</div>
@@ -255,7 +255,7 @@ export function startHost(conn) {
     for (const sg of S.songs) { const lines = sg.verses.flat().length; const has = await check(sg.audio); const cues = (sg.cues || []).filter((x) => x != null).length; add(has ? true : false, `Lied «${esc(sg.title)}» – Instrumentalaufnahme`, has ? '' : 'fehlt (unter «Lieder & Timecodes» importieren)'); add(cues === lines ? true : false, `Lied «${esc(sg.title)}» – Zeitmarken`, `${cues} / ${lines} Zeilen synchronisiert${cues === lines ? '' : ' – Synchronisation noch nicht fertig'}`); }
     add(S.intro.video ? (await check(S.intro.video)) : 'warn', 'Intro-Video', S.intro.video ? '' : 'optional – sonst läuft die programmierte Kinosequenz');
     const nodes = Object.entries(S.story?.nodes || {}); const miss = []; for (const [id, n] of nodes) if (!(await check(n.video))) miss.push(id);
-    add(!miss.length, `Kinofilm 23:59 – Videos`, miss.length ? `${miss.length} von ${nodes.length} Szenen fehlen: ${miss.join(', ')}` : 'alle vorhanden');
+    add(!miss.length, `Kinofilm – Videos`, miss.length ? `${miss.length} von ${nodes.length} Szenen fehlen: ${miss.join(', ')}` : 'alle vorhanden');
     const mk = modKeys(); const clips = mk.filter(([k]) => S.moderator?.clips?.[k]).length;
     add(clips === mk.length ? true : 'warn', 'Moderator-Stimme (ElevenLabs-Aufnahmen)', `${clips} von ${mk.length} Aufnahmen – fehlende spricht die Computerstimme`);
     const fam = S.game.rounds[0]?.questions || []; add(fam.length >= 6 ? true : 'warn', 'Familienquiz-Fragen', `${fam.length} Fragen`);
@@ -377,7 +377,7 @@ export function startHost(conn) {
     const st = S.story; const m = $('#main'); if (!st) { m.innerHTML = '<div class="panel">Keine story.json</div>'; return; }
     const ids = Object.keys(st.nodes); const have = {}; await Promise.all(ids.map(async (id) => { have[id] = [await mediaExists(st.nodes[id].video), await mediaExists(st.nodes[id].subtitles)]; }));
     const mainPath = (() => { let tot = 0, id = st.start; const seen = new Set(); while (id && !seen.has(id)) { seen.add(id); const n = st.nodes[id]; tot += n.duration || 0; id = n.choice ? n.choice.options[0].next : n.next; } return tot; })();
-    m.innerHTML = `<div class="panel"><h2>CHRISTMAS: 23:59 – Medien</h2><p>${esc(st.note || '')}</p><p class="muted">Geplante Länge Route A: ca. ${Math.round(mainPath / 60)} Minuten Filmmaterial. Es wird kein Film vorgetäuscht: fehlende Szenen sind unten rot markiert und zeigen auf dem TV nur eine Platzhaltertafel.</p>
+    m.innerHTML = `<div class="panel"><h2>DAS LETZTE LICHT – Medien</h2><p>${esc(st.note || '')}</p><p class="muted">Geplante Länge Route A: ca. ${Math.round(mainPath / 60)} Minuten Filmmaterial. Es wird kein Film vorgetäuscht: fehlende Szenen sind unten rot markiert und zeigen auf dem TV nur eine Platzhaltertafel.</p>
       <div class="row"><a class="hb" href="story.json" download="story.json">story.json herunterladen</a><label class="hb">story.json importieren<input type="file" id="stImp" accept=".json" hidden></label></div>
       <table class="cue-table" style="margin-top:12px"><tbody>${ids.map((id) => { const n = st.nodes[id]; return `<tr><td><b>${id}</b></td><td>Kap. ${n.chapter}</td><td>${esc(n.title)}</td><td>${n.duration}s</td><td>${have[id][0] ? '<span class="ok">Video ✓</span>' : '<span class="bad">Video fehlt</span>'} ${have[id][1] ? '<span class="ok">UT ✓</span>' : '<span class="muted">UT –</span>'}</td><td><label class="hb sm">Video<input type="file" data-vid="${id}" accept="video/*" hidden></label><label class="hb sm">UT (.vtt)<input type="file" data-vtt="${id}" accept=".vtt" hidden></label></td></tr>`; }).join('')}</tbody></table></div>`;
     const setNode = (id, k, v) => { const s2 = JSON.parse(JSON.stringify(st)); s2.nodes[id][k] = v; return saveCfg('story', s2); };

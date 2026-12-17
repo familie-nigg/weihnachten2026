@@ -48,7 +48,7 @@ def full_prompt(p, sid):
                ', a blond son around 19 in a ' + ('olive jacket and burgundy beanie' if out else 'burgundy sweater') +
                ', a blond son around 15 in a ' + ('blue puffer jacket' if out else 'blue sweater') +
                ', a small ash-blond boy around 12 in a ' + ('red jacket' if out else 'red sweater'))
-        extra = [k for k in ('ELIAS', 'UHRMACHER') if k in p]
+        extra = [k for k in ('NORA', 'ANTON') if k in p]
         used = (f'Only {6 + len(extra)} people in the whole frame, side by side in one single row, left to right: {row}'
                 + ''.join(f', and {look(k, indoor)}' for k in extra)
                 + '. Nobody else in the room, empty background, no other people.')
@@ -62,7 +62,7 @@ def full_prompt(p, sid):
         if not n and ('family' in p.lower() or 'all six' in p.lower() or 'everyone' in p.lower()):
             count = ' The group is seen from behind or far away, faces not visible.'
     place = 'Indoors, inside a cosy wooden living room.' if indoor and 'living room' in low else ''
-    full_prompt.neg = NEG.replace('extra people, seventh person, crowd, ', '') if extras else NEG
+    full_prompt.neg = NEG.replace('extra people, seventh person, crowd, ', '') if extras else NEG.replace('seventh person, ', '') if fam and ('NORA' in p or 'ANTON' in p or 'little girl' in p) else NEG
     return (f'{place} {p}. {used}{count} {STYLE} Single continuous shot without cuts, natural realistic human motion, '
             'expressive emotional faces, real actors, 35mm film, realistic skin texture, cinematic lighting, '
             'ambient sound of the scene only, nobody speaks, no music.').strip()

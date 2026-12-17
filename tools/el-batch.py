@@ -9,8 +9,8 @@ def log(m):
     line = time.strftime('%d.%m %H:%M:%S ') + m; print(line, flush=True); open(LOG, 'a').write(line + '\n')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 VOICES = {'ERZ': 'JBFqnCBsd6RMkjVDRZzb', 'JOEL': 'nPczCjzI2devNBz1zQrb', 'PAPA': 'iP95p4xoKVk53GoZ742B', 'LEVIN': 'TX3LPaxmHKxFdv7VOQHJ', 'TIMON': 'IKne3meq5aSn9XLyUdCD',
-          'MICHA': 'cgSgspJ2msm6clMCkdW9', 'MAMA': 'hpp4J3VqNfWAUOO0d1Us', 'ELIAS': 'bIHbv24MWmeRgasZH58o', 'UHRMACHER': 'pqHfZKP75CvOlQylNhV4', 'MOD': 'onwK4e9ZLuTAKqWW03F9'}
-BYNAME = {'George': 'ERZ', 'Brian': 'JOEL', 'Chris': 'PAPA', 'Liam': 'LEVIN', 'Charlie': 'TIMON', 'Jessica': 'MICHA', 'Sarah': 'MAMA', 'Will': 'ELIAS', 'Bill': 'UHRMACHER', 'Daniel': 'MOD'}
+          'MICHA': 'cgSgspJ2msm6clMCkdW9', 'MAMA': 'hpp4J3VqNfWAUOO0d1Us', 'ELIAS': 'bIHbv24MWmeRgasZH58o', 'UHRMACHER': 'pqHfZKP75CvOlQylNhV4', 'MOD': 'onwK4e9ZLuTAKqWW03F9', 'ANTON': 'pqHfZKP75CvOlQylNhV4', 'NORA': 'FGY2WhTYpPnrIDTdsKH5'}
+BYNAME = {'George': 'ERZ', 'Brian': 'JOEL', 'Chris': 'PAPA', 'Liam': 'LEVIN', 'Charlie': 'TIMON', 'Jessica': 'MICHA', 'Sarah': 'MAMA', 'Will': 'ELIAS', 'Bill': 'ANTON', 'Daniel': 'MOD', 'Laura': 'NORA'}
 MOOD = {'Energetic': dict(stability=0.35, similarity_boost=0.8, style=0.6), 'Calm': dict(stability=0.6, similarity_boost=0.8, style=0.25),
         'Dramatic': dict(stability=0.4, similarity_boost=0.8, style=0.65)}
 TAG = {'Happy': '[happy]', 'Sad': '[sad]', 'Excited': '[excited]', 'Angry': '[angry]', 'Fearful': '[scared]', 'Surprised': '[surprised]',
@@ -35,7 +35,7 @@ def tts(vid, text, model, settings, out):
         except Exception as e: log(f'Fehler {e}'); time.sleep(5 * (a + 1))
     raise RuntimeError('gescheitert: ' + out)
 
-mod_out = os.path.join(ROOT, 'media/voice/mod_el'); film_out = os.path.join(ROOT, 'media/film-raw/voice_el')
+mod_out = os.path.join(ROOT, 'media/voice/mod_el'); film_out = os.path.join(ROOT, 'media/film-raw/voice')
 os.makedirs(mod_out, exist_ok=True); os.makedirs(film_out, exist_ok=True)
 jobs = []
 for n, mood, t in json.load(open(os.path.join(ROOT, 'tools/mod-jobs-2.json'))): jobs.append(('mod', n, 'MOD', t, mood, 'None'))

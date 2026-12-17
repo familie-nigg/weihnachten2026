@@ -1,37 +1,37 @@
 {
-  "title": "CHRISTMAS: 23:59",
-  "subtitle": "Das Geheimnis der Weihnachtsnacht",
+  "title": "DAS LETZTE LICHT",
+  "subtitle": "Eine Nacht am Falkenhorn",
   "language": "Hochdeutsch",
   "format": "16:9, 1080p oder 4K, H.264/MP4 empfohlen",
   "start": "c01",
-  "note": "Fassung 2: 6 grosse Entscheidungen, jede Route ca. 15 Minuten (6 Hauptszenen à 112 s, 5 Entscheidungsszenen à 30 s, Ende 70 s + Abspann 30 s). Dateien unter media/film/.",
+  "note": "Fassung 3: 6 Entscheidungen, jede Route ca. 21 Minuten. Dateien unter media/film/.",
   "chapters": [
-    "Ein normaler Heiligabend",
-    "Der Junge, der nicht erstarrt",
-    "Der Zug durch die Zeit",
+    "Der Sturm",
+    "Die Brücke",
+    "Die Lawine",
+    "Der Spiegelsee",
     "Die Eishöhle",
-    "Der Sturm am Uhrturm",
-    "Das Herz der Uhr",
-    "Das Weihnachtswunder",
-    "Abspann und geheime Schlussszene"
+    "Der Gipfel",
+    "Die Rettung",
+    "Zuhause"
   ],
   "nodes": {
     "c01": {
       "chapter": 1,
-      "title": "Ein normaler Heiligabend",
+      "title": "Der Sturm",
       "video": "film/c01.mp4",
       "subtitles": "film/c01.vtt",
-      "duration": 112,
-      "synopsis": "Familie Nigg feiert im Chalet. Um 23:58 geht das Licht aus, es klopft dreimal. Vor der Tür: eine alte Schachtel. Dann bleiben alle Uhren stehen – und draussen ist das ganze Dorf erstarrt.",
+      "duration": 154,
+      "synopsis": "Stromausfall an Heiligabend. Ein SOS vom Berg – und ein verzweifelter Grossvater vor der Tür.",
       "choice": {
-        "question": "Die Zeit ist eingefroren. Wohin geht ihr zuerst?",
+        "question": "Ein Kind ist allein auf dem Berg. Welchen Weg nehmt ihr?",
         "options": [
           {
-            "label": "Ins erstarrte Dorf",
+            "label": "Die alte Gondel – schnell, aber riskant",
             "next": "d1a"
           },
           {
-            "label": "Dem Licht im Wald folgen",
+            "label": "Den Waldweg – sicher, aber lang",
             "next": "d1b"
           }
         ]
@@ -39,38 +39,38 @@
     },
     "d1a": {
       "chapter": 1,
-      "title": "Das erstarrte Dorf",
+      "title": "Die Gondel",
       "video": "film/d1a.mp4",
       "subtitles": "film/d1a.vtt",
-      "duration": 30,
-      "synopsis": "Zwischen erstarrten Menschen und schwebendem Glühwein bewegt sich plötzlich jemand.",
+      "duration": 42,
+      "synopsis": "Die alte Gondel fährt noch einmal. Fast.",
       "next": "c02"
     },
     "d1b": {
       "chapter": 1,
-      "title": "Die Lichter im Wald",
+      "title": "Der Waldweg",
       "video": "film/d1b.mp4",
       "subtitles": "film/d1b.vtt",
-      "duration": 30,
-      "synopsis": "Schwebende Lichter führen zu einer alten Kapelle – dort wartet jemand.",
+      "duration": 42,
+      "synopsis": "Im dunklen Wald beobachtet sie jemand.",
       "next": "c02"
     },
     "c02": {
       "chapter": 2,
-      "title": "Der Junge, der nicht erstarrt",
+      "title": "Die Brücke",
       "video": "film/c02.mp4",
       "subtitles": "film/c02.vtt",
-      "duration": 112,
-      "synopsis": "Elias erzählt vom Uhrturm, der die Weihnacht angehalten hat. Dann tauchen die Frostwächter auf.",
+      "duration": 154,
+      "synopsis": "Eine alte Seilbrücke, ein Abgrund – und eine Planke, die bricht.",
       "choice": {
-        "question": "Die Frostwächter kommen! Was tut ihr?",
+        "question": "Wem vertraut ihr?",
         "options": [
           {
-            "label": "Verstecken im Glockenturm",
+            "label": "Der Nase des Hundes",
             "next": "d2a"
           },
           {
-            "label": "Flucht mit den Schlitten",
+            "label": "Der alten Karte – durch den Stollen",
             "next": "d2b"
           }
         ]
@@ -78,38 +78,38 @@
     },
     "d2a": {
       "chapter": 2,
-      "title": "Im Glockenturm",
+      "title": "Brunos Nase",
       "video": "film/d2a.mp4",
       "subtitles": "film/d2a.vtt",
-      "duration": 30,
-      "synopsis": "Versteckt zwischen den Glocken entdecken sie die Schwäche der Frostwächter.",
+      "duration": 42,
+      "synopsis": "Der Hund hat eine Spur.",
       "next": "c03"
     },
     "d2b": {
       "chapter": 2,
-      "title": "Die Schlittenflucht",
+      "title": "Der alte Stollen",
       "video": "film/d2b.mp4",
       "subtitles": "film/d2b.vtt",
-      "duration": 30,
-      "synopsis": "Mit alten Schlitten rasen sie durch das Dorf – knapp an den Frostwächtern vorbei.",
+      "duration": 42,
+      "synopsis": "Dunkelheit, Fledermäuse und morsche Balken.",
       "next": "c03"
     },
     "c03": {
       "chapter": 3,
-      "title": "Der Zug durch die Zeit",
+      "title": "Die Lawine",
       "video": "film/c03.mp4",
       "subtitles": "film/c03.vtt",
-      "duration": 112,
-      "synopsis": "Ein Geisterzug mit einer stummen Schaffnerin fährt durch vergangene Weihnachten – bis ins Jahr 2001.",
+      "duration": 154,
+      "synopsis": "Der Berg bewegt sich. Die Familie wird getrennt.",
       "choice": {
-        "question": "Der Zug hält im Jahr 2001. Was tut ihr?",
+        "question": "Die Lawine hat euch getrennt. Was nun?",
         "options": [
           {
-            "label": "Aussteigen und Elias’ Mutter suchen",
+            "label": "Die drei Grossen klettern über den Grat",
             "next": "d3a"
           },
           {
-            "label": "Weiterfahren bis ans Ende der Strecke",
+            "label": "Zuerst alle wieder zusammen",
             "next": "d3b"
           }
         ]
@@ -117,38 +117,38 @@
     },
     "d3a": {
       "chapter": 3,
-      "title": "Weihnachten 2001",
+      "title": "Über den Grat",
       "video": "film/d3a.mp4",
       "subtitles": "film/d3a.vtt",
-      "duration": 30,
-      "synopsis": "Im Dorf von 2001 sucht Elias seine Mutter – und findet sie im Fenster des Uhrenladens.",
+      "duration": 42,
+      "synopsis": "Die drei Grossen klettern.",
       "next": "c04"
     },
     "d3b": {
       "chapter": 3,
-      "title": "Bis ans Ende der Strecke",
+      "title": "Durch den Schnee",
       "video": "film/d3b.mp4",
       "subtitles": "film/d3b.vtt",
-      "duration": 30,
-      "synopsis": "Durch einen Tunnel aus Eis rast der Zug direkt bis vor den Gletscher.",
+      "duration": 42,
+      "synopsis": "Graben, bis man sich wieder sieht.",
       "next": "c04"
     },
     "c04": {
       "chapter": 4,
-      "title": "Die Eishöhle",
+      "title": "Der Spiegelsee",
       "video": "film/c04.mp4",
       "subtitles": "film/c04.vtt",
-      "duration": 112,
-      "synopsis": "Unter dem Gletscher liegt das Uhrwerk der Weihnacht. Micha öffnet das Tor – dann bricht die Eisbrücke.",
+      "duration": 154,
+      "synopsis": "Jemand singt im Nebel. Dann knackt das Eis.",
       "choice": {
-        "question": "Die Brücke aus Eis bricht! Wie geht ihr hinüber?",
+        "question": "Papa ist durchnässt und eiskalt. Was tut ihr?",
         "options": [
           {
-            "label": "Alle zusammen, Hand in Hand",
+            "label": "Zuerst in der Hütte aufwärmen",
             "next": "d4a"
           },
           {
-            "label": "Joel sichert, die anderen rennen",
+            "label": "Sofort weiter zum Licht",
             "next": "d4b"
           }
         ]
@@ -156,38 +156,38 @@
     },
     "d4a": {
       "chapter": 4,
-      "title": "Hand in Hand",
+      "title": "Die Hütte",
       "video": "film/d4a.mp4",
       "subtitles": "film/d4a.vtt",
-      "duration": 30,
-      "synopsis": "Zusammen geht die Familie über die Brücke – und das Eis heilt unter ihren Füssen.",
+      "duration": 42,
+      "synopsis": "Wärme, Schokolade und ein altes Foto.",
       "next": "c05"
     },
     "d4b": {
       "chapter": 4,
-      "title": "Joel hält sie auf",
+      "title": "Ohne Pause",
       "video": "film/d4b.mp4",
       "subtitles": "film/d4b.vtt",
-      "duration": 30,
-      "synopsis": "Joel stellt sich den Frostwächtern entgegen, bis Levin ihn im letzten Moment rettet.",
+      "duration": 42,
+      "synopsis": "Jeder hilft dem anderen weiter.",
       "next": "c05"
     },
     "c05": {
       "chapter": 5,
-      "title": "Der Sturm am Uhrturm",
+      "title": "Die Eishöhle",
       "video": "film/c05.mp4",
       "subtitles": "film/c05.vtt",
-      "duration": 112,
-      "synopsis": "Durch den Schneesturm kämpfen sie sich zum Turm. Drinnen wartet der Uhrmacher – Elias’ Vater.",
+      "duration": 154,
+      "synopsis": "Nora ist gefunden – doch die Flamme stirbt und der Eingang stürzt ein.",
       "choice": {
-        "question": "Der Uhrmacher steht vor euch. Was sagt ihr ihm?",
+        "question": "Ihr seid im Eis eingeschlossen. Was tut ihr?",
         "options": [
           {
-            "label": "Die Wahrheit über Elias",
+            "label": "Micha klettert durch den Spalt",
             "next": "d5a"
           },
           {
-            "label": "Ihm das alte Foto zeigen",
+            "label": "Alle graben gemeinsam",
             "next": "d5b"
           }
         ]
@@ -195,38 +195,38 @@
     },
     "d5a": {
       "chapter": 5,
-      "title": "Die Wahrheit",
+      "title": "Michas Mut",
       "video": "film/d5a.mp4",
       "subtitles": "film/d5a.vtt",
-      "duration": 30,
-      "synopsis": "Mama erzählt dem Uhrmacher, was mit seinem Sohn geschehen ist.",
+      "duration": 42,
+      "synopsis": "Nur der Kleinste passt durch den Spalt.",
       "next": "c06"
     },
     "d5b": {
       "chapter": 5,
-      "title": "Das Foto von 2001",
+      "title": "Alle zusammen",
       "video": "film/d5b.mp4",
       "subtitles": "film/d5b.vtt",
-      "duration": 30,
-      "synopsis": "Auf dem alten Foto erkennt der Uhrmacher seine Frau Anna.",
+      "duration": 42,
+      "synopsis": "Gemeinsam gegen das Eis.",
       "next": "c06"
     },
     "c06": {
       "chapter": 6,
-      "title": "Das Herz der Uhr",
+      "title": "Die Kapelle am Gipfel",
       "video": "film/c06.mp4",
       "subtitles": "film/c06.vtt",
-      "duration": 112,
-      "synopsis": "Die Maschine bebt. Zwei Hebel – und eine Sekunde bis Mitternacht.",
+      "duration": 154,
+      "synopsis": "Das Licht brennt. Jetzt muss Hilfe kommen.",
       "choice": {
-        "question": "Die letzte Entscheidung: Was macht ihr mit der Zeit?",
+        "question": "Wie ruft ihr Hilfe?",
         "options": [
           {
-            "label": "Die Zeit freilassen (Stern)",
+            "label": "Das grosse Signalfeuer entzünden",
             "next": "e11a"
           },
           {
-            "label": "Die Uhr gemeinsam weiterdrehen (Schneeflocke)",
+            "label": "Die Glocke läuten",
             "next": "e11b"
           }
         ]
@@ -234,38 +234,38 @@
     },
     "e11a": {
       "chapter": 7,
-      "title": "Das Weihnachtswunder – Ende A",
+      "title": "Das Signalfeuer",
       "video": "film/e11a.mp4",
       "subtitles": "film/e11a.vtt",
-      "duration": 70,
-      "synopsis": "Die Zeit ist frei. Das Dorf erwacht, die Glocken läuten.",
+      "duration": 98,
+      "synopsis": "Ein ganzes Tal antwortet.",
       "next": "e12a"
-    },
-    "e12a": {
-      "chapter": 8,
-      "title": "Abspann und geheime Schlussszene",
-      "video": "film/e12a.mp4",
-      "subtitles": "film/e12a.vtt",
-      "duration": 30,
-      "synopsis": "Zurück im Chalet um 00:01.",
-      "end": true
     },
     "e11b": {
       "chapter": 7,
-      "title": "Das Weihnachtswunder – Ende B",
+      "title": "Die Glocke",
       "video": "film/e11b.mp4",
       "subtitles": "film/e11b.vtt",
-      "duration": 70,
-      "synopsis": "Gemeinsam drehen sie die Uhr weiter – und der Uhrmacher findet Frieden.",
+      "duration": 98,
+      "synopsis": "Ein ganzes Dorf macht sich auf den Weg.",
       "next": "e12b"
+    },
+    "e12a": {
+      "chapter": 8,
+      "title": "Zuhause",
+      "video": "film/e12a.mp4",
+      "subtitles": "film/e12a.vtt",
+      "duration": 28,
+      "synopsis": "Und der Berg blinkt zurück.",
+      "end": true
     },
     "e12b": {
       "chapter": 8,
-      "title": "Abspann und geheime Schlussszene",
+      "title": "Zuhause",
       "video": "film/e12b.mp4",
       "subtitles": "film/e12b.vtt",
-      "duration": 30,
-      "synopsis": "Ein letztes Päckli unter dem Baum.",
+      "duration": 28,
+      "synopsis": "Ein Platz mehr am Baum.",
       "end": true
     }
   }

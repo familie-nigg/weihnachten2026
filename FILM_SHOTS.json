@@ -1,15 +1,14 @@
 {
- "style": "Cinematic live-action film shot, photorealistic, Swiss alpine mountain village at Christmas night, warm golden candlelight against deep green and blue snow tones, soft film grain, anamorphic 16:9, shallow depth of field, gentle camera movement.",
+ "style": "Cinematic live-action film shot, photorealistic, Swiss alpine mountains on a dramatic Christmas night, warm lantern light against deep blue snow tones, soft film grain, anamorphic 16:9, shallow depth of field, dynamic camera movement.",
  "cast": {
-  "MAMA": "a slim warm woman around 48 with long straight blond hair parted to the side, light eyes, fine smile lines, gentle smile, small stud earrings, cream cable-knit sweater (outdoors: long camel coat, red wool scarf)",
-  "PAPA": "a middle-aged father around 52, clearly the oldest man in the family, with very short dark hair and a slightly receding hairline, short greyish stubble beard, blue-grey eyes with laugh lines, broad warm smile, dark green sweater (outdoors: navy winter coat)",
-  "JOEL": "a young man around 21 with dark-blond hair and a long side-swept fringe, grey-blue eyes, fair skin, big open smile, grey hoodie (outdoors: black parka)",
-  "LEVIN": "a slim young man around 19 with short straight blond hair and a messy fringe, light blue eyes, fair skin, warm friendly smile, burgundy sweater (outdoors: burgundy knit beanie and olive jacket)",
-  "TIMON": "a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, round friendly face, big open smile, blue sweater (outdoors: blue puffer jacket)",
-  "MICHA": "a slim boy around 12 with short straight ash-blond hair and a fringe, blue-grey eyes, no glasses, shy warm smile, red sweater (outdoors: red jacket and yellow scarf)",
-  "ELIAS": "a pale young man around 18 with dark curly hair, long grey wool scarf, old-fashioned dark wool coat",
-  "UHRMACHER": "an old clockmaker around 75 with a white beard, round brass spectacles, leather apron over a brown coat",
-  "SCHAFFNERIN": "a silent elderly train conductor woman around 65 with a grey bun, dark blue vintage railway uniform with brass buttons and a peaked cap"
+  "MAMA": "a slim warm woman around 48 with long straight light blond hair parted to the side, light eyes, fine smile lines, a smile with a small gap between the front teeth, small stud earrings, cream cable-knit sweater (outdoors: long camel coat, red wool scarf)",
+  "PAPA": "a middle-aged father around 52, clearly the oldest man in the family, with very short dark greying hair and a slightly receding hairline, short salt-and-pepper stubble, blue-grey eyes with laugh lines, broad warm smile, dark green sweater (outdoors: navy winter coat)",
+  "JOEL": "a young man around 21 with short ash-blond hair and a straight fringe, narrow grey-blue eyes, fair skin, wide open smile, grey hoodie (outdoors: black parka)",
+  "LEVIN": "a slim young man around 19 with short textured golden-blond hair and a choppy fringe, light blue eyes, fair skin, calm friendly smile, burgundy sweater (outdoors: burgundy knit beanie and olive jacket)",
+  "TIMON": "a sporty teenage boy around 15 with tousled medium-length blond hair swept to the side, blue eyes, rosy cheeks, cheeky grin, blue sweater (outdoors: blue puffer jacket)",
+  "MICHA": "a boy around 12 with short straight ash-blond hair and a short fringe, blue-grey eyes, round cheeks, no glasses, warm smile, red sweater (outdoors: red jacket and yellow scarf)",
+  "NORA": "a little girl around 8 with two brown braids, big brown eyes, freckles, white knitted hat and dark blue wool coat",
+  "ANTON": "an old mountain guide around 75 with a full white beard, weathered face, brown felt hat and heavy grey loden coat"
  },
  "hintergruende": {
   "missions": "Close-up of a dark antique wooden desk by candlelight, six sealed cream envelopes with red wax seals, slowly flickering candle, snow falling outside a frosted window, slow dolly in",
@@ -27,1646 +26,2140 @@
   "review": "Warm living room at night, a crackling fireplace and a Christmas tree with soft bokeh lights, slow camera drift"
  },
  "regeln": [
-  "Erfundene Darsteller, keine echten Familienfotos",
-  "Statisten (Dorfbewohner, Reisende, Frostwächter) reden nie",
   "Nie Platzhalter als fertigen Film ausgeben"
  ],
  "szenen": {
   "c01": {
-   "titel": "Ein normaler Heiligabend",
-   "dauer": 112,
+   "titel": "Der Sturm",
+   "dauer": 154,
    "audio": [
     [
      "ERZ",
-     "Vierundzwanzigster Dezember. Ein Chalet in den Bergen. Familie Nigg. Ein Abend wie jedes Jahr …"
-    ],
-    [
-     "ERZ",
-     "… dachten sie."
-    ],
-    [
-     "MICHA",
-     "Jaaa! Das ist das beste Geschenk überhaupt!"
+     "Heiligabend. Familie Nigg feiert im Chalet, während draussen der Sturm aufzieht."
     ],
     [
      "TIMON",
-     "Krass. Socken. Mein Leben ist komplett."
+     "Ich habe nichts gegessen. Das war der Luftzug."
+    ],
+    [
+     "MICHA",
+     "Eine richtige Expeditionslampe! Die blendet bis zum Mond!"
     ],
     [
      "PAPA",
-     "Wisst ihr, warum der Weihnachtsbaum nie krank wird? Er hat immer Nadeln dabei."
-    ],
-    [
-     "MAMA",
-     "Schatz. Jedes Jahr. Jedes. Jahr."
-    ],
-    [
-     "SFX",
-     "Licht flackert, Stromausfall"
+     "Wisst ihr, was ein Schneemann isst? Eisbergsalat."
     ],
     [
      "ERZ",
-     "Um dreiundzwanzig Uhr achtundfünfzig ging das Licht aus."
-    ],
-    [
-     "SFX",
-     "Dreimal Klopfen"
-    ],
-    [
-     "JOEL",
-     "Bleibt hinter mir."
-    ],
-    [
-     "PAPA",
-     "Hallo? … Da ist niemand."
+     "Um zweiundzwanzig Uhr fiel im ganzen Tal der Strom aus."
     ],
     [
      "LEVIN",
-     "Eine Taschenuhr, ein Schlüssel … und eine Karte vom Dorf."
+     "Seht ihr das? Da oben blinkt etwas. Dreimal kurz, dreimal lang."
     ],
     [
-     "MICHA",
-     "Die Uhr! Alle Uhren bleiben stehen!"
-    ],
-    [
-     "ERZ",
-     "Dreiundzwanzig Uhr neunundfünfzig. Und die Welt hielt den Atem an."
-    ],
-    [
-     "TIMON",
-     "Okay. Das ist jetzt offiziell gruselig."
+     "JOEL",
+     "Das ist ein SOS."
     ],
     [
      "MAMA",
-     "Die Leute … sie bewegen sich nicht mehr."
+     "Kommen Sie rein, Sie sind ja halb erfroren."
+    ],
+    [
+     "ANTON",
+     "Meine Enkelin, Nora. Sie ist allein auf den Berg gegangen."
+    ],
+    [
+     "ANTON",
+     "Jedes Jahr zündeten ihre Grossmutter und ich oben die Laterne an. Dieses Jahr ist sie nicht mehr da."
+    ],
+    [
+     "ANTON",
+     "Der Helikopter kann bei diesem Sturm nicht fliegen."
+    ],
+    [
+     "MICHA",
+     "Wie alt ist sie?"
+    ],
+    [
+     "ANTON",
+     "Acht."
+    ],
+    [
+     "PAPA",
+     "Dann warten wir nicht. Wir gehen."
+    ],
+    [
+     "MAMA",
+     "Aber wir bleiben zusammen. Alle."
+    ],
+    [
+     "LEVIN",
+     "Zwei Wege führen hinauf. Die alte Gondel oder der Waldweg."
     ]
    ],
    "shots": [
     {
      "id": "c01_01",
-     "prompt": "Wide establishing shot slowly pushing in on a cosy wooden chalet in deep snow at night, every window glowing, snow falling",
+     "prompt": "Wide aerial shot slowly descending on a small Swiss mountain village in a gathering snowstorm at night, one chalet glowing warmly, a huge dark peak behind it",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_02",
-     "prompt": "Inside a cosy living room by the decorated Christmas tree: MAMA and PAPA laughing together on the sofa, camera drifting past the tree",
+     "prompt": "Inside a cosy living room: MAMA taking a tray of fresh Christmas cookies from the table, smiling, camera drifting past the lit Christmas tree",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_03",
-     "prompt": "Inside: close-up of MICHA tearing gold wrapping paper, eyes wide with excitement",
+     "prompt": "Inside a cosy living room: TIMON secretly stealing a cookie while JOEL watches him and grins",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_04",
-     "prompt": "Inside: TIMON holding up a pair of woollen socks with a sarcastic grin, JOEL laughing next to him",
+     "prompt": "Inside a cosy living room: close-up of MICHA unwrapping a sturdy metal flashlight, eyes shining, switching it on",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_05",
-     "prompt": "Inside: LEVIN at the window wiping the fogged glass, curious look outside",
+     "prompt": "Inside a cosy living room: PAPA telling a joke with a raised mug, LEVIN laughing and shaking his head",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_06",
-     "prompt": "Inside: PAPA raising a glass and telling a joke, MAMA rolling her eyes with a smile",
+     "prompt": "Inside: close-up of an old radio on a wooden shelf, its dial glowing, frost on the window behind it",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_07",
-     "prompt": "Inside: the tree lights and candles flicker violently, MAMA and PAPA look up in surprise",
+     "prompt": "Outside: the storm hits, snow whipping sideways past a swaying street lamp, shutters banging",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_08",
-     "prompt": "Inside: total blackout, only two candles lighting the faces of JOEL, LEVIN and TIMON frozen in silence",
+     "prompt": "Outside wide shot: all the lights of the village going dark one street after another",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_09",
-     "prompt": "Outside: close-up of heavy old boots crunching through fresh snow towards the chalet door, no face visible",
+     "prompt": "Inside a dark living room by candlelight: MAMA lighting a second candle, PAPA beside her looking worried",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_10",
-     "prompt": "Close-up of a gloved hand knocking three times on an old wooden front door",
+     "prompt": "Inside: LEVIN at the dark window wiping the glass and staring intently up at the mountain",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_11",
-     "prompt": "Inside: PAPA opening the front door with a candle, icy wind and snow blowing in, nobody outside",
+     "prompt": "Far up on a black mountain summit a single small light blinking in rhythm through the blizzard",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_12",
-     "prompt": "Close-up: an old wooden box tied with a gold ribbon lying on the doormat, snow settling on it",
+     "prompt": "Inside: close-up of MICHA pressing his face to the window, flashlight in hand, JOEL next to him",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_13",
-     "prompt": "Inside by candlelight: MAMA and MICHA leaning over the open box, inside a golden pocket watch, an iron key and a folded old map",
+     "prompt": "Close-up of a fist in a frozen leather glove hammering on a wooden front door",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_14",
-     "prompt": "Inside: a wall clock whose hands jump to 23:59 and stop, the pendulum freezing mid-swing",
+     "prompt": "Inside: PAPA opening the front door, ANTON stumbling in covered in snow and ice, exhausted",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_15",
-     "prompt": "Outside, wide shot from behind: a family of six stepping out of the chalet into a silent village, many villagers frozen completely still mid-movement like statues, snowflakes hanging motionless in the air",
+     "prompt": "Inside by candlelight: ANTON sitting wrapped in a blanket, hands trembling, MAMA handing him a steaming cup",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c01_16",
-     "prompt": "Wide shot of a snowy village street at night: many villagers frozen completely still mid-movement like statues, snowflakes hanging motionless in the air, a man frozen while throwing a snowball, the snowball hanging in the air",
+     "prompt": "Close-up: ANTON holding a small faded photograph of a smiling little girl with braids",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_17",
+     "prompt": "Inside: close-up of ANTON with wet eyes, speaking urgently",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_18",
+     "prompt": "Outside: small footprints in deep snow leading uphill into the dark, slowly being covered by drifting snow",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_19",
+     "prompt": "Inside: close-up of PAPA looking at MAMA, a long silent glance, then a determined nod",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_20",
+     "prompt": "Inside: JOEL pulling on a black parka and lacing heavy boots with a serious face",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_21",
+     "prompt": "Inside: LEVIN spreading an old mountain map on the table, TIMON holding a candle over it",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c01_22",
+     "prompt": "Outside wide shot from behind: a family of six with lanterns and backpacks stepping out into the raging blizzard towards the mountain",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d1a": {
-   "titel": "Das erstarrte Dorf",
-   "dauer": 30,
+   "titel": "Die Gondel",
+   "dauer": 42,
    "audio": [
     [
-     "TIMON",
-     "Hallo? Erde an Dorf?"
+     "JOEL",
+     "Komm schon, du altes Ding. Spring an!"
     ],
     [
      "MICHA",
-     "Der Glühwein schwebt in der Luft!"
+     "Sie fährt! Sie fährt wirklich!"
     ],
     [
-     "JOEL",
-     "Da! Da bewegt sich einer!"
+     "TIMON",
+     "Nur damit ihr es wisst: Ich schaue nicht runter."
+    ],
+    [
+     "PAPA",
+     "Du schaust gerade runter."
+    ],
+    [
+     "LEVIN",
+     "Der Motor stirbt. Festhalten!"
     ]
    ],
    "shots": [
     {
      "id": "d1a_01",
-     "prompt": "A frozen Christmas market at night, wooden stalls with warm lights, many villagers frozen completely still mid-movement like statues, snowflakes hanging motionless in the air, a vendor frozen pouring mulled wine, the liquid hanging in the air",
+     "prompt": "Inside a dark gondola station, JOEL yanking the cord of an old diesel generator, sparks and smoke",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d1a_02",
-     "prompt": "Close-up: TIMON and MICHA walking slowly between frozen villagers, waving a hand in front of a frozen face",
+     "prompt": "An old red cable car gondola jerking out of the station into the blizzard",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d1a_03",
-     "prompt": "Frozen carol singers with open mouths and song books, snowflakes hanging around them, camera gliding past",
+     "prompt": "Inside a swaying gondola cabin: MICHA and MAMA gripping the rail, lantern swinging",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d1a_04",
-     "prompt": "Between the frozen people a pale young man with dark curly hair turns around and looks straight into the camera: ELIAS",
+     "prompt": "The tiny red gondola hanging high over a deep snowy gorge, wind shoving it sideways",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1a_05",
+     "prompt": "Inside the gondola cabin: close-up of TIMON looking down through the icy window, swallowing hard",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1a_06",
+     "prompt": "The gondola grinding to a stop with a violent jolt just before the upper station, ice raining from the cable",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d1b": {
-   "titel": "Die Lichter im Wald",
-   "dauer": 30,
+   "titel": "Der Waldweg",
+   "dauer": 42,
    "audio": [
     [
-     "LEVIN",
-     "Die Lichter zeigen uns den Weg."
-    ],
-    [
      "JOEL",
-     "Oder sie locken uns in eine Falle."
+     "Tretet genau in meine Spur."
+    ],
+    [
+     "MAMA",
+     "Micha! Vorsicht, der Ast!"
+    ],
+    [
+     "TIMON",
+     "Bitte sag mir, dass das ein Reh ist."
+    ],
+    [
+     "MICHA",
+     "Es ist ein Hund! Ein riesiger Hund!"
     ],
     [
      "LEVIN",
-     "Da vorne! Jemand ist da!"
+     "Auf dem Halsband steht Bruno. Er gehört Anton."
     ]
    ],
    "shots": [
     {
      "id": "d1b_01",
-     "prompt": "A snowy pine forest at night, a trail of small floating golden lights leading between the trees",
+     "prompt": "A dense snow-laden pine forest at night, lantern light bobbing between the trunks",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d1b_02",
-     "prompt": "LEVIN and JOEL walking through deep snow following the floating lights, breath steaming",
+     "prompt": "JOEL breaking a path through waist-deep snow, LEVIN behind him holding the map and a lantern",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d1b_03",
-     "prompt": "An old ruined stone chapel in the forest, candles burning by themselves in the snow",
+     "prompt": "A heavy pine branch cracking and crashing down into the snow just behind MICHA and MAMA",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d1b_04",
-     "prompt": "In the chapel ruin a pale young man with dark curly hair turns around, holding a lantern: ELIAS",
+     "prompt": "Two glowing animal eyes watching from the darkness between the trees",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1b_05",
+     "prompt": "Close-up: MICHA slowly raising his flashlight into the dark, holding his breath",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d1b_06",
+     "prompt": "The flashlight beam reveals a big Saint Bernard dog with a small barrel on its collar, wagging its tail in the snow",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "c02": {
-   "titel": "Der Junge, der nicht erstarrt",
-   "dauer": 112,
+   "titel": "Die Brücke",
+   "dauer": 154,
    "audio": [
     [
-     "ELIAS",
-     "Ihr bewegt euch. Endlich. Ich warte seit fünfundzwanzig Jahren auf euch."
-    ],
-    [
-     "JOEL",
-     "Keinen Schritt weiter. Wer bist du?"
-    ],
-    [
-     "ELIAS",
-     "Elias. Meine Uhr ist genauso stehen geblieben wie eure."
-    ],
-    [
-     "MAMA",
-     "Das Foto … das sind wir. Aber es ist von 2001."
-    ],
-    [
-     "ELIAS",
-     "Der Uhrturm dort oben hat die Weihnacht angehalten. Wenn er nicht weiterläuft, bleibt es für immer 23 Uhr 59."
-    ],
-    [
-     "PAPA",
-     "Und was sind … die da?"
-    ],
-    [
-     "ELIAS",
-     "Die Frostwächter. Sie sehen alles, was sich bewegt."
-    ],
-    [
-     "TIMON",
-     "Super. Und wir sind die Einzigen, die sich bewegen."
-    ],
-    [
-     "SFX",
-     "Eisiges Knistern"
+     "ERZ",
+     "Zurück führte nur ein Weg. Nach vorne nur eine Brücke."
     ],
     [
      "LEVIN",
-     "Die Karte zeigt zwei Wege zum Turm."
-    ],
-    [
-     "MICHA",
-     "Sie kommen näher!"
+     "Die Seile sind alt. Einer nach dem anderen."
     ],
     [
      "PAPA",
-     "Ganz ruhig. Wir bleiben zusammen."
+     "Micha, dich binde ich fest. Keine Diskussion."
+    ],
+    [
+     "JOEL",
+     "Ich gehe zuerst."
+    ],
+    [
+     "MAMA",
+     "Nicht runterschauen. Nur nach vorne."
+    ],
+    [
+     "TIMON",
+     "Die hält. Kein Proble…"
+    ],
+    [
+     "MICHA",
+     "Timon!"
+    ],
+    [
+     "TIMON",
+     "Ich kann nicht mehr! Meine Finger!"
+    ],
+    [
+     "JOEL",
+     "Ich hab dich. Ich lass dich nicht los. Niemals."
+    ],
+    [
+     "LEVIN",
+     "Auf drei. Eins, zwei, drei!"
+    ],
+    [
+     "TIMON",
+     "Okay. Du darfst eine Woche lang mein Dessert haben."
+    ],
+    [
+     "JOEL",
+     "Zwei Wochen."
+    ],
+    [
+     "PAPA",
+     "Also zurück nehmen wir einen anderen Weg."
+    ],
+    [
+     "MICHA",
+     "Ein Handschuh! Ein kleiner roter Handschuh!"
+    ],
+    [
+     "MAMA",
+     "Sie war hier. Sie ist ganz in der Nähe."
+    ],
+    [
+     "LEVIN",
+     "Bruno will durch den Hang. Die Karte sagt: durch den alten Stollen."
     ]
    ],
    "shots": [
     {
      "id": "c02_01",
-     "prompt": "Close-up: ELIAS stepping closer, snowflakes hanging motionless around his face, worried eyes",
+     "prompt": "Wide shot of a narrow old rope bridge with wooden planks stretching across a deep black gorge in driving snow",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_02",
-     "prompt": "JOEL stepping protectively in front of MICHA, facing ELIAS",
+     "prompt": "A big Saint Bernard dog standing at the start of the rope bridge, barking into the storm",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_03",
-     "prompt": "ELIAS opening his old coat and showing an identical golden pocket watch, also stopped at 23:59",
+     "prompt": "Close-up: LEVIN testing the first frozen plank with his boot, studying the ropes",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_04",
-     "prompt": "Close-up of an old photograph from 2001 in ELIAS hand, a snowy village square",
+     "prompt": "PAPA tying a climbing rope around the waist of MICHA with careful hands",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_05",
-     "prompt": "MAMA taking the photo, her face pale, PAPA looking over her shoulder",
+     "prompt": "JOEL stepping onto the swaying bridge first, lantern in hand",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_06",
-     "prompt": "ELIAS pointing up at a dark clock tower high on a mountain above the village, its clock glowing pale blue",
+     "prompt": "View down into the bottomless gorge, snowflakes falling away into darkness",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_07",
-     "prompt": "Wide shot: the huge mountain clock tower against the night sky, lightning of blue light around its face",
+     "prompt": "MAMA walking across the swaying bridge, both hands on the ropes, eyes fixed ahead",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_08",
-     "prompt": "Low angle: tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently, emerging from the snow at the end of the village street",
+     "prompt": "Close-up: a frayed rope on the bridge slowly tearing fibre by fibre",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_09",
-     "prompt": "More tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently turning their heads slowly towards the camera between frozen villagers",
+     "prompt": "TIMON in the middle of the bridge when a wooden plank snaps under his boot",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_10",
-     "prompt": "Close-up: TIMON and MICHA ducking behind a frozen sleigh, hands over their mouths",
+     "prompt": "Close-up: TIMON hanging from the side rope with both hands, legs dangling over the abyss, face strained",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_11",
-     "prompt": "The frost guardians passing the frozen sleigh, ice crystals forming on the wood where they glide by",
+     "prompt": "JOEL throwing himself flat on the planks and catching the wrist of TIMON",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_12",
-     "prompt": "LEVIN looking at the old map by the light of the pocket watch, finger tracing a path",
+     "prompt": "Close-up of two gloved hands locked together, slipping slightly in the snow",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_13",
-     "prompt": "JOEL and LEVIN running through a narrow snowy alley between old wooden houses",
+     "prompt": "JOEL and LEVIN pulling TIMON back up onto the bridge with all their strength",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_14",
-     "prompt": "MAMA pulling MICHA by the hand around a corner, frost spreading over the wall behind them",
+     "prompt": "TIMON lying on his back on the far side, breathing hard, then starting to laugh with relief",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_15",
-     "prompt": "Wide shot from behind: a family of six and a young man hiding in the shadow of a church, tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently in the street",
+     "prompt": "MAMA hugging TIMON tightly in the snow, eyes closed",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c02_16",
-     "prompt": "Close-up: ELIAS whispering urgently, frost on his eyelashes",
+     "prompt": "The rope bridge behind them breaking apart and falling into the gorge",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_17",
+     "prompt": "Close-up: PAPA staring back at the empty gorge, snow on his stubble",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_18",
+     "prompt": "A big Saint Bernard dog sniffing the snow and suddenly bounding uphill",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_19",
+     "prompt": "Close-up: MICHA pulling a small red knitted mitten out of the snow",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_20",
+     "prompt": "Close-up: MAMA holding the small red mitten against her chest, worried",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_21",
+     "prompt": "An old wooden mine entrance half hidden under icicles in the mountainside, black inside",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c02_22",
+     "prompt": "LEVIN holding the map up to a lantern, pointing between the mine entrance and the steep slope",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d2a": {
-   "titel": "Im Glockenturm",
-   "dauer": 30,
+   "titel": "Brunos Nase",
+   "dauer": 42,
    "audio": [
     [
-     "TIMON",
-     "Leise … ganz leise."
+     "MICHA",
+     "Bruno, warte auf uns!"
+    ],
+    [
+     "MICHA",
+     "Sie hat hier Pause gemacht. Die Spur ist frisch!"
+    ],
+    [
+     "PAPA",
+     "Braver Hund. Besser als jedes Navi."
     ],
     [
      "LEVIN",
-     "Der Ton der Glocke! Sie mögen ihn nicht!"
-    ],
-    [
-     "JOEL",
-     "Sie ziehen ab. Weiter!"
+     "Er führt uns direkt zum Grat."
     ]
    ],
    "shots": [
     {
      "id": "d2a_01",
-     "prompt": "Inside an old wooden church bell tower, JOEL and TIMON climbing a steep creaking ladder in candlelight",
+     "prompt": "A big Saint Bernard dog ploughing through deep snow up a steep slope, lantern lights following",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d2a_02",
-     "prompt": "Inside the bell tower: huge bronze bells, MICHA pressing himself against the wall, holding his breath",
+     "prompt": "MICHA and TIMON scrambling after the dog on hands and knees",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d2a_03",
-     "prompt": "View down from the tower: tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently gliding through the street below",
+     "prompt": "A small snow hollow under a pine tree with a child-sized imprint and a cookie wrapper",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d2a_04",
-     "prompt": "Inside the bell tower: LEVIN touching a bell, a single deep tone vibrates, the frost guardians below turn away",
+     "prompt": "Close-up: MICHA holding the cookie wrapper up to the lantern, hopeful face",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2a_05",
+     "prompt": "A big Saint Bernard dog howling on a rocky ledge against the storm clouds",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2a_06",
+     "prompt": "Wide shot from behind: small figures with lanterns climbing a huge snowy ridge",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d2b": {
-   "titel": "Die Schlittenflucht",
-   "dauer": 30,
+   "titel": "Der alte Stollen",
+   "dauer": 42,
    "audio": [
     [
-     "MICHA",
-     "Schneller! Schneller!"
+     "LEVIN",
+     "Hundertfünfzig Schritte, dann links."
     ],
     [
-     "PAPA",
-     "Ich habe seit 1990 keinen Schlitten mehr gesteuert!"
+     "TIMON",
+     "Fledermäuse! Natürlich Fledermäuse!"
+    ],
+    [
+     "JOEL",
+     "Der Balken bricht. Raus hier!"
+    ],
+    [
+     "MICHA",
+     "Schaut! Eine kleine Hand im Frost."
     ],
     [
      "MAMA",
-     "Das merkt man, Schatz!"
+     "Dann ist sie auch hier durch."
     ]
    ],
    "shots": [
     {
      "id": "d2b_01",
-     "prompt": "Two old wooden sleds racing down a steep snowy village street at night, snow spraying",
+     "prompt": "Inside a dark old mine tunnel, lantern light on wet rock and rotten wooden beams",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d2b_02",
-     "prompt": "Close-up: MICHA and TIMON on a sled screaming with excitement and fear",
+     "prompt": "Inside the mine tunnel: LEVIN leading with the map, JOEL ducking under a low beam",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d2b_03",
-     "prompt": "Close-up: PAPA steering a sled with MAMA behind him, both laughing and terrified",
+     "prompt": "Inside the mine tunnel: a sudden swarm of bats bursting over TIMON who throws up his arms",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d2b_04",
-     "prompt": "The sleds shooting under a frozen arch of Christmas lights while tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently reach out and miss",
+     "prompt": "Inside the mine tunnel: dust and pebbles trickling from a cracking wooden support",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2b_05",
+     "prompt": "Inside the mine tunnel: MAMA pulling MICHA forward as rocks fall behind them",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d2b_06",
+     "prompt": "Inside the mine tunnel: a small child handprint in the frost on the wall near a bright exit",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "c03": {
-   "titel": "Der Zug durch die Zeit",
-   "dauer": 112,
+   "titel": "Die Lawine",
+   "dauer": 154,
    "audio": [
     [
      "ERZ",
-     "Der alte Bahnhof war seit Jahren verlassen. Doch heute Nacht kam ein Zug."
-    ],
-    [
-     "MICHA",
-     "Ein echter Dampfzug!"
-    ],
-    [
-     "TIMON",
-     "Kein Lokführer. Genau. Kein. Lokführer."
+     "Kurz vor dem Gipfel wurde es plötzlich ganz still."
     ],
     [
      "PAPA",
-     "Ich hoffe, die nehmen Halbtax."
-    ],
-    [
-     "ELIAS",
-     "Dieser Zug fährt nicht durch die Berge. Er fährt durch die Zeit."
-    ],
-    [
-     "LEVIN",
-     "Die Reisenden … sie sind auch eingefroren."
-    ],
-    [
-     "MAMA",
-     "Sie sehen so friedlich aus. Als würden sie nach Hause fahren."
-    ],
-    [
-     "MICHA",
-     "Draussen! Da ist 2001!"
-    ],
-    [
-     "ELIAS",
-     "Dort war meine Mutter noch da. An Weihnachten 2001."
+     "Halt. Hört ihr das?"
     ],
     [
      "JOEL",
-     "Wir sind bei dir, Elias."
+     "Lawine! Zum Felsen! Jetzt!"
     ],
     [
-     "PAPA",
-     "Die Uhr … sie zittert. Als wollte sie wieder laufen."
+     "MAMA",
+     "Micha, komm zu mir!"
     ],
     [
      "ERZ",
-     "Der Zug hielt. Die Tür ging auf. Und die Zeit wartete auf eine Antwort."
+     "Dann war alles weiss."
+    ],
+    [
+     "JOEL",
+     "Levin? Timon? Antwortet!"
+    ],
+    [
+     "TIMON",
+     "Ich bin da. Ich habe Schnee an Orten, die ich nicht kannte."
+    ],
+    [
+     "JOEL",
+     "Wo sind Mami, Papi und Micha?"
+    ],
+    [
+     "PAPA",
+     "Micha? Schau mich an. Alles noch dran?"
+    ],
+    [
+     "MICHA",
+     "Meine Lampe geht noch!"
+    ],
+    [
+     "LEVIN",
+     "Papi, hörst du mich? Seid ihr verletzt?"
+    ],
+    [
+     "PAPA",
+     "Uns geht es gut. Zwischen uns liegt ein halber Berg."
+    ],
+    [
+     "MAMA",
+     "Und Nora hat nicht mehr viel Zeit."
+    ],
+    [
+     "LEVIN",
+     "Wir könnten über den Grat klettern. Oder wir graben uns zu euch durch."
     ]
    ],
    "shots": [
     {
      "id": "c03_01",
-     "prompt": "Wide shot of an old abandoned mountain railway station at night, snow on the platform, a single lamp glowing",
+     "prompt": "Wide shot of an enormous steep snowfield below a jagged summit, the storm tearing snow off the ridge",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_02",
-     "prompt": "A huge black steam locomotive rolling silently into the station, steam glowing golden, no driver",
+     "prompt": "Small lantern lights of hikers crossing the huge white slope, seen from far away",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_03",
-     "prompt": "Close-up: MICHA staring at the locomotive with open mouth",
+     "prompt": "Close-up: PAPA stopping and raising his hand, listening",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_04",
-     "prompt": "A silent elderly train conductor woman stepping down from the train, holding up a lantern: SCHAFFNERIN",
+     "prompt": "Close-up: a thin crack shooting across the smooth snow surface",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_05",
-     "prompt": "Close-up: SCHAFFNERIN silently checking a ticket and pointing into the carriage with a white glove",
+     "prompt": "High on the mountain a huge slab of snow breaking loose",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_06",
-     "prompt": "Inside an old wooden train carriage with brass lamps: travellers frozen in their seats like statues, a woman frozen while knitting",
+     "prompt": "A massive roaring avalanche thundering down the mountainside in a cloud of white powder",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_07",
-     "prompt": "Inside the train carriage: LEVIN and TIMON walking slowly past frozen passengers",
+     "prompt": "JOEL shouting and pointing to a large rock, snow dust swirling around him",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_08",
-     "prompt": "Inside the train carriage: MAMA sitting down next to a frozen grandmother holding a cake box, smiling softly",
+     "prompt": "LEVIN and TIMON diving behind a huge boulder as snow crashes over them",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_09",
-     "prompt": "Outside the train window: snowy mountains rushing by, then the landscape glitters and changes like a memory",
+     "prompt": "MAMA wrapping both arms around MICHA behind a rock while the white cloud engulfs them",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_10",
-     "prompt": "Outside the train window: a village street from 2001 with old cars and people moving in fast motion",
+     "prompt": "Total whiteout, snow rushing past the lens, a lantern tumbling and going dark",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_11",
-     "prompt": "Inside the train carriage: ELIAS looking out of the window, tears in his eyes",
+     "prompt": "Silence: a smooth new snowfield in moonlight, one glove lying on the surface",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_12",
-     "prompt": "Inside: JOEL putting his hand on ELIAS shoulder",
+     "prompt": "Close-up: a gloved hand breaking through the snow from below",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_13",
-     "prompt": "The steam locomotive crossing a high stone viaduct above a frozen gorge under the stars",
+     "prompt": "JOEL digging himself out, coughing, looking around wildly",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_14",
-     "prompt": "Inside the train carriage: PAPA showing MICHA the golden pocket watch, its hands now trembling",
+     "prompt": "JOEL and LEVIN pulling TIMON out of the snow",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_15",
-     "prompt": "The train slowing down in a snowy village station from 2001, warm lights, people with old-fashioned coats on the platform",
+     "prompt": "On the other side of a deep snow barrier PAPA brushing snow from the face of MICHA",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c03_16",
-     "prompt": "Close-up: SCHAFFNERIN opening the carriage door and silently waiting",
+     "prompt": "Close-up: MICHA opening his eyes and giving a small smile",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_17",
+     "prompt": "Close-up: MAMA crying with relief and kissing the forehead of MICHA",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_18",
+     "prompt": "Close-up: an old yellow walkie-talkie crackling in a frozen glove",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_19",
+     "prompt": "Close-up: LEVIN speaking into the walkie-talkie, frost on his eyebrows",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_20",
+     "prompt": "A big Saint Bernard dog digging frantically in the snow",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_21",
+     "prompt": "JOEL looking up at a sharp icy ridge leading over the barrier of snow",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c03_22",
+     "prompt": "Wide shot: a towering wall of avalanche snow dividing two small groups of lanterns",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d3a": {
-   "titel": "Weihnachten 2001",
-   "dauer": 30,
+   "titel": "Über den Grat",
+   "dauer": 42,
    "audio": [
     [
-     "ELIAS",
-     "Mama …"
+     "JOEL",
+     "Seil straff halten. Keine Heldentaten."
+    ],
+    [
+     "TIMON",
+     "Sagt der, der vorne klettert."
+    ],
+    [
+     "MICHA",
+     "Hier unten! Ich blinke!"
     ],
     [
      "MAMA",
-     "Sie sieht dich. Ich glaube, sie sieht dich."
+     "Macht so etwas nie wieder."
     ],
     [
-     "ELIAS",
-     "Sie hat für Papa ein Geschenk gemacht. Eine Uhr."
+     "LEVIN",
+     "Versprochen. Bis zum nächsten Mal."
     ]
    ],
    "shots": [
     {
      "id": "d3a_01",
-     "prompt": "A snowy village square in 2001 at night, people in old-fashioned coats walking, a big Christmas tree in the middle",
+     "prompt": "JOEL climbing an icy rock ridge in moonlight, ice axe biting into the ice",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d3a_02",
-     "prompt": "ELIAS and MAMA walking through the crowd, ELIAS searching every face",
+     "prompt": "LEVIN and TIMON roped together balancing along a knife-edge ridge",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d3a_03",
-     "prompt": "A warm window of a clock shop: a smiling woman with dark curly hair wrapping a present inside",
+     "prompt": "Close-up: TIMON slipping, the rope snapping tight, JOEL bracing himself",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d3a_04",
-     "prompt": "Close-up: ELIAS touching the cold glass, the woman inside looks up and smiles as if she sees him",
+     "prompt": "PAPA waving a lantern from below, MICHA flashing his flashlight next to him",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3a_05",
+     "prompt": "JOEL sliding down a snow slope towards the lantern light",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3a_06",
+     "prompt": "MAMA embracing JOEL and LEVIN at the same time",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d3b": {
-   "titel": "Bis ans Ende der Strecke",
-   "dauer": 30,
+   "titel": "Durch den Schnee",
+   "dauer": 42,
    "audio": [
     [
-     "TIMON",
-     "Das ist besser als jede Achterbahn!"
+     "JOEL",
+     "Schneller, Timon."
     ],
     [
-     "LEVIN",
-     "Der Turm! Wir sind fast da!"
+     "TIMON",
+     "Ich grabe schneller als du redest."
+    ],
+    [
+     "PAPA",
+     "Noch ein Meter. Nicht nachlassen."
     ],
     [
      "MICHA",
-     "Und jetzt?"
+     "Kuckuck!"
+    ],
+    [
+     "MAMA",
+     "Alle da. Gott sei Dank."
     ]
    ],
    "shots": [
     {
      "id": "d3b_01",
-     "prompt": "The steam locomotive racing through a tunnel of ice, blue light flashing over the carriages",
+     "prompt": "JOEL and TIMON digging with snow shovels, snow flying in the moonlight",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d3b_02",
-     "prompt": "Inside the train carriage: TIMON and MICHA pressed against the window, ice crystals racing past",
+     "prompt": "PAPA digging from the other side with his bare gloved hands, breathing hard",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d3b_03",
-     "prompt": "The train bursting out of the tunnel onto a glacier, the clock tower now very close on the mountain",
+     "prompt": "A big Saint Bernard dog tunnelling into the snow wall",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d3b_04",
-     "prompt": "The train stopping at the end of the tracks in front of a gigantic glowing ice cave entrance",
+     "prompt": "A shovel blade breaking through and lantern light spilling through the hole",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3b_05",
+     "prompt": "Close-up: MICHA peering through the hole with a huge grin",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d3b_06",
+     "prompt": "MAMA embracing JOEL and LEVIN at the same time",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "c04": {
-   "titel": "Die Eishöhle",
-   "dauer": 112,
+   "titel": "Der Spiegelsee",
+   "dauer": 154,
    "audio": [
     [
      "ERZ",
-     "Unter dem Gletscher schlief das Uhrwerk der Weihnacht."
+     "Hinter dem Grat lag der Spiegelsee. Schön. Und heimtückisch."
     ],
     [
      "LEVIN",
-     "Das sind keine Felsen. Das sind Zahnräder."
-    ],
-    [
-     "LEVIN",
-     "Das Schloss! Der Schlüssel aus der Schachtel passt!"
+     "Abstand halten. Das Eis ist nicht überall gleich dick."
     ],
     [
      "MICHA",
-     "Ich bin der Kleinste. Ich gehe durch den Spalt!"
+     "Psst. Hört ihr das? Jemand singt."
     ],
     [
      "MAMA",
-     "Micha! Vorsichtig!"
-    ],
-    [
-     "MICHA",
-     "Ich hab den Hebel! Jetzt!"
-    ],
-    [
-     "JOEL",
-     "Eine Brücke. Aus Eis. Natürlich."
-    ],
-    [
-     "TIMON",
-     "Ich sag es nur einmal: Ich hasse Höhen."
-    ],
-    [
-     "PAPA",
-     "Hinter uns! Sie kommen!"
-    ],
-    [
-     "ELIAS",
-     "Die Brücke trägt nur, wenn ihr zusammenhaltet."
-    ],
-    [
-     "LEVIN",
-     "Wir haben eine Minute. Höchstens."
+     "Stille Nacht … Das ist sie. Sie lebt!"
     ],
     [
      "SFX",
-     "Eis bricht"
+     "Eis knackt"
+    ],
+    [
+     "PAPA",
+     "Micha, weg!"
+    ],
+    [
+     "MICHA",
+     "Papi!"
+    ],
+    [
+     "JOEL",
+     "Menschenkette! Levin an meine Füsse, Timon an seine!"
+    ],
+    [
+     "TIMON",
+     "Ich hab ihn. Zieht!"
+    ],
+    [
+     "MAMA",
+     "Bitte, lieber Gott. Bitte."
+    ],
+    [
+     "LEVIN",
+     "Er ist draussen!"
+    ],
+    [
+     "PAPA",
+     "So ein Bad … macht man eigentlich … erst an Neujahr."
+    ],
+    [
+     "MAMA",
+     "Du zitterst am ganzen Körper."
+    ],
+    [
+     "PAPA",
+     "Geht ohne mich. Das Mädchen ist wichtiger."
+    ],
+    [
+     "JOEL",
+     "Niemand bleibt allein zurück."
+    ],
+    [
+     "LEVIN",
+     "Da ist eine Hütte. Aber Noras Licht wird schwächer."
     ]
    ],
    "shots": [
     {
      "id": "c04_01",
-     "prompt": "A gigantic ice cave with glowing blue walls, huge frozen clock gears embedded in the ice",
+     "prompt": "Wide shot of a vast frozen mountain lake in drifting fog under a pale moon",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_02",
-     "prompt": "Wide shot from behind: a family of six and a young man walking into the ice cave, tiny against the giant gears",
+     "prompt": "Six lanterns in a long line moving carefully across the frozen lake, tiny in the mist",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_03",
-     "prompt": "Close-up: LEVIN studying symbols carved into the ice next to a heavy iron gate",
+     "prompt": "Close-up of boots on black clear ice, air bubbles frozen beneath",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_04",
-     "prompt": "Close-up: the old iron key turning in an ancient lock covered in frost",
+     "prompt": "LEVIN lying flat and tapping the ice with a stick, listening",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_05",
-     "prompt": "The iron gate swinging open, snow and light pouring through",
+     "prompt": "MICHA sweeping his flashlight beam through the thick fog",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_06",
-     "prompt": "A narrow gap in the ice wall, MICHA squeezing through it with a lantern",
+     "prompt": "Close-up: MICHA freezing and turning his head, listening to something far away",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_07",
-     "prompt": "Close-up: MICHA on the other side, pulling a lever with both hands",
+     "prompt": "A faint warm glow flickering high on a cliff beyond the lake, barely visible through fog",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_08",
-     "prompt": "A bridge of ice rising out of a dark abyss, glittering",
+     "prompt": "Close-up: MAMA with tears in her eyes, a hopeful smile",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_09",
-     "prompt": "JOEL testing the ice bridge with one foot, cracks spreading",
+     "prompt": "Close-up: a long white crack splitting the ice with a sharp snap",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_10",
-     "prompt": "Close-up: TIMON looking down into the abyss, swallowing hard",
+     "prompt": "PAPA pushing MICHA away to safety as the ice tilts",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_11",
-     "prompt": "Low angle: tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently appearing on the ice walls behind them, climbing silently",
+     "prompt": "PAPA breaking through the ice up to his chest into black water",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_12",
-     "prompt": "MAMA and PAPA turning around, seeing the frost guardians, holding each other",
+     "prompt": "Close-up: PAPA gripping the ice edge, gasping, breath steaming",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_13",
-     "prompt": "The ice bridge glowing as ELIAS steps on it",
+     "prompt": "JOEL sliding on his stomach across the ice with a rope",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_14",
-     "prompt": "Close-up: LEVIN with an idea, eyes lighting up",
+     "prompt": "LEVIN holding the ankles of JOEL, TIMON holding the boots of LEVIN in a human chain",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_15",
-     "prompt": "Wide shot of the ice bridge stretching across the abyss towards a glowing door",
+     "prompt": "Close-up: a rope pulled tight around a gloved fist",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c04_16",
-     "prompt": "Close-up: cracks racing across the ice bridge",
+     "prompt": "MAMA kneeling at the edge of the lake holding MICHA, praying quietly with closed eyes",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_17",
+     "prompt": "JOEL and LEVIN dragging PAPA out of the water onto solid ice",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_18",
+     "prompt": "PAPA lying on the snowy shore wrapped in a blanket, shivering violently",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_19",
+     "prompt": "MAMA rubbing the hands of PAPA, frost in his stubble",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_20",
+     "prompt": "Close-up: PAPA forcing a shaky grin",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_21",
+     "prompt": "A small dark mountain hut on the lake shore, door creaking in the wind",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c04_22",
+     "prompt": "Close-up: LEVIN looking from the hut to the distant glow on the cliff, torn",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d4a": {
-   "titel": "Hand in Hand",
-   "dauer": 30,
+   "titel": "Die Hütte",
+   "dauer": 42,
    "audio": [
     [
-     "MAMA",
-     "Niemand lässt los. Niemand."
+     "TIMON",
+     "Papi, neue Mode: Schaf."
+    ],
+    [
+     "PAPA",
+     "Määäh. Ich fühle mich schon viel besser."
     ],
     [
      "MICHA",
-     "Das Eis wird ganz!"
+     "Auf dem Foto … das sind Anton und seine Frau."
     ],
     [
-     "ELIAS",
-     "Ihr habt es geschafft. Zusammen."
+     "LEVIN",
+     "Der Sturm lässt nach. Jetzt oder nie."
     ]
    ],
    "shots": [
     {
      "id": "d4a_01",
-     "prompt": "Wide shot from behind: a family of six and a young man crossing the ice bridge hand in hand in a single line",
+     "prompt": "Inside a small dark mountain hut: JOEL lighting a fire in an old iron stove",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d4a_02",
-     "prompt": "Close-up: hands gripping hands, MICHA holding MAMA tightly",
+     "prompt": "Inside the hut: PAPA in an oversized old sheepskin coat sitting by the stove, steam rising",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d4a_03",
-     "prompt": "Where their feet touch, the cracking ice heals and glows golden",
+     "prompt": "Inside the hut: TIMON holding up a pair of huge knitted socks with a grin",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d4a_04",
-     "prompt": "They reach the glowing door as the frost guardians stop at the edge of the bridge",
+     "prompt": "Inside the hut: MICHA sharing a bar of chocolate, MAMA smiling",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4a_05",
+     "prompt": "Inside the hut: close-up of an old framed photo on the wall of an elderly couple holding a lantern",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4a_06",
+     "prompt": "Inside the hut: LEVIN opening the door to the night, the storm calming, the far glow still flickering",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d4b": {
-   "titel": "Joel hält sie auf",
-   "dauer": 30,
+   "titel": "Ohne Pause",
+   "dauer": 42,
    "audio": [
     [
      "JOEL",
-     "Lauft! Ich halte sie auf!"
+     "Stütz dich auf mich."
     ],
     [
      "TIMON",
-     "Joel! Komm!"
+     "Nimm meine Jacke. Frag nicht."
     ],
     [
-     "LEVIN",
-     "Ich hab dich! Niemand bleibt zurück!"
+     "PAPA",
+     "Wer bist du, und was hast du mit Timon gemacht?"
+    ],
+    [
+     "MICHA",
+     "Da vorne! Es kommt aus dem Eis!"
     ]
    ],
    "shots": [
     {
      "id": "d4b_01",
-     "prompt": "JOEL standing firmly at the start of the ice bridge, facing the frost guardians, holding up the glowing lantern",
+     "prompt": "Six lanterns climbing steeply in a line up a snowy gully, wind howling",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d4b_02",
-     "prompt": "TIMON, MICHA and LEVIN running across the cracking ice bridge",
+     "prompt": "PAPA stumbling in the snow, JOEL catching him and putting his arm over his shoulder",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d4b_03",
-     "prompt": "Close-up: JOEL being pushed back by icy wind, holding his ground",
+     "prompt": "TIMON taking off his blue puffer jacket and wrapping it around PAPA",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d4b_04",
-     "prompt": "At the last moment LEVIN grabs JOEL by the arm and pulls him across as the bridge collapses behind them",
+     "prompt": "Close-up: MICHA marching determinedly with his flashlight",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4b_05",
+     "prompt": "MAMA singing softly while walking, snow in her blond hair",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d4b_06",
+     "prompt": "The warm glow on the cliff now close, coming from a crack in a wall of blue ice",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "c05": {
-   "titel": "Der Sturm am Uhrturm",
-   "dauer": 112,
+   "titel": "Die Eishöhle",
+   "dauer": 154,
    "audio": [
     [
      "ERZ",
-     "Dann brach der Sturm los."
-    ],
-    [
-     "ELIAS",
-     "Mein Fuss … Geht ohne mich weiter."
-    ],
-    [
-     "MAMA",
-     "Kommt nicht in Frage. Bei uns wird niemand zurückgelassen."
-    ],
-    [
-     "PAPA",
-     "Die Uhr zeigt den Weg. Wie ein Kompass."
-    ],
-    [
-     "JOEL",
-     "Sie sind überall!"
-    ],
-    [
-     "TIMON",
-     "Dann zeigen wir ihnen mal eine Schneeballschlacht."
+     "Und dann, tief im Gletscher, fanden sie das Licht."
     ],
     [
      "MICHA",
-     "Treffer! Sie zerplatzen wie Glitzer!"
+     "Nora? Bist du Nora?"
+    ],
+    [
+     "NORA",
+     "Seid ihr Engel?"
+    ],
+    [
+     "TIMON",
+     "Er nicht. Ich schon."
+    ],
+    [
+     "MAMA",
+     "Alles ist gut, mein Schatz. Dein Grosspapi wartet auf dich."
+    ],
+    [
+     "NORA",
+     "Ich wollte nur Omas Licht anzünden. Damit sie uns findet."
+    ],
+    [
+     "NORA",
+     "Es geht aus! Bitte nicht!"
+    ],
+    [
+     "JOEL",
+     "Hände drum herum. Niemand atmet."
+    ],
+    [
+     "PAPA",
+     "Ich habe immer eine Kerze dabei. Fragt eure Mutter, sie lacht seit Jahren darüber."
+    ],
+    [
+     "PAPA",
+     "Ein Licht wird nicht kleiner, wenn man es weitergibt."
+    ],
+    [
+     "MICHA",
+     "Hier. Mein Schal. Der wärmt am besten."
+    ],
+    [
+     "SFX",
+     "Grollen, Eis stürzt ein"
     ],
     [
      "LEVIN",
-     "Die Tür! Die Uhr ist der Schlüssel!"
+     "Der Eingang ist zu!"
     ],
     [
-     "ERZ",
-     "Und die Tür, die seit fünfundzwanzig Jahren verschlossen war, öffnete sich."
+     "MICHA",
+     "Da oben ist ein Spalt. Da passe nur ich durch."
     ],
     [
-     "ELIAS",
-     "Vater."
-    ],
-    [
-     "UHRMACHER",
-     "Elias? … Mein Junge. Du bist … du bist gar nicht älter geworden."
-    ],
-    [
-     "UHRMACHER",
-     "Wer seid ihr? Niemand sollte sich hier bewegen können."
+     "MAMA",
+     "Kommt nicht in Frage."
     ]
    ],
    "shots": [
     {
      "id": "c05_01",
-     "prompt": "A violent snowstorm on a mountain ridge at night, the clock tower glowing above",
+     "prompt": "A narrow crack in a towering wall of blue glacier ice, warm light glowing from within",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_02",
-     "prompt": "Wide shot from behind: a family of six walking in a line through the storm, holding a rope",
+     "prompt": "Inside a magnificent blue ice cave: huge icicles, lantern light reflecting in the walls",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_03",
-     "prompt": "Close-up: PAPA in front, holding up the golden pocket watch which now glows like a compass",
+     "prompt": "Inside the ice cave: MICHA squeezing carefully between ice pillars with his flashlight",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_04",
-     "prompt": "Close-up: ELIAS limping, his face in pain, MAMA supporting him",
+     "prompt": "Inside the ice cave: NORA curled up beside an old brass lantern with a tiny flame, eyes closed",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_05",
-     "prompt": "Close-up: MAMA with snow in her hair, determined look",
+     "prompt": "Inside the ice cave: close-up of MICHA kneeling and gently touching her shoulder",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_06",
-     "prompt": "Many tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently rising from the snow on both sides of the ridge",
+     "prompt": "Inside the ice cave: close-up of NORA slowly opening her eyes",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_07",
-     "prompt": "JOEL and TIMON throwing snowballs filled with golden light at the frost guardians, they shatter into glitter",
+     "prompt": "Inside the ice cave: MAMA wrapping NORA in her long camel coat and holding her close",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_08",
-     "prompt": "Close-up: MICHA laughing triumphantly, cheeks red from the cold",
+     "prompt": "Inside the ice cave: LEVIN carefully splinting an ankle with a stick and a red scarf",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_09",
-     "prompt": "The storm parting, revealing a giant clock tower door covered in ice, with carved bells and stars",
+     "prompt": "Inside the ice cave: close-up of the lantern flame shrinking to a tiny blue bead",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_10",
-     "prompt": "Close-up: LEVIN pressing the pocket watch into a round recess in the door",
+     "prompt": "Inside the ice cave: close-up of NORA looking at the flame in panic",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_11",
-     "prompt": "The ice on the tower door melting into streams of light, the door opening slowly",
+     "prompt": "Inside the ice cave: TIMON and JOEL cupping their hands around the lantern to shield it",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_12",
-     "prompt": "Inside the clock tower: thousands of ticking gears and swinging pendulums, golden light",
+     "prompt": "Inside the ice cave: PAPA taking a small candle stub from his pocket with a gentle smile",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_13",
-     "prompt": "Inside the clock tower: an old clockmaker with a white beard sitting with his back to the camera at a workbench",
+     "prompt": "Inside the ice cave: close-up of a flame passing from the dying wick to the candle",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_14",
-     "prompt": "Close-up: UHRMACHER turning around slowly, his eyes tired and sad behind brass spectacles",
+     "prompt": "Inside the ice cave: the flame flaring bright, warm golden light flooding the blue ice",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_15",
-     "prompt": "Inside the clock tower: ELIAS freezing in the doorway, staring at the old man",
+     "prompt": "Inside the ice cave: NORA smiling through tears, MAMA stroking her hair",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c05_16",
-     "prompt": "Close-up: UHRMACHER whispering, his hands trembling",
+     "prompt": "Inside the ice cave: MICHA giving NORA his red scarf, both smiling shyly",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_17",
+     "prompt": "Inside the ice cave: close-up of PAPA listening as a deep rumble shakes frost from the ceiling",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_18",
+     "prompt": "Inside the ice cave: giant icicles breaking off and shattering on the floor",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_19",
+     "prompt": "Inside the ice cave: snow and ice crashing down and sealing the entrance",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_20",
+     "prompt": "Inside the ice cave: JOEL slamming his shoulder against the wall of ice in vain",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_21",
+     "prompt": "Inside the ice cave: a tiny opening high up showing a single star",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c05_22",
+     "prompt": "Inside the ice cave: close-up of MICHA looking up at the tiny opening, gathering courage",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d5a": {
-   "titel": "Die Wahrheit",
-   "dauer": 30,
+   "titel": "Michas Mut",
+   "dauer": 42,
    "audio": [
     [
      "MAMA",
-     "Ihr Sohn ist mit der Zeit gefangen. Er wartet seit fünfundzwanzig Jahren auf Sie."
+     "Ganz vorsichtig. Ich habe dich lieb."
     ],
     [
-     "UHRMACHER",
-     "Ich wollte nur, dass Weihnachten nie vorbei geht."
+     "MICHA",
+     "Ich bin draussen! Der Sturm ist vorbei!"
     ],
     [
-     "ELIAS",
-     "Aber ich wollte nur dich, Papa."
+     "PAPA",
+     "Seil ist da. Unser Kleiner ist ganz schön gross."
+    ],
+    [
+     "JOEL",
+     "Held des Abends."
     ]
    ],
    "shots": [
     {
      "id": "d5a_01",
-     "prompt": "Inside the clock tower: MAMA speaking gently to UHRMACHER, golden light from the gears",
+     "prompt": "Inside the ice cave: JOEL lifting MICHA up on his shoulders towards a narrow gap",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d5a_02",
-     "prompt": "Close-up: UHRMACHER listening, a tear running into his white beard",
+     "prompt": "Inside a narrow ice chimney: MICHA squeezing upward, flashlight between his teeth",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d5a_03",
-     "prompt": "Inside the clock tower: ELIAS and UHRMACHER looking at each other across the workshop",
+     "prompt": "MICHA crawling out onto the snowy surface under a sky full of stars",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d5a_04",
-     "prompt": "Close-up: UHRMACHER taking off his spectacles, his hands shaking",
+     "prompt": "MICHA looping a rope around a solid rock with careful hands",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5a_05",
+     "prompt": "Inside the ice cave: PAPA catching a rope end dropping from above",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5a_06",
+     "prompt": "JOEL pulling himself out of the gap, ruffling the hair of MICHA with pride",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "d5b": {
-   "titel": "Das Foto von 2001",
-   "dauer": 30,
+   "titel": "Alle zusammen",
+   "dauer": 42,
    "audio": [
     [
-     "PAPA",
-     "Das lag in der Schachtel. Von 2001."
+     "LEVIN",
+     "Hier ist das Eis am dünnsten. Alle an diese Stelle."
     ],
     [
-     "UHRMACHER",
-     "Das ist sie … Anna. Meine Anna. Am letzten Abend."
+     "NORA",
+     "Ich halte euch das Licht."
     ],
     [
-     "UHRMACHER",
-     "Ich wollte diesen Moment festhalten. Für immer."
+     "SFX",
+     "Bellen"
+    ],
+    [
+     "TIMON",
+     "Bruno! Du bist der Beste!"
     ]
    ],
    "shots": [
     {
      "id": "d5b_01",
-     "prompt": "Inside the clock tower: PAPA handing the old photograph to UHRMACHER",
+     "prompt": "Inside the ice cave: JOEL swinging an ice axe at the frozen wall, ice splinters flying",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d5b_02",
-     "prompt": "Close-up of the photograph in old hands: in the background a smiling woman with dark curly hair",
+     "prompt": "Inside the ice cave: TIMON and LEVIN clearing blocks of ice with bare determination",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d5b_03",
-     "prompt": "Close-up: UHRMACHER touching the face of the woman in the photo with one finger",
+     "prompt": "Inside the ice cave: NORA holding the lantern high to light their work, MICHA beside her",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "d5b_04",
-     "prompt": "Inside the clock tower: UHRMACHER looking up from the photo, his face full of grief and love",
+     "prompt": "Inside the ice cave: MAMA and PAPA pushing together against a large block of ice",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5b_05",
+     "prompt": "The paw of a big dog scratching through the snow from outside",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "d5b_06",
+     "prompt": "Inside the ice cave: the ice wall collapsing outward, revealing a clear starry night",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "c06": {
-   "titel": "Das Herz der Uhr",
-   "dauer": 112,
+   "titel": "Die Kapelle am Gipfel",
+   "dauer": 154,
    "audio": [
     [
      "ERZ",
-     "Das Herz der Uhr begann zu beben."
+     "Ganz oben wartete die kleine Kapelle. Wie jedes Jahr."
     ],
     [
-     "UHRMACHER",
-     "Im Jahr 2001 habe ich meine Frau verloren. An Weihnachten."
-    ],
-    [
-     "UHRMACHER",
-     "Ich habe die Zeit angehalten, damit dieser Abend nie endet. Und dabei habe ich meinen Sohn eingesperrt."
-    ],
-    [
-     "PAPA",
-     "Trauer ist Liebe, die nicht weiss, wohin."
-    ],
-    [
-     "ELIAS",
-     "Die Frostwächter … das ist seine Trauer!"
-    ],
-    [
-     "JOEL",
-     "Pass auf, Micha!"
-    ],
-    [
-     "TIMON",
-     "Ich mach jetzt mal keinen Witz. Das ist zu wichtig."
-    ],
-    [
-     "LEVIN",
-     "Zwei Hebel. Der Stern lässt die Zeit frei. Die Schneeflocke dreht die Uhr gemeinsam weiter."
-    ],
-    [
-     "UHRMACHER",
-     "Ich kann es nicht allein. Ich konnte es nie allein."
+     "NORA",
+     "Oma, ich habe es geschafft."
     ],
     [
      "MICHA",
-     "Ich hab ein bisschen Angst."
+     "Schau, der Stern! Genau jetzt!"
     ],
     [
      "MAMA",
-     "Was auch passiert – ich bin so stolz auf euch."
+     "Ich glaube, sie hat dich gehört."
     ],
     [
-     "ERZ",
-     "Eine Sekunde vor Mitternacht. Die letzte Entscheidung."
+     "TIMON",
+     "Bester Heiligabend. Sag es niemandem."
+    ],
+    [
+     "JOEL",
+     "Zu spät. Ich habe es gehört."
+    ],
+    [
+     "LEVIN",
+     "Unten ist alles dunkel. Niemand weiss, wo wir sind."
+    ],
+    [
+     "MAMA",
+     "Sie muss ins Warme. Bald."
+    ],
+    [
+     "LEVIN",
+     "Wir haben zwei Möglichkeiten. Das alte Signalfeuer – oder die Glocke."
     ]
    ],
    "shots": [
     {
      "id": "c06_01",
-     "prompt": "Inside the clock tower: the giant clock mechanism starting to shake, dust and snow falling from the gears",
+     "prompt": "Wide shot of the summit under a clearing starry sky, a small old stone chapel with a bell, the dark valley far below",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_02",
-     "prompt": "Close-up: UHRMACHER at his workbench, an old music box clock with a dancing couple inside",
+     "prompt": "Six lanterns and a small brass lantern climbing the last steps to the chapel, seen from behind",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_03",
-     "prompt": "Inside the clock tower: MAMA and PAPA holding hands, listening",
+     "prompt": "PAPA carrying NORA on his back up the final slope",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_04",
-     "prompt": "Close-up: the music box clock showing a tiny couple frozen in a dance",
+     "prompt": "Close-up: NORA looking at the chapel with wide eyes",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_05",
-     "prompt": "Inside the clock tower: cracks of blue light spreading across the huge clock face",
+     "prompt": "Inside a tiny stone chapel: NORA and MAMA placing the lantern in the window niche",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_06",
-     "prompt": "Outside: tall faceless hooded figures made of frosted ice and mist, glowing pale blue cracks, gliding silently gathering around the clock tower in the storm, hundreds of them",
+     "prompt": "Inside the chapel: close-up of the warm flame behind old frosted glass",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_07",
-     "prompt": "Inside the clock tower: JOEL pulling MICHA back from a falling gear",
+     "prompt": "Inside the chapel: close-up of NORA folding her hands, eyes closed, whispering",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_08",
-     "prompt": "Close-up: TIMON for once completely serious, looking at the clockmaker",
+     "prompt": "The brightest star appearing through a gap in the clouds above the chapel",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_09",
-     "prompt": "Inside the clock tower: LEVIN pointing at two glowing levers in the heart of the machine",
+     "prompt": "Close-up: MICHA pointing up at the star, mouth open",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_10",
-     "prompt": "Close-up: a golden lever marked with a star and a silver lever marked with a snowflake",
+     "prompt": "JOEL and TIMON sitting side by side on the chapel steps, exhausted, sharing a smile",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_11",
-     "prompt": "Inside the clock tower: ELIAS taking his father by the hand",
+     "prompt": "LEVIN looking down into the pitch black valley with binoculars",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_12",
-     "prompt": "Close-up: UHRMACHER closing his eyes, a smile appearing for the first time",
+     "prompt": "The dark valley with no lights at all, only fog and snow",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_13",
-     "prompt": "Wide shot of the giant clock face from inside, the hands trembling at 23:59",
+     "prompt": "Close-up: LEVIN lowering the binoculars, concerned",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_14",
-     "prompt": "Close-up: the pocket watch in PAPA hand ticking once",
+     "prompt": "Close-up: NORA shivering, her breath weak, MAMA holding her",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_15",
-     "prompt": "Inside the clock tower: MAMA and MICHA embracing, MICHA scared",
+     "prompt": "An old weathered wooden signal pyre stacked high next to the chapel, covered in snow",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "c06_16",
-     "prompt": "Wide shot from behind: a family of six standing in front of the giant clock heart, golden light on them",
+     "prompt": "JOEL brushing snow off the old wooden pyre",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_17",
+     "prompt": "Inside the chapel: a thick bell rope hanging from the dark tower",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_18",
+     "prompt": "TIMON taking hold of the bell rope and looking up",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_19",
+     "prompt": "Close-up: PAPA looking at the candle and then at his sons",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_20",
+     "prompt": "MICHA holding his flashlight, blinking it towards the valley",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_21",
+     "prompt": "Wide shot from behind: a family of six and a little girl standing together on the summit edge above the dark valley",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "c06_22",
+     "prompt": "Close-up: LEVIN with a sudden idea, turning quickly to the others",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "e11a": {
-   "titel": "Das Weihnachtswunder – Ende A",
-   "dauer": 70,
+   "titel": "Das Signalfeuer",
+   "dauer": 98,
    "audio": [
     [
-     "ERZ",
-     "Die Familie liess die Zeit frei."
+     "PAPA",
+     "Das Licht habt ihr hochgetragen. Jetzt macht es gross."
     ],
     [
-     "SFX",
-     "Glocken"
+     "NORA",
+     "Zusammen?"
     ],
     [
      "MICHA",
-     "Es schneit wieder!"
-    ],
-    [
-     "UHRMACHER",
-     "Liebe hält man nicht fest. Man schenkt sie weiter."
-    ],
-    [
-     "PAPA",
-     "Und wisst ihr, was das Schönste ist? Wir haben keine Minute verpasst."
+     "Zusammen."
     ],
     [
      "ERZ",
-     "Frohe Weihnachten."
+     "Ein Feuer. Dann noch eines. Das ganze Tal antwortete."
+    ],
+    [
+     "LEVIN",
+     "Sie haben uns gesehen!"
+    ],
+    [
+     "TIMON",
+     "Hier! Hier oben! Wir sind die mit dem Feuer!"
+    ],
+    [
+     "MICHA",
+     "Ich fliege Helikopter! An Weihnachten!"
+    ],
+    [
+     "ANTON",
+     "Nora! Mein Kind!"
     ]
    ],
    "shots": [
     {
      "id": "e11a_01",
-     "prompt": "Close-up: many hands together pulling the golden star lever",
+     "prompt": "PAPA handing the burning candle to MICHA with a solemn nod",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_02",
-     "prompt": "The giant clock face bursting into golden light, the hands moving to 24:00",
+     "prompt": "Close-up: MICHA and NORA holding the candle together against the dry kindling",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_03",
-     "prompt": "Outside: the frost guardians dissolving into millions of glittering snowflakes in the wind",
+     "prompt": "The first small flames licking through the snow-covered wood",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_04",
-     "prompt": "A snowy village street at night: villagers suddenly moving again, laughing, a snowball hitting a man who laughs",
+     "prompt": "A gigantic signal fire roaring high into the night on the summit, sparks swirling",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_05",
-     "prompt": "The Christmas market waking up: the mulled wine splashes into the cup, carol singers start singing",
+     "prompt": "Far below in the dark village a single window lighting up, then another",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_06",
-     "prompt": "Church bells swinging in the bell tower, snow falling again",
+     "prompt": "On distant mountain peaks other signal fires igniting one after another",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_07",
-     "prompt": "Inside the clock tower: ELIAS hugging UHRMACHER tightly",
+     "prompt": "A red and white rescue helicopter rising from the valley with a bright searchlight",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_08",
-     "prompt": "Close-up: UHRMACHER smiling with tears, looking up at the falling snow through the open tower roof",
+     "prompt": "The helicopter searchlight sweeping over the snow and finding small figures waving",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_09",
-     "prompt": "Wide shot from behind: a family of six walking home down the mountain path towards the glowing village",
+     "prompt": "Close-up: TIMON and JOEL waving both arms wildly, lit by the searchlight",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11a_10",
-     "prompt": "The cosy chalet again, all windows glowing, fireworks of light above the mountains",
-     "status": "offen",
-     "dienst": ""
-    }
-   ]
-  },
-  "e12a": {
-   "titel": "Abspann und geheime Schlussszene",
-   "dauer": 30,
-   "audio": [
-    [
-     "TIMON",
-     "Und? Wer macht jetzt den Abwasch?"
-    ],
-    [
-     "ALLE",
-     "Timon!"
-    ]
-   ],
-   "shots": [
-    {
-     "id": "e12a_01",
-     "prompt": "Inside the cosy living room: the Christmas tree glowing, plates and glasses on the table",
+     "prompt": "MAMA helping NORA into the helicopter, snow whirling",
      "status": "offen",
      "dienst": ""
     },
     {
-     "id": "e12a_02",
-     "prompt": "Inside: TIMON sitting on the sofa with a cheeky grin",
+     "id": "e11a_11",
+     "prompt": "Inside the helicopter cabin: NORA wrapped in a golden rescue blanket, smiling",
      "status": "offen",
      "dienst": ""
     },
     {
-     "id": "e12a_03",
-     "prompt": "Inside: MAMA, PAPA and JOEL laughing and pointing at TIMON",
+     "id": "e11a_12",
+     "prompt": "Inside the helicopter cabin: MICHA with a headset, grinning out of the window",
      "status": "offen",
      "dienst": ""
     },
     {
-     "id": "e12a_04",
-     "prompt": "Close-up: the wall clock ticking at 00:01",
+     "id": "e11a_13",
+     "prompt": "The helicopter flying over the glowing village as the lights come back on",
      "status": "offen",
      "dienst": ""
     },
     {
-     "id": "e12a_05",
-     "prompt": "Outside: the chalet in the snow, camera slowly pulling away into the night sky full of stars",
+     "id": "e11a_14",
+     "prompt": "Outside at night: ANTON running through the snow with open arms towards NORA",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "e11b": {
-   "titel": "Das Weihnachtswunder – Ende B",
-   "dauer": 70,
+   "titel": "Die Glocke",
+   "dauer": 98,
    "audio": [
     [
+     "TIMON",
+     "Zieh, Micha! Lauter!"
+    ],
+    [
      "ERZ",
-     "Gemeinsam drehten sie die Zeiger weiter."
+     "Seit vierzig Jahren hatte niemand diese Glocke gehört."
     ],
     [
-     "UHRMACHER",
-     "Die Uhr war nie ein Gefängnis. Sie war ein Geschenk. Zeit, die man miteinander teilt."
+     "JOEL",
+     "Schaut runter. Sie kommen. Alle."
     ],
     [
-     "SFX",
-     "Glocken"
+     "MAMA",
+     "Das ganze Dorf."
+    ],
+    [
+     "ANTON",
+     "Ich dachte, ich hätte dich auch verloren."
+    ],
+    [
+     "NORA",
+     "Ich war nicht allein, Grosspapi."
     ],
     [
      "LEVIN",
-     "Mitternacht. Wir haben es geschafft."
-    ],
-    [
-     "ERZ",
-     "Mitternacht. Und Frieden."
+     "Wer zuletzt unten ist, macht den Abwasch!"
     ]
    ],
    "shots": [
     {
      "id": "e11b_01",
-     "prompt": "Close-up: many hands together with the old clockmaker hands pulling the silver snowflake lever",
+     "prompt": "TIMON and MICHA pulling the bell rope together with all their weight",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_02",
-     "prompt": "The giant clock gears turning again slowly, warm golden light flowing through them",
+     "prompt": "A large bronze bell swinging in the chapel tower against the stars",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_03",
-     "prompt": "Inside the clock tower: a vision appears in the light, a smiling woman with dark curly hair dancing with the young clockmaker",
+     "prompt": "Sound carrying over the dark valley: snow shaking from pine branches",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_04",
-     "prompt": "Close-up: UHRMACHER watching the vision, smiling peacefully",
+     "prompt": "Far below in the dark village a door opening and a villager stepping out with a torch",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_05",
-     "prompt": "Inside the clock tower: ELIAS and UHRMACHER turning the big clock hand together with the family",
+     "prompt": "Many villagers with torches and lanterns gathering in the snowy street",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_06",
-     "prompt": "Outside: the frost guardians kneeling in the snow and melting into light",
+     "prompt": "A long glowing chain of torches winding up the dark mountain",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_07",
-     "prompt": "Villagers waking up and looking up at the clock tower which now glows warm gold",
+     "prompt": "JOEL standing on the summit edge, seeing the torches, breaking into a smile",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_08",
-     "prompt": "Close-up: the giant clock hand reaching 12, bells ringing over the mountains",
+     "prompt": "PAPA putting his arm around MAMA as they watch the chain of light",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_09",
-     "prompt": "Wide shot from behind: a family of six, a young man and an old clockmaker standing on the tower balcony watching the snow",
+     "prompt": "ANTON at the head of the villagers with torches, struggling up the last steps",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e11b_10",
-     "prompt": "The snowy mountain village at midnight, warm lights everywhere, camera rising into the stars",
+     "prompt": "Close-up: ANTON falling to his knees in the snow and embracing NORA",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_11",
+     "prompt": "Villagers wrapping the children in warm blankets and pouring hot tea from a flask",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_12",
+     "prompt": "A wooden sled carrying NORA down the mountain surrounded by torchlight",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_13",
+     "prompt": "JOEL, LEVIN and TIMON racing down a snowy slope on old sleds, laughing",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e11b_14",
+     "prompt": "The whole village singing with candles around a big Christmas tree in the square",
+     "status": "offen",
+     "dienst": ""
+    }
+   ]
+  },
+  "e12a": {
+   "titel": "Zuhause",
+   "dauer": 28,
+   "audio": [
+    [
+     "ANTON",
+     "Danke. Ihr habt mir Weihnachten zurückgebracht."
+    ],
+    [
+     "MICHA",
+     "Gute Nacht, Berg."
+    ],
+    [
+     "ERZ",
+     "Und der Berg … blinkte zurück. Frohe Weihnachten, Familie Nigg."
+    ]
+   ],
+   "shots": [
+    {
+     "id": "e12a_01",
+     "prompt": "Inside a cosy living room: ANTON and NORA placing the old brass lantern next to the Christmas tree",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_02",
+     "prompt": "Inside a cosy living room: PAPA asleep in an armchair with wool socks, MAMA covering him with a blanket, smiling",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_03",
+     "prompt": "Inside a cosy living room: close-up of MICHA at the window blinking his flashlight at the mountain",
+     "status": "offen",
+     "dienst": ""
+    },
+    {
+     "id": "e12a_04",
+     "prompt": "Far up on the dark summit a tiny light blinking back twice under a bright star",
      "status": "offen",
      "dienst": ""
     }
    ]
   },
   "e12b": {
-   "titel": "Abspann und geheime Schlussszene",
-   "dauer": 30,
+   "titel": "Zuhause",
+   "dauer": 28,
    "audio": [
     [
-     "MICHA",
-     "Da ist noch ein Päckli unter dem Baum!"
+     "NORA",
+     "Darf ich nächstes Jahr wiederkommen?"
     ],
     [
      "MAMA",
-     "Danke, Elias."
+     "Du gehörst jetzt dazu."
+    ],
+    [
+     "ERZ",
+     "Ein Licht wird nicht kleiner, wenn man es weitergibt. Frohe Weihnachten, Familie Nigg."
     ]
    ],
    "shots": [
     {
      "id": "e12b_01",
-     "prompt": "Inside the cosy living room: the Christmas tree glowing at night",
+     "prompt": "Inside a cosy living room: NORA hanging a small wooden star on the Christmas tree, ANTON watching with a smile",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e12b_02",
-     "prompt": "Inside: MICHA discovering a small package under the tree with a golden ribbon",
+     "prompt": "Inside a cosy living room: TIMON and JOEL fighting over the last cookie, laughing",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e12b_03",
-     "prompt": "Close-up: inside the package a tiny golden pocket watch, ticking, with a note: Danke – Elias",
+     "prompt": "Inside a cosy living room: close-up of MAMA watching everyone with happy tears",
      "status": "offen",
      "dienst": ""
     },
     {
      "id": "e12b_04",
-     "prompt": "Inside: MAMA reading the note and smiling with tears",
-     "status": "offen",
-     "dienst": ""
-    },
-    {
-     "id": "e12b_05",
-     "prompt": "Outside: the chalet in the snow, camera slowly rising into the starry sky",
+     "prompt": "Wide shot of the glowing chalet, a small light shining far up on the summit under a bright star",
      "status": "offen",
      "dienst": ""
     }

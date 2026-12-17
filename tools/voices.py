@@ -23,6 +23,8 @@ VOICES = {
     'MAMA':      ('hpp4J3VqNfWAUOO0d1Us', dict(stability=0.5, similarity_boost=0.8, style=0.4)),    # Bella – warm, hell
     'ELIAS':     ('bIHbv24MWmeRgasZH58o', dict(stability=0.5, similarity_boost=0.8, style=0.35)),   # Will – sanft
     'UHRMACHER': ('pqHfZKP75CvOlQylNhV4', dict(stability=0.55, similarity_boost=0.8, style=0.4)),   # Bill – alt, weise
+    'ANTON':     ('pqHfZKP75CvOlQylNhV4', dict(stability=0.55, similarity_boost=0.8, style=0.4)),
+    'NORA':      ('FGY2WhTYpPnrIDTdsKH5', dict(stability=0.4, similarity_boost=0.75, style=0.45)),
     'MOD':       ('onwK4e9ZLuTAKqWW03F9', dict(stability=0.5, similarity_boost=0.8, style=0.35)),   # Daniel – Moderator
 }
 CUSTOM = os.path.join(APP, 'media', 'film-raw', 'voice', 'voices.json')  # eigene Stimmen (z. B. Kinderstimme Micha)
@@ -53,7 +55,7 @@ SAMPLES = {
 
 # Emotionen für Eleven v3 (Audio-Tags) – Grundstimmung je Figur, angepasst an Satzzeichen und Inhalt
 BASE = {'ERZ': '[mysterious]', 'MOD': '[warmly]', 'MAMA': '[warmly]', 'PAPA': '[calm]', 'JOEL': '[firm]', 'LEVIN': '[focused]',
-        'TIMON': '[sarcastic]', 'MICHA': '[excited]', 'ELIAS': '[softly]', 'UHRMACHER': '[sad]'}
+        'TIMON': '[sarcastic]', 'MICHA': '[excited]', 'ELIAS': '[softly]', 'UHRMACHER': '[sad]', 'ANTON': '[worried]', 'NORA': '[softly]'}
 def emote(who, text):
     t = text.strip(); low = t.lower()
     if who == 'ERZ':
