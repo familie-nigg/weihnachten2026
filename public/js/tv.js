@@ -369,7 +369,7 @@ export async function startTV(conn, { home = false } = {}) {
   async function rBook() {
     const b = S.book, pages = b.pages; const n = pages.length;
     const leaf = (front, back, i, turned) => `<div class="page ${turned ? 'turned' : ''}" style="z-index:${turned ? i : 100 - i}"><div class="leaf">${front}</div><div class="leaf back">${back}</div></div>`;
-    const img = (p) => p?.image ? (/\.(mp4|webm|mov)$/i.test(p.image) ? `<video data-src="${esc(p.image)}" muted loop autoplay playsinline></video>` : `<img data-src="${esc(p.image)}" alt="">`) : `<div style="height:100%;display:flex;align-items:center;justify-content:center"><div style="width:60%;opacity:.5" class="ornament"></div></div>`;
+    const img = (p) => p?.image ? (/\.(mp4|webm|mov)$/i.test(p.image) ? `<video data-src="${esc(p.image)}" muted loop playsinline preload="metadata"></video>` : `<img data-src="${esc(p.image)}" alt="">`) : `<div style="height:100%;display:flex;align-items:center;justify-content:center"><div style="width:60%;opacity:.5" class="ornament"></div></div>`;
     const txt = (p) => `<h3>${esc(p.title)}</h3><p>${esc(p.text).replace(/\n/g, '<br>')}</p>`;
     const cover = `<div class="leaf cover-leaf" style="position:absolute;inset:0"><div style="font-family:var(--serif);font-size:2vh;letter-spacing:.5em">${esc(S.settings.family)}</div><div class="ornament"></div><h2 class="title-m gold" style="font-size:4vh;padding:0 3vh;line-height:1.25;overflow-wrap:anywhere">${esc(b.title)}</h2><div class="ornament"></div><div style="font-family:var(--serif);font-size:1.8vh;letter-spacing:.4em">WEIHNACHTEN 2026</div></div>`;
     let html = `<div class="book3d"><div class="base"></div><div class="page cover-front" data-i="0" style="z-index:200">${cover}<div class="leaf back">${img(pages[0])}</div></div>`;
@@ -377,7 +377,7 @@ export async function startTV(conn, { home = false } = {}) {
     html += `</div>`;
     L.innerHTML = html;
     for (const el of L.querySelectorAll('[data-src]')) el.src = await mediaUrl(el.dataset.src);
-    const turn = () => { const p = S.bookPage; L.querySelectorAll('.book3d .page').forEach((pg, i) => { const t = i <= p; pg.classList.toggle('turned', t); pg.style.zIndex = t ? 10 + i : 300 - i; }); };
+    const turn = () => { const p = S.bookPage; L.querySelectorAll('.book3d .page').forEach((pg, i) => { const t = i <= p; pg.classList.toggle('turned', t); pg.style.zIndex = t ? 10 + i : 300 - i; const near = i >= p - 1 && i <= p + 2; pg.style.visibility = near ? '' : 'hidden'; pg.querySelectorAll('video').forEach((v) => { if (i === p) v.play().catch(() => {}); else v.pause(); }); }); }; // nur die sichtbare Doppelseite wird gezeichnet – kein Ruckeln
     setTimeout(turn, 60); tick = setInterval(() => { if (L._bp !== S.bookPage) { L._bp = S.bookPage; turn(); } }, 200);
   }
 
@@ -455,7 +455,8 @@ export async function startTV(conn, { home = false } = {}) {
   // Moderator: clip = Anlass (z. B. «item_gameshow», «gift», «finale»), uniq verhindert Wiederholungen
   function voice(clipKey, uniq, text, vars = {}) {
     if (spoken.has(uniq)) return; const end = () => { const f = vars.onend; vars.onend = null; f?.(); };
-    if (!unlocked || S.moderator?.enabled === false) { setTimeout(end, 4000); return; } spoken.add(uniq);
+    const readMs = Math.max(4000, Math.min(15000, String(text || '').length * 70)); // ohne Aufnahme: genug Zeit zum Mitlesen
+    if (!unlocked || S.moderator?.enabled === false) { setTimeout(end, readMs); return; } spoken.add(uniq);
     if (!clipKey.startsWith('item_') && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
@@ -463,7 +464,7 @@ export async function startTV(conn, { home = false } = {}) {
     // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
     if (!clip && !custom) { const mk = (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_'); clip = '/media/voice/mod/' + mk + '.mp3'; if (D.MOD_TEXTS?.[mk]) text = D.MOD_TEXTS[mk]; }
     if (clip) {
-      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, 4000); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; const fin = () => { music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
+      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, readMs); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; const fin = () => { music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {

@@ -324,7 +324,7 @@ async function handler(req, res) {
       if (role === 'guest') return json(res, 403, { ok: false, error: 'Keine Berechtigung' });
       if (b.as === 'tv' && b.type?.startsWith('tv:')) { /* TV-Status vom vertrauenswürdigen Bildschirm */ }
       const r = apply(state, { type: b.type, payload: b.payload }, { role: b.as === 'tv' ? 'tv' : role, pid: a.pid, now: Date.now() });
-      if (r.reset) { state = createState(story); secret.tokens = {}; for (const c of clients) if (c.role === 'player') c.res.end(); }
+      if (r.reset) { const seen = state.game?.seen; state = createState(story); if (seen) state.game.seen = seen; secret.tokens = {}; for (const c of clients) if (c.role === 'player') c.res.end(); }
       if (r.ok && !r.silent) { save(); broadcast(); }
       else if (r.ok && r.silent) { save(); for (const c of clients) if (c.role === 'host') send(c); }
       return json(res, r.ok ? 200 : 400, r);

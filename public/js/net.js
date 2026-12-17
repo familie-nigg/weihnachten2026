@@ -102,7 +102,7 @@ async function localConn(role) {
   c.send = async (type, payload) => {
     if (rel && ['join:approve', 'join:deny', 'device:remove'].includes(type)) { const r = relay ? relay.hostAction(type, payload) : rel.relayHostAction(type, payload); emit(); return r; }
     const s = read(); const r = apply(s, { type, payload }, { role: type.startsWith('tv:') ? 'tv' : 'host', now: Date.now() });
-    const ns = r.reset ? createState(story) : s;
+    const ns = r.reset ? createState(story) : s; if (r.reset && s.game?.seen) ns.game.seen = s.game.seen; // schon gespielte Fragen bleiben gemerkt
     if (r.ok) write(ns, r.silent);
     return r;
   };
