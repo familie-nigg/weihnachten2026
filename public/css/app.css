@@ -1,5 +1,5 @@
 @font-face { font-family: 'Cinzel'; src: local('Cinzel'), url('../fonts/Cinzel.woff2') format('woff2'), url('../fonts/Cinzel.ttf') format('truetype'); font-weight: 400 900; font-display: swap; }
-@font-face { font-family: 'Montserrat'; src: local('Montserrat'), url('../fonts/Montserrat.woff2') format('woff2'), url('../fonts/Montserrat.ttf') format('truetype'); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: local('Montserrat'), url('../fonts/Montserrat.ttf') format('truetype'); font-weight: 300 800; font-display: swap; }
 :root {
   --black: #050807; --mgreen: #071A13; --green: #10291F; --gold: #D4AF70; --gold2: #E8CB91; --burg: #711F2B; --ivory: #F5E9D4; --blue: #081525;
   --serif: 'Cinzel', 'Trajan Pro', 'Cormorant Garamond', Georgia, serif; --sans: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
