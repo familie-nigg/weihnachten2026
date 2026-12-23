@@ -76,7 +76,7 @@ function activate(s, idx, now) {
   if (!it) { s.evening.phase = 'finished'; return; }
   it.status = 'active';
   s.evening.phase = 'running';
-  s.evening.announceUntil = now + (it.type === 'intro' ? 0 : it.type === 'film' ? 17000 : 7000);
+  s.evening.announceUntil = now + (it.type === 'intro' ? 0 : it.type === 'film' ? 17000 : it.type === 'review' ? 14000 : 7000);
   s.evening.itemStartedAt = now;
   // Musik passend zum Programmpunkt
   if (it.music) { s.music.category = it.music; s.music.playing = true; s.music.cmd = 'category'; s.music.seq++; }

@@ -216,6 +216,7 @@ export async function startTV(conn, { home = false } = {}) {
       const done = ['Nächster Punkt', 'item:next'];
       if (it.type === 'songs') return S.song.index < S.songs.length - 1 ? ['Nächstes Lied', 'song', { cmd: 'next' }] : done;
       if (it.type === 'book') return S.bookPage < S.book.pages.length - 1 ? ['Umblättern', 'book:page', { page: S.bookPage + 1 }] : done;
+      if (it.type === 'review') return ['Rückblick überspringen', 'item:next', undefined, true];
       if (it.type === 'film') return S.movie.ended ? done : S.movie.awaitChoice ? null : ['Szene überspringen', 'movie:skipNode', undefined, true];
       if (it.type === 'gameshow') return S.game.state === 'final' && (S.game.finalStep ?? 0) >= S.participants.length ? done : null;
       if (it.type === 'escape') return S.escape.solvedAt ? done : S.escape.started ? ['Weiter', 'tv:esc', { do: 'auto' }] : ['Los geht’s', 'tv:esc', { do: 'start' }];
@@ -276,7 +277,7 @@ export async function startTV(conn, { home = false } = {}) {
       <div class="ornament fade-in" style="animation-delay:2.2s"></div>
       <div class="sub fade-up" style="animation-delay:2.6s">${esc(it.subtitle)}</div></div>`;
     { const av = L.querySelector('.ann3d'), box = L.querySelector('.announce'); if (av) { av.onerror = () => { av.remove(); L.querySelector('.ann-shade')?.remove(); box.classList.remove('has3d'); }; av.onplaying = () => av.classList.add('on'); av.play?.().catch(() => {}); } }
-    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'fondue', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book', 'songs', 'prayer'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => { if (it.type === 'film' && !(S.evening.announceUntil > conn.now())) return; voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`); }, 2600); } }
+    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'fondue', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book', 'songs', 'prayer', 'review'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => { if (['film', 'review'].includes(it.type) && !(S.evening.announceUntil > conn.now())) return; voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`); }, 2600); } }
     const left = S.evening.announceUntil - conn.now(); setTimeout(() => render(), Math.max(200, left + 50));
     if (canCtl) { L.querySelector('.announce')?.addEventListener('click', () => send('item:live')); L.querySelector('.announce')?.insertAdjacentHTML('beforeend', '<div class="fade-in" style="position:absolute;bottom:4vh;left:0;right:0;text-align:center;opacity:.55;font-size:1.6vh;letter-spacing:.2em">KLICKEN ZUM ÜBERSPRINGEN</div>'); }
   }
@@ -334,7 +335,12 @@ export async function startTV(conn, { home = false } = {}) {
 
   async function playVideoItem(url, it, kind) {
     L.innerHTML = `<div class="vwrap"><video playsinline preload="auto"></video></div>`; mediaEl = L.querySelector('video'); mediaEl.src = url;
-    mediaEl.onended = () => send('tv:ended', { itemId: it.id, kind });
+    mediaEl.onended = () => send('tv:ended', { itemId: it.id, kind }); const el = mediaEl; el.classList.add('fadefilm');
+    if (kind === 'review') { // Moderator ausreden lassen – ausser die Ansage wurde übersprungen
+      if (S.evening.announceUntil - S.evening.itemStartedAt < 13000) { modGen++; modStop?.(); } let talked = false; const t0 = Date.now();
+      while (modStop && Date.now() - t0 < 20000) { talked = true; await new Promise((k) => setTimeout(k, 150)); } if (talked) await new Promise((k) => setTimeout(k, 1500)); if (mediaEl !== el) return;
+    }
+    requestAnimationFrame(() => el.classList.add('on'));
     try { await mediaEl.play(); } catch {}
   }
 
