@@ -13,3 +13,5 @@ media/film-raw/
 tools/__pycache__/
 server.log
 stimmproben.mp3
+Film-Link.txt
+data/film-code.json

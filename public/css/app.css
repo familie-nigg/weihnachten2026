@@ -600,3 +600,4 @@ body:has(.qrbox) #sub .subtitle-bar { right: 44vh; }
 body:has(#songcd) #sub .subtitle-bar { bottom: auto; top: 31vh; }
 .fx3d.screen.on { opacity: .8; }
 .book3d .cover-leaf h1, .book3d .cover-leaf h2 { font-size: 4.6vh; letter-spacing: .04em; overflow-wrap: normal; word-break: normal; hyphens: none; }
+#filmBadge { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9999; padding: 8px 18px; border-radius: 99px; background: rgba(5,8,7,.85); border: 1px solid rgba(212,175,112,.5); color: #E8D5A8; font: 500 15px Montserrat, sans-serif; pointer-events: none; }

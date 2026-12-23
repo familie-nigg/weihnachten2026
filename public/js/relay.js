@@ -79,8 +79,9 @@ export async function relayConfig(create = true) {
 }
 export function relayLinks(base = location.origin + location.pathname) {
   const r = rget(); if (!r?.fp) return null;
+  let film = ''; try { film = localStorage.getItem('xmas26-film') || ''; } catch {}
   const b = base.replace(/[#?].*$/, '').replace(/index\.html$/, '');
-  return { join: `${b}#/join?c=${r.ch}&f=${r.fp}`, tv: `${b}#/tv?c=${r.ch}&t=${r.tvKey}` };
+  return { join: `${b}#/join?c=${r.ch}&f=${r.fp}`, tv: `${b}#/tv?c=${r.ch}&t=${r.tvKey}${film ? '&film=' + film : ''}` };
 }
 export function resetRelay() { rset(null); }
 const RBC = 'BroadcastChannel' in self ? new BroadcastChannel('xmas26-relay') : null;
@@ -105,7 +106,7 @@ export function relayHostAction(type, payload) {
 }
 export const onRelayChange = (fn) => { RBC?.addEventListener('message', fn); addEventListener('storage', (e) => { if (e.key === RK || e.key === 'xmas26-relay-online') fn(); }); };
 
-export async function startRelayHost({ getState, setState, apply, viewFor, onChange, onStatus = () => {} }) {
+export async function startRelayHost({ getState, dispatch, viewFor, onChange, onStatus = () => {} }) {
   if (navigator.locks) { // nur ein Tab ist der Server
     const got = await new Promise((ok) => { navigator.locks.request('xmas26-relay-host', { ifAvailable: true }, (l) => { ok(!!l); if (l) return new Promise(() => {}); }); });
     if (!got) {
@@ -151,15 +152,14 @@ export async function startRelayHost({ getState, setState, apply, viewFor, onCha
       seen.set(m.d, Date.now()); const d = cfg.devices[m.d];
       if (body.t === 'ping') return pushDev(m.d);
       if (body.t === 'act' && d.approved && typeof body.type === 'string' && body.type.length < 40) {
-        const s = getState(); const r = apply(s, { type: body.type, payload: body.payload }, { role: 'player', pid: d.pid, now: Date.now() });
-        if (r.ok) setState(s, r.silent);
+        const r = await dispatch(body.type, body.payload, { role: 'player', pid: d.pid });
         sendDev(m.d, { reply: body.id, res: r.ok ? { ok: true } : { ok: false, error: r.error } });
       } else if (body.t === 'act') sendDev(m.d, { reply: body.id, res: { ok: false, error: 'Warte auf Freigabe durch den Gastgeber' } });
       return;
     }
     if (m.k === 'tvx') { // Fernseher (eigenes Gerät)
       const body = await open(tvKey, m.b); if (!body) return; tvSeen = Date.now();
-      if (body.t === 'act' && typeof body.type === 'string' && body.type.startsWith('tv:')) { const s = getState(); const r = apply(s, { type: body.type, payload: body.payload }, { role: 'tv', now: Date.now() }); if (r.ok) setState(s, r.silent ? 'tv' : false); }
+      if (body.t === 'act' && typeof body.type === 'string' && body.type.startsWith('tv:')) await dispatch(body.type, body.payload, { role: 'tv' });
       if (body.t === 'ping' || !lastTvPush || Date.now() - lastTvPush > 10000) { lastTvPush = Date.now(); pushAll(); }
     }
   }, (st) => { onStatus(st); if (st === 'online') pushAll(); });

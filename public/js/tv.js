@@ -433,6 +433,7 @@ export async function startTV(conn, { home = false } = {}) {
     voice('film_vote', 'fvote:' + S.movie.node + ':' + S.evening.itemStartedAt, 'Jetzt entscheidet ihr! Stimmt am Handy ab.');
     requestAnimationFrame(() => dec.classList.add('on'));
   }
+  addEventListener('film-ready', () => { if (S && currentItem(S)?.type === 'film' && !mediaEl) render(true); }); // Film fertig geladen
   // Filmsteuerung durch den Gastgeber
   setInterval(() => {
     if (!S || !mediaEl || currentItem(S)?.type !== 'film') return;

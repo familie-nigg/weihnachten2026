@@ -99,12 +99,26 @@ async function localConn(role) {
     if (silent === 'tv') { emit.quiet = true; emit(); emit.quiet = false; } // TV-Status: nur Regie aktualisieren
     else if (!silent) emit(); else relay?.push();
   };
+  // Genau EIN Fenster schreibt den Spielstand (Web-Lock). Alle anderen schicken ihm ihre Aktionen – sonst überschreiben sich Regie, TV und Handys gegenseitig.
+  let writer = !navigator.locks; const wc = 'BroadcastChannel' in window ? new BroadcastChannel('xmas26-write') : null; const open = new Map(); const me = Math.random().toString(36).slice(2); let wn = 0;
+  navigator.locks?.request('xmas26-writer', () => { writer = true; return new Promise(() => {}); });
+  const applyHere = (type, payload, ctx) => {
+    const s = read(); const r = apply(s, { type, payload }, { ...ctx, now: Date.now() });
+    const ns = r.reset ? createState(story) : s; if (r.reset && s.game?.seen) ns.game.seen = s.game.seen; // schon gespielte Fragen bleiben gemerkt
+    if (r.ok) write(ns, r.silent && ctx.role === 'tv' ? 'tv' : r.silent);
+    return r;
+  };
+  if (wc) wc.onmessage = ({ data: m }) => {
+    if (m.a) { const w = open.get(m.a); if (w) { open.delete(m.a); w(m.r); } return; }
+    if (m.q && writer) { const r = applyHere(m.type, m.payload, m.ctx); wc.postMessage({ a: m.q, r: { ok: r.ok, error: r.error, silent: r.silent } }); }
+  };
+  const dispatch = (type, payload, ctx) => {
+    if (writer || !wc) return applyHere(type, payload, ctx);
+    return new Promise((ok) => { const id = me + ++wn; open.set(id, ok); wc.postMessage({ q: id, type, payload, ctx }); setTimeout(() => { if (open.delete(id)) ok(applyHere(type, payload, ctx)); }, 2500); });
+  };
   c.send = async (type, payload) => {
     if (rel && ['join:approve', 'join:deny', 'device:remove'].includes(type)) { const r = relay ? relay.hostAction(type, payload) : rel.relayHostAction(type, payload); emit(); return r; }
-    const s = read(); const r = apply(s, { type, payload }, { role: type.startsWith('tv:') ? 'tv' : 'host', now: Date.now() });
-    const ns = r.reset ? createState(story) : s; if (r.reset && s.game?.seen) ns.game.seen = s.game.seen; // schon gespielte Fragen bleiben gemerkt
-    if (r.ok) write(ns, r.silent);
-    return r;
+    return dispatch(type, payload, { role: type.startsWith('tv:') ? 'tv' : 'host' });
   };
   c.on = (f) => { subs.add(f); f(c); return () => subs.delete(f); };
   // Automatische Spielabläufe (Millionär): läuft ohne Klicken weiter
@@ -116,7 +130,7 @@ async function localConn(role) {
     import('./relay.js').then(async (m) => {
       rel = m; m.onRelayChange(() => emit());
       await m.relayConfig(); await links(); emit();
-      relay = await m.startRelayHost({ getState: read, setState: (s, silent) => write(s, silent), apply, viewFor, onChange: emit, onStatus: (st) => { c.relayStatus = st; c.mode = st === 'online' ? 'relay-host' : 'local'; if (st === 'error') c.relayError = 'Supabase hat die Verbindung abgelehnt'; emit(); } });
+      relay = await m.startRelayHost({ getState: read, dispatch, viewFor, onChange: emit, onStatus: (st) => { c.relayStatus = st; c.mode = st === 'online' ? 'relay-host' : 'local'; if (st === 'error') c.relayError = 'Supabase hat die Verbindung abgelehnt'; emit(); } });
       c.mode = (relay && c.relayStatus === 'online') || (!relay && m.relayOnline()) ? 'relay-host' : 'local'; emit();
       if (!relay) setInterval(() => { const on = !!m.relayOnline(); if (on !== (c.mode === 'relay-host')) { c.mode = on ? 'relay-host' : 'local'; emit(); } }, 4000);
     }).catch((e) => { console.warn('Relay nicht verfügbar', e); c.relayError = String(e?.message || e); emit(); });
@@ -149,10 +163,14 @@ export async function importMediaFiles(files, onProgress = () => {}) {
   let n = 0, bytes = 0; const list = [...files].filter((f) => /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|vtt|jpg|jpeg|png|webp)$/i.test(f.name) && !/film-raw|\/raw\/|_sample_|_cand_|_alt_|3d-frames|film-neu/.test(f.webkitRelativePath || f.name));
   for (const f of list) {
     const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name; // Ordnername «media» abschneiden
-    await idbPut('idb:media/' + rel, f); urlCache.delete('idb:media/' + rel); n++; bytes += f.size; onProgress(n, list.length, rel);
+    await idbPut('idb:media/' + rel, f); await idbPut('mark:' + rel, ''); urlCache.delete('idb:media/' + rel); n++; bytes += f.size; onProgress(n, list.length, rel);
   }
   return { n, bytes };
 }
+// Film von der Webseite (filmload.js)
+export async function putMedia(rel, blob) { const k = 'idb:media/' + rel; await idbPut(k, blob); urlCache.delete(k); }
+export async function getMark(rel) { return (await idbGet('idb:media/' + rel)) ? idbGet('mark:' + rel) : null; }
+export const setMark = (rel, h) => idbPut('mark:' + rel, h);
 const existCache = new Map();
 export async function mediaExists(src) {
   if (!src) return false;

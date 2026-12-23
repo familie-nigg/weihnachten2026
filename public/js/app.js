@@ -70,6 +70,7 @@ async function route() {
   document.body.className = '';
   if (r === 'join' || r === 'p') { const { startPhone } = await import('./phone.js'); return startPhone(); }
   const info = await probeServer();
+  if (!info && crypto?.subtle) import('./filmload.js').catch(() => {}); // Familienfilm im Hintergrund laden (nur mit Film-Code)
   if (r === 'tv') {
     // Fernseher: braucht im Server-Modus den TV-Link (oder läuft direkt am Laptop); er zeigt nur an
     if (info && !info.local && !hostKey()) { location.replace('#/join'); return; }
