@@ -9,3 +9,7 @@ media/**/*
 node_modules/
 .DS_Store
 media/film-raw/
+
+tools/__pycache__/
+server.log
+stimmproben.mp3

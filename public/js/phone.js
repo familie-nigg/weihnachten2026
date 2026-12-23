@@ -57,12 +57,12 @@ export async function startPhone() {
 
     const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
     let missionOpen2 = -1, certMsg = '';
-    let lastC = null;
+    let lastC = null, lastIk = '';
     function draw(c) {
       lastC = c; const it = currentItem(S); const g = S.game; const round = g.rounds[g.round];
-      const key = JSON.stringify([it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.n, g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
+      const key = JSON.stringify([it?.type === 'film' && [S.movie?.node, S.movie?.awaitChoice, S.movie?.votes?.[me.id], S.movie?.picked], it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.n, g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
       if (key === lastKey) return; lastKey = key;
-      const qk = g.round + ':' + g.q + ':' + g.state; if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
+      const qk = g.round + ':' + g.q + ':' + g.state; const ik = [it?.id, g.round, g.q, g.state, g.bz?.n, g.bz?.state].join(':'); const keep = ik === lastIk ? [...P.querySelectorAll('input[id]:not([type=checkbox])')].map((e) => ({ id: e.id, v: e.value, f: document.activeElement === e })) : []; lastIk = ik; // angefangene Eingaben überleben ein Neuzeichnen if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
       const team = g.teams.on ? (g.teams.A.includes(me.id) ? g.teams.names.A : g.teams.B.includes(me.id) ? g.teams.names.B : '') : '';
       let body = '';
       const calm = it && ['fondue', 'film', 'prayer', 'songs', 'book', 'netflix', 'intro', 'apero', 'dessert'].includes(it.type);
@@ -70,6 +70,11 @@ export async function startPhone() {
       else if (it.type === 'gameshow') body = game(round, g);
       else if (it.type === 'escape') body = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px">Escape-Room</p><p style="opacity:.75">${S.escape.solvedAt ? 'Geschafft! Der Koffer ist offen.' : 'Gespielt wird gemeinsam am Fernseher. Schaut genau hin, diskutiert – und klickt euch durch die Hütte.'}</p></div>`;
       else if (it.type === 'gifts') body = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:22px">Bescherung</p><p style="opacity:.75">Das Glücksrad am Fernseher entscheidet, wer auspackt.${S.gifts.order.includes(me.id) ? '<br><b>Du bist dran gewesen – Frohe Weihnachten!</b>' : ''}${S.gifts.spin?.pid?.startsWith('g:') && Date.now() - S.gifts.spin.at < 60000 ? '<br><b>Gemeinsames Geschenk – packt zusammen aus!</b>' : ''}</p></div>`;
+      else if (it.type === 'film' && S.movie?.awaitChoice && S.story?.nodes[S.movie.node]?.choice) {
+        const ch = S.story.nodes[S.movie.node].choice, my = S.movie.votes?.[me.id];
+        body = S.movie.picked != null ? `<div class="pcard" style="text-align:center"><p style="opacity:.7;margin:0">Entschieden!</p><p class="serif gold" style="font-size:22px">${esc(ch.options[S.movie.picked].label)}</p><p style="opacity:.7">Schau auf den Fernseher.</p></div>`
+          : `<div class="pcard"><p class="serif gold" style="font-size:21px;margin-top:0;text-align:center">${esc(ch.question)}</p>${ch.options.map((o, i) => `<button class="pbtn ${my === i ? 'sel' : ''}" data-mv="${i}" style="padding:22px 16px;font-size:17px"><b style="margin-right:10px">${'AB'[i]}</b>${esc(o.label)}</button>`).join('')}<p style="text-align:center;opacity:.7;font-size:14px;margin-bottom:0">${my != null ? 'Gespeichert ✓ – du kannst dich noch umentscheiden.' : 'Stimm ab! Die Mehrheit entscheidet.'}</p></div>`;
+      }
       else if (calm) body = `<div class="pcard" style="text-align:center;padding:40px 20px"><p class="serif gold" style="font-size:22px;margin:0">${esc(it.title)}</p><p style="opacity:.7;margin-top:14px">Das Handy wird gerade nicht gebraucht.<br>Leg es weg und geniesst den Moment.</p></div>`;
       else body = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px;margin:0">${esc(it.title)}</p><p style="opacity:.7">${esc(it.subtitle)}</p></div>`;
       const ms = S.missions.assigned[me.id]; const mine = Array.isArray(ms) ? ms : ms ? [ms] : [];
@@ -82,6 +87,8 @@ export async function startPhone() {
       $$('[data-mis]').forEach((el) => (el.onclick = (e) => { if (e.target.closest('label')) return; const i = +el.dataset.mis; missionOpen2 = missionOpen2 === i ? -1 : i; lastKey = ''; draw(c); }));
       $$('[data-self]').forEach((cb) => (cb.onchange = () => send('missions:self', { i: +cb.dataset.self, done: cb.checked })));
       bind(round, g);
+      for (const k of keep) { const e = document.getElementById(k.id); if (e && k.v) e.value = k.v; if (e && k.f) { e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch {} } }
+      $$('[data-mv]').forEach((b) => (b.onclick = () => { navigator.vibrate?.(40); send('movie:vote', { option: +b.dataset.mv }); }));
       const cs = $('#certShare'); if (cs) cs.onclick = async () => {
         cs.disabled = true; $('#certMsg').textContent = 'Urkunde wird erstellt …';
         const { certificatePNG } = await import('./cert.js'); const url = await certificatePNG(S, me.id);

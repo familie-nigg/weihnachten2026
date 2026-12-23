@@ -246,7 +246,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Ankündigung (eigenes Intro je Programmpunkt) ----------
   function renderAnnounce(it, idx) {
-    bgOff(); stage.set('announce'); document.body.classList.add('announcing');
+    bgOff(); stage.set('announce'); document.body.classList.add('announcing'); document.body.classList.remove('voting');
     // 3D-Ankündigung aus Blender: Objekt oben, Titel unten. Fehlt das Video, bleibt die bisherige Ansicht.
     const V3 = ['missions', 'netflix', 'apero', 'fondue', 'songs', 'book', 'prayer', 'film', 'dessert', 'gameshow', 'escape', 'reveal', 'gifts'].includes(it.type) && S.settings.fx3d !== false;
     L.innerHTML = `${V3 ? `<video class="ann3d" src="media/fx/a_${it.type}.mp4" autoplay muted playsinline preload="auto"></video><div class="ann-shade"></div>` : ''}<div class="center announce ${V3 ? 'has3d' : ''}">${progressDots(idx)}
@@ -381,7 +381,7 @@ export async function startTV(conn, { home = false } = {}) {
     const leaf = (front, back, i, turned) => `<div class="page ${turned ? 'turned' : ''}" style="z-index:${turned ? i : 100 - i}"><div class="leaf">${front}</div><div class="leaf back">${back}</div></div>`;
     const img = (p) => p?.image ? (/\.(mp4|webm|mov)$/i.test(p.image) ? `<video data-src="${esc(p.image)}" muted loop playsinline preload="metadata"></video>` : `<img data-src="${esc(p.image)}" alt="">`) : `<div style="height:100%;display:flex;align-items:center;justify-content:center"><div style="width:60%;opacity:.5" class="ornament"></div></div>`;
     const txt = (p) => `<h3>${esc(p.title)}</h3><p>${esc(p.text).replace(/\n/g, '<br>')}</p>`;
-    const cover = `<div class="leaf cover-leaf" style="position:absolute;inset:0"><div style="font-family:var(--serif);font-size:2vh;letter-spacing:.5em">${esc(S.settings.family)}</div><div class="ornament"></div><h2 class="title-m gold" style="font-size:4vh;padding:0 3vh;line-height:1.25;overflow-wrap:anywhere">${esc(b.title)}</h2><div class="ornament"></div><div style="font-family:var(--serif);font-size:1.8vh;letter-spacing:.4em">WEIHNACHTEN 2026</div></div>`;
+    const cover = `<div class="leaf cover-leaf" style="position:absolute;inset:0"><div style="font-family:var(--serif);font-size:2vh;letter-spacing:.5em">${esc(S.settings.family)}</div><div class="ornament"></div><h2 class="title-m gold" style="font-size:4vh;padding:0 3vh;line-height:1.25;overflow-wrap:normal;hyphens:none">${esc(b.title)}</h2><div class="ornament"></div><div style="font-family:var(--serif);font-size:1.8vh;letter-spacing:.4em">WEIHNACHTEN 2026</div></div>`;
     let html = `<div class="book3d"><div class="base"></div><div class="page cover-front" data-i="0" style="z-index:200">${cover}<div class="leaf back">${img(pages[0])}</div></div>`;
     for (let i = 1; i <= n; i++) html += leaf(txt(pages[i - 1]), img(pages[i]), i, false);
     html += `</div>`;
@@ -393,6 +393,7 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Interaktiver Kinofilm ----------
   async function rFilm(it) {
+    if (!S.movie.awaitChoice) document.body.classList.remove('voting');
     const story = S.story; const node = story?.nodes[S.movie.node];
     if (!node) { L.innerHTML = `<div class="center"><h1 class="title-l gold">${esc(it.title)}</h1></div>`; return; }
     if (S.movie.ended) { L.innerHTML = `<div class="center fade-in"><div class="kicker">Ende</div><h1 class="title-l gold" style="margin-top:2vh">${esc(story.title)}</h1><div class="sub" style="margin-top:2vh">${esc(story.subtitle)}</div></div>`; return; }
@@ -417,7 +418,17 @@ export async function startTV(conn, { home = false } = {}) {
     // letztes Filmbild bleibt sichtbar (Video ist am Ende pausiert)
     if (!mediaEl) L.innerHTML = `<div class="vwrap" style="background:radial-gradient(circle,#10291F,#000)"></div>`;
     let dec = $('#dec'); if (!dec) { dec = document.createElement('div'); dec.className = 'decision'; dec.id = 'dec'; L.appendChild(dec); }
-    dec.innerHTML = `<div class="kicker">Entscheidung</div><h2 class="title-m gold" style="margin-top:2vh">${esc(node.choice.question)}</h2><div class="opts">${node.choice.options.map((o, i) => `<div class="opt"><b>${i ? 'B' : 'A'}</b>${esc(o.label)}</div>`).join('')}</div><div style="margin-top:4vh;font-size:1.8vh;opacity:.6;letter-spacing:.2em">Diskutiert gemeinsam – der Gastgeber bestätigt</div>`;
+    const paint = () => {
+      const m = S.movie; if (!m?.awaitChoice || !dec.isConnected) { document.body.classList.remove('voting'); return clearInterval(tick); } document.body.classList.add('voting');
+      const v = Object.values(m.votes || {}), c = [0, 1].map((k) => v.filter((x) => x === k).length), left = Math.max(0, Math.ceil(((m.voteEnds || 0) - conn.now()) / 1000));
+      const k = JSON.stringify([m.votes, m.picked, m.node]); 
+      if (dec.dataset.k !== k) { dec.dataset.k = k;
+        dec.innerHTML = `<div class="kicker">${m.picked != null ? (m.tie ? 'Gleichstand – das Los entscheidet' : 'Ihr habt entschieden') : 'Eure Entscheidung'}</div><h2 class="title-m gold" style="margin-top:1.5vh">${esc(node.choice.question)}</h2><div class="opts">${node.choice.options.map((o, n) => `<div class="opt ${m.picked === n ? 'pick' : m.picked != null ? 'lost' : ''}"><b>${n ? 'B' : 'A'}</b>${esc(o.label)}<div class="vbar"><i style="width:${v.length ? c[n] / v.length * 100 : 0}%"></i></div><div class="vwho">${S.participants.filter((p) => m.votes?.[p.id] === n).map((p) => `<span style="--c:${p.color}">${esc(p.name)}</span>`).join('') || '&nbsp;'}</div></div>`).join('')}</div><div class="vtime"></div>`;
+        if (canCtl) dec.querySelectorAll('.opt').forEach((el, n) => { el.style.cursor = 'pointer'; el.onclick = () => send('movie:choose', { option: n }); }); }
+      const tm = dec.querySelector('.vtime'); if (tm) tm.innerHTML = m.picked != null ? '' : left > 0 ? `<b>${left}</b> Stimmt am Handy ab` : v.length ? '' : 'Stimmt am Handy ab – oder klickt hier auf A oder B';
+    };
+    clearInterval(tick); paint(); tick = setInterval(paint, 250);
+    voice('film_vote', 'fvote:' + S.movie.node + ':' + S.evening.itemStartedAt, 'Jetzt entscheidet ihr! Stimmt am Handy ab.');
     requestAnimationFrame(() => dec.classList.add('on'));
   }
   // Filmsteuerung durch den Gastgeber
@@ -483,7 +494,7 @@ export async function startTV(conn, { home = false } = {}) {
     if (spoken.has(uniq)) return; const end = () => { const f = vars.onend; vars.onend = null; f?.(); };
     const readMs = Math.max(4000, Math.min(15000, String(text || '').length * 70)); // ohne Aufnahme: genug Zeit zum Mitlesen
     if (!unlocked || S.moderator?.enabled === false) { setTimeout(end, readMs); return; } spoken.add(uniq);
-    if (clipKey.startsWith('item_')) { modGen++; modStop?.(); } const gen = modGen; // neuer Programmpunkt: alte Ansagen sofort abbrechen
+    if (clipKey.startsWith('item_') || clipKey === 'final_intro') { modGen++; modStop?.(); } const gen = modGen, asked = Date.now(); // neuer Programmpunkt: alte Ansagen sofort abbrechen
     if (!clipKey.startsWith('item_') && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
@@ -491,7 +502,7 @@ export async function startTV(conn, { home = false } = {}) {
     // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
     if (!clip && !custom) { const mk = (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_'); clip = '/media/voice/mod/' + mk + '.mp3'; if (D.MOD_TEXTS?.[mk]) text = D.MOD_TEXTS[mk]; }
     if (clip) {
-      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, readMs); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { if (gen !== modGen) { end(); return done(); } const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; let over = false; const fin = () => { if (over) return; over = true; if (modStop === stop) modStop = null; music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; const stop = () => { a.pause(); if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; fin(); }; modStop = stop; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
+      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, readMs); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { const stale = Date.now() - asked > 6000 && !/^(milq|final|item|esc|gift|welcome|round|mil|film)/.test(clipKey); if (gen !== modGen || stale) { end(); return done(); } const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; let over = false; const fin = () => { if (over) return; over = true; if (modStop === stop) modStop = null; music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; const stop = () => { a.pause(); if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; fin(); }; modStop = stop; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {

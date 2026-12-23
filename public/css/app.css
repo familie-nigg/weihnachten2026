@@ -586,3 +586,17 @@ body.hut3d #bgv { filter: none; }
 .hut3 .hit { fill: transparent; stroke: transparent; stroke-width: 3; transition: all .25s; }
 .hut3 .hs:hover { filter: none; }
 .hut3 .hs:hover > .hit { fill: rgba(255,214,130,.10); stroke: rgba(255,214,130,.75); filter: drop-shadow(0 0 14px rgba(255,190,90,.9)); }
+
+/* Film-Abstimmung */
+.decision .opts { align-items: stretch; } .decision .opt { width: 58vh; transition: all .6s var(--ease); }
+.decision .opt.pick { transform: scale(1.07); background: rgba(60,40,10,.75); } .decision .opt.lost { opacity: .3; filter: grayscale(.7); }
+.vbar { height: 1.2vh; margin-top: 2vh; border-radius: 1vh; background: rgba(255,255,255,.12); overflow: hidden; } .vbar i { display: block; height: 100%; border-radius: 1vh; background: linear-gradient(90deg, #b8893c, #ffe9b0); transition: width .7s var(--ease); }
+.vwho { margin-top: 1.4vh; min-height: 3.4vh; display: flex; gap: .8vh; flex-wrap: wrap; justify-content: center; font-family: var(--sans); font-size: 1.7vh; } .vwho span { padding: .4vh 1.4vh; border-radius: 9vh; border: 1px solid var(--c); color: var(--c); animation: fadeUp .5s both; }
+.vtime { margin-top: 3vh; font-size: 2.2vh; letter-spacing: .12em; min-height: 5vh; } .vtime b { font-family: var(--serif); font-size: 4.6vh; color: var(--gold2); margin-right: 1.6vh; vertical-align: middle; }
+video::cue { font-family: Montserrat, sans-serif; font-size: 3.4vh; background: rgba(0,0,0,.45); color: #fff; }
+body.voting #sub { display: none; }
+
+body:has(.qrbox) #sub .subtitle-bar { right: 44vh; }
+body:has(#songcd) #sub .subtitle-bar { bottom: auto; top: 31vh; }
+.fx3d.screen.on { opacity: .8; }
+.book3d .cover-leaf h1, .book3d .cover-leaf h2 { font-size: 4.6vh; letter-spacing: .04em; overflow-wrap: normal; word-break: normal; hyphens: none; }

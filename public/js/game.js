@@ -85,7 +85,7 @@ export function applyGame(s, t, p, ctx, h) {
     const k = qKey(g); g.answers[k] ||= {};
     if (g.answers[k][ctx.pid] !== undefined) return err('Antwort bereits gezählt');
     const qq = round.questions[g.q]; let val = p.value;
-    if (round.type === 'estimate') { val = Number(String(val).replace(/['’\s]/g, '').replace(',', '.')); if (!isFinite(val)) return err('Bitte eine Zahl eingeben'); }
+    if (round.type === 'estimate') { if (!/\d/.test(String(val ?? ''))) return err('Bitte eine Zahl eingeben'); val = Number(String(val).replace(/['’\s]/g, '').replace(',', '.')); if (!isFinite(val)) return err('Bitte eine Zahl eingeben'); }
     else if (round.type === 'quiz' && qq.free) { val = String(val || '').trim().slice(0, 80); if (!val) return err('Bitte eine Antwort eingeben'); }
     else if (round.type === 'quiz') { val = Number(val); if (!(val >= 0 && val < optionsOf(s, qq).length)) return err('Ungültig'); }
     else return err('Keine Antwort möglich');
@@ -229,7 +229,10 @@ export function applyGame(s, t, p, ctx, h) {
     case 'mil:tick': {
       const m = g.mil; if (!m?.auto || round.type !== 'millionaire') return err('-');
       const ask = (level) => {
-        let qi = nextUnused(g, round, (x) => x.level === level + 1); if (qi < 0) qi = nextUnused(g, round, (x) => x.level >= level + 1); if (qi < 0) qi = nextUnused(g, round);
+        // zuerst Fragen, die der Moderator vorliest (die ersten 60), solange es neue davon gibt
+        const usedQ = g.used[g.round] || [], seenQ = (g.seen?.[round.id]) || []; const spoken = (x) => x.level === level + 1 && round.questions.indexOf(x) < 60;
+        const hasSpoken = round.questions.some((x, i) => spoken(x) && !usedQ.includes(i) && !seenQ.includes(qId(x)));
+        let qi = nextUnused(g, round, hasSpoken ? spoken : (x) => x.level === level + 1); if (qi < 0) qi = nextUnused(g, round, (x) => x.level >= level + 1); if (qi < 0) qi = nextUnused(g, round);
         if (qi < 0) { m.state = 'done'; return; }
         markUsed(g, qi); Object.assign(m, { level, qi, state: 'reading', readAt: now, endsAt: 0, ans: {}, nextAt: 0 });
       };
@@ -374,6 +377,7 @@ export function applyGame(s, t, p, ctx, h) {
     }
     case 'taboo:correct': case 'taboo:skip': {
       const tb = g.taboo; if (!tb || tb.state !== 'run') return err('Keine laufende Runde');
+      if (now - (tb.lastTap || 0) < 1200) return err('Nicht so schnell 😉'); tb.lastTap = now; // Doppeltippen zählt nicht
       if (now > tb.endsAt + 1500) { tb.state = 'over'; return err('Zeit ist abgelaufen'); }
       if (t === 'taboo:correct') { g.teams[tb.team].forEach((pid) => addScore(pid, round.points || 25, 'Tabu: Begriff erraten')); tb.turnPts++; tb.results[tb.team] += round.points || 25; fx('right'); }
       tb.card = drawCard(g, round); return ok();

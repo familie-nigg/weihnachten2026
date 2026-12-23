@@ -149,6 +149,12 @@ export function apply(s, a, ctx) {
     const i = Number(p.i); if (!(i >= 0 && i < 3)) return err('?');
     s.missions.self[ctx.pid][i] = !!p.done; s.rev++; return { ok: true };
   }
+  if (t === 'movie:vote') { // Filmentscheidung am Handy
+    const m = s.movie; if (!ctx.pid) return err('Nur für Mitspielende');
+    if (!m?.awaitChoice || m.picked != null) return err('Gerade keine Abstimmung');
+    const o = Number(p.option); if (o !== 0 && o !== 1) return err('?');
+    (m.votes ||= {})[ctx.pid] = o; m.lastVote = now; s.rev++; return { ok: true };
+  }
   if (t === 'escape:act') {
     if (ctx.role !== 'tv' && !host) return err('Der Escape-Room wird am Fernseher gespielt');
     const r = escapeAct(s.escape, p, now);
@@ -253,11 +259,19 @@ export function apply(s, a, ctx) {
     case 'film:select': s.selectedFilm = p.index; fx(s, 'select', now); return ok();
     case 'film:started': s.music.playing = false; s.music.cmd = 'pause'; s.music.seq++; s.tv.netflix = true; return ok();
 
-    // Interaktiver Film
+    // Interaktiver Film: Abstimmung am Handy (30 s, Mehrheit gewinnt, bei Gleichstand das Los)
+    case 'movie:tick': {
+      const m = s.movie; if (!m?.awaitChoice) return ok();
+      if (m.picked != null) { if (now >= m.pickAt) return apply(s, { type: 'movie:choose', payload: { option: m.picked } }, ctx); return { ok: false, error: '' }; }
+      const v = Object.values(m.votes || {}); const all = v.length >= s.participants.length;
+      if (!v.length || !m.voteEnds || (now < m.voteEnds && !(all && now > (m.lastVote || 0) + 1500))) return { ok: false, error: '' };
+      const c = [0, 1].map((i) => v.filter((x) => x === i).length); m.tie = c[0] === c[1];
+      m.picked = m.tie ? (Math.random() < .5 ? 0 : 1) : c[0] > c[1] ? 0 : 1; m.pickAt = now + 4500; fx(s, 'reveal', now); return ok();
+    }
     case 'movie:choose': {
       const n = s.story?.nodes[s.movie.node]; if (!n?.choice) return err('Keine Entscheidung');
       const o = n.choice.options[p.option]; if (!o) return err('?');
-      s.movie.chosen[s.movie.node] = p.option; s.movie.awaitChoice = false;
+      s.movie.chosen[s.movie.node] = p.option; s.movie.awaitChoice = false; Object.assign(s.movie, { votes: {}, voteEnds: 0, picked: null, tie: false });
       s.movie.node = o.next; s.movie.history.push(o.next); s.movie.cmd = 'play'; s.movie.seq++; return ok();
     }
     case 'movie:skipNode': return moveMovie(s, s.movie.node, now);
@@ -310,7 +324,7 @@ export function apply(s, a, ctx) {
 function moveMovie(s, nodeId, now) {
   const n = s.story?.nodes[nodeId];
   if (!n || s.movie.node !== nodeId) return { ok: false, error: 'veraltet' };
-  if (n.choice) { s.movie.awaitChoice = true; s.rev++; return { ok: true }; }
+  if (n.choice) { if (!s.movie.awaitChoice) Object.assign(s.movie, { votes: {}, voteEnds: now + 31000, picked: null, pickAt: 0, tie: false, lastVote: 0 }); s.movie.awaitChoice = true; s.rev++; return { ok: true }; }
   if (n.end) {
     s.movie.ended = true;
     const it = currentItem(s);
