@@ -276,7 +276,7 @@ export async function startTV(conn, { home = false } = {}) {
       <div class="ornament fade-in" style="animation-delay:2.2s"></div>
       <div class="sub fade-up" style="animation-delay:2.6s">${esc(it.subtitle)}</div></div>`;
     { const av = L.querySelector('.ann3d'), box = L.querySelector('.announce'); if (av) { av.onerror = () => { av.remove(); L.querySelector('.ann-shade')?.remove(); box.classList.remove('has3d'); }; av.onplaying = () => av.classList.add('on'); av.play?.().catch(() => {}); } }
-    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'fondue', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book', 'songs', 'prayer'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`), 2600); } }
+    if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'fondue', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book', 'songs', 'prayer'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => { if (it.type === 'film' && !(S.evening.announceUntil > conn.now())) return; voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`); }, 2600); } }
     const left = S.evening.announceUntil - conn.now(); setTimeout(() => render(), Math.max(200, left + 50));
     if (canCtl) { L.querySelector('.announce')?.addEventListener('click', () => send('item:live')); L.querySelector('.announce')?.insertAdjacentHTML('beforeend', '<div class="fade-in" style="position:absolute;bottom:4vh;left:0;right:0;text-align:center;opacity:.55;font-size:1.6vh;letter-spacing:.2em">KLICKEN ZUM ÜBERSPRINGEN</div>'); }
   }
@@ -431,6 +431,12 @@ export async function startTV(conn, { home = false } = {}) {
     L.innerHTML = `<div class="vwrap"><video playsinline preload="auto" crossorigin="anonymous"></video></div><div class="decision" id="dec"></div>`;
     mediaEl = L.querySelector('video'); mediaEl.src = url;
     if (node.subtitles && await mediaExists(node.subtitles)) { const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.srclang = 'de'; tr.label = 'Deutsch'; tr.src = await mediaUrl(node.subtitles); tr.default = true; tr.onload = () => { for (const c of tr.track.cues || []) c.line = -2; }; mediaEl.appendChild(tr); }
+    // Der Moderator darf fertig reden, dann eine kurze Pause, erst dann beginnt die Szene
+    { const el = mediaEl, first = S.movie.node === story.start; el.classList.add('fadefilm'); const t0 = Date.now(); let talked = false;
+      if (first && S.evening.announceUntil - S.evening.itemStartedAt < 16000 && S.evening.announceUntil > S.evening.itemStartedAt) { modGen++; modStop?.(); } // Ansage bewusst übersprungen
+      while (modStop && Date.now() - t0 < 25000) { talked = true; await new Promise((k) => setTimeout(k, 150)); if (mediaEl !== el) return; }
+      if (talked) { await new Promise((k) => setTimeout(k, 2000)); if (mediaEl !== el) return; }
+      requestAnimationFrame(() => el.classList.add('on')); }
     mediaEl.onended = () => send('tv:ended', { itemId: it.id, kind: 'movieNode', node: S.movie.node });
     lastMovieSeq = S.movie.seq; mediaEl.volume = 1;
     try { if (S.evening.phase !== 'paused') await mediaEl.play(); } catch {}
@@ -521,7 +527,7 @@ export async function startTV(conn, { home = false } = {}) {
     const readMs = Math.max(4000, Math.min(15000, String(text || '').length * 70)); // ohne Aufnahme: genug Zeit zum Mitlesen
     if (!unlocked || S.moderator?.enabled === false) { setTimeout(end, readMs); return; } spoken.add(uniq);
     if (clipKey.startsWith('item_') || clipKey === 'final_intro') { modGen++; modStop?.(); } const gen = modGen, asked = Date.now(); // neuer Programmpunkt: alte Ansagen sofort abbrechen
-    if (!clipKey.startsWith('item_') && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
+    if (!clipKey.startsWith('item_') && clipKey !== 'film_vote' && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
     let clip = vars.name ? S.moderator?.clips?.[clipKey + ':' + vars.name] : S.moderator?.clips?.[clipKey];

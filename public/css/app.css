@@ -608,3 +608,4 @@ body:has(.esc-room) .esc-inv { bottom: 9.5vh; right: 52vh; } body:has(.esc-room)
 body:has(#escGo) #sub { display: none; }
 .esc-room:has(.esc-panel) .esc-msg { z-index: 31; top: 3vh; color: var(--gold2); border-color: var(--gold2); } .esc-room:has(.esc-panel) .esc-top { display: none; } .esc-panel { padding-top: 12vh; padding-bottom: 17vh; }
 .cdl .dg { display: block; text-align: center; font: 700 3.2vh var(--serif); color: var(--gold2); margin-top: .6vh; text-shadow: 0 0 2vh #ffb640; }
+.fadefilm { opacity: 0; transition: opacity 1.4s ease; } .fadefilm.on { opacity: 1; }

@@ -76,7 +76,7 @@ function activate(s, idx, now) {
   if (!it) { s.evening.phase = 'finished'; return; }
   it.status = 'active';
   s.evening.phase = 'running';
-  s.evening.announceUntil = now + (it.type === 'intro' ? 0 : 7000);
+  s.evening.announceUntil = now + (it.type === 'intro' ? 0 : it.type === 'film' ? 17000 : 7000);
   s.evening.itemStartedAt = now;
   // Musik passend zum Programmpunkt
   if (it.music) { s.music.category = it.music; s.music.playing = true; s.music.cmd = 'category'; s.music.seq++; }
@@ -216,7 +216,7 @@ export function apply(s, a, ctx) {
       return ok();
     }
     case 'item:live': s.evening.announceUntil = now; return ok();
-    case 'item:replayIntro': s.evening.announceUntil = now + 7000; return ok();
+    case 'item:replayIntro': s.evening.announceUntil = now + (currentItem(s)?.type === 'film' ? 17000 : 7000); return ok();
     case 'config:set': {
       const allowed = ['settings', 'participants', 'program', 'library', 'spotify', 'intro', 'films', 'songs', 'book', 'prayer', 'story', 'review', 'missionPool', 'gameRounds', 'teams', 'moderator', 'volumes'];
       if (!allowed.includes(p.key)) return err('Unbekannt');
