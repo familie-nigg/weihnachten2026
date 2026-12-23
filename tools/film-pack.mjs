@@ -12,5 +12,5 @@ for (const n of names) {
   fs.writeFileSync(`${OUT}/${n}.bin`, d); files.push({ n, s: d.length, h: crypto.createHash('sha256').update(d).digest('hex').slice(0, 16) });
 }
 fs.writeFileSync(OUT + '/index.json', JSON.stringify({ files }));
-fs.writeFileSync(R + '/Film-Link.txt', `Geheimer Film-Link (nur für die Familie, nicht weitergeben)\n\nIm Browser öffnen, in dem Regie und Fernseher laufen:\n\nhttps://familie-nigg.github.io/weihnachten2026/#/host?film=${code}\n`, { mode: 0o600 });
+fs.writeFileSync(R + '/Film-Link.txt', `Geheimer Film-Link (nur für die Familie, nicht weitergeben)\n\nIm Browser öffnen, in dem Regie und Fernseher laufen:\n\nhttps://familie-nigg.github.io/weihnachten2026/#/tv?film=${code}\n`, { mode: 0o600 });
 console.log(files.length, 'Dateien,', Math.round(files.reduce((a, f) => a + f.s, 0) / 1e6), 'MB');
