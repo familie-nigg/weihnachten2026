@@ -123,6 +123,7 @@ export async function startTV(conn, { home = false } = {}) {
   function render(force) {
     if (!S) return;
     if (document.getElementById('certOv') && !(currentItem(S)?.type === 'gameshow' && S.game.state === 'final')) document.getElementById('certOv').remove();
+    if (!(currentItem(S)?.type === 'gameshow' && S.game.state === 'final')) document.querySelector('.trophy3d-fixed')?.remove();
     const k = screenKey();
     const e = S.evening; const paused = e.phase === 'paused' && !home;
     if (paused !== O._p) { O._p = paused; O.innerHTML = paused ? `<div class="center fade-in" style="background:rgba(0,0,0,.6)"><div class="kicker">Kurze Pause</div><h1 class="title-l gold" style="margin-top:2vh">Gleich geht es weiter</h1><div class="ornament"></div></div>` : ''; }
@@ -296,6 +297,7 @@ export async function startTV(conn, { home = false } = {}) {
       if (seg === 'c') L.innerHTML = `<div class="center"><div class="sub fade-up" style="animation-delay:2s;font-size:3.2vh">Es gibt Nächte, in denen das Licht ein wenig heller scheint …</div></div>`;
       if (seg === 'd') L.innerHTML = `<div class="center" style="justify-content:flex-end;padding-bottom:10vh"><div class="sub fade-up" style="animation-delay:4s;font-size:3.2vh">… und Familien ganz nah zusammenrücken.</div></div>`;
       if (seg === 'e') L.innerHTML = `<div class="center"><div class="kicker fade-up">Mit</div><div class="names" style="margin-top:3vh;max-width:84vw;padding:3vh 4vh;border-radius:3vh;background:radial-gradient(ellipse,rgba(2,6,10,.6),transparent 70%)">${names.map((n, i) => `<span class="title-m gold fade-up" style="animation-delay:${0.8 + i * 1.6}s;margin:1vh 2vh">${esc(n)}</span>`).join('')}</div></div>`;
+      if (seg === 'f' && t < 68) play3d('intro', 'fxintro:' + started); // 3D-Titel aus Blender
       if (seg === 'f') L.innerHTML = `<div class="center"><h1 class="title-xl title3d zoom-title" style="font-size:11vh">CHRISTMAS<br>EXPERIENCE 2026</h1><div class="sub fade-up" style="animation-delay:3s">${esc(S.settings.subtitle)}</div></div>`;
       if (seg === 'g') { L.innerHTML = `<div class="center"><div class="kicker fade-up">Willkommen</div><h1 class="title-l gold fade-up" style="animation-delay:.6s;margin-top:2vh">${esc(S.settings.family)}</h1><div class="ornament fade-in" style="animation-delay:1.4s"></div></div>`; if (unlocked && t < 80) voice('welcome', 'welcome:' + started, S.intro.welcome); stage.burst('confetti'); }
     };
@@ -453,6 +455,21 @@ export async function startTV(conn, { home = false } = {}) {
   // ---------- Spielshow, Escape-Room, Missionen, Bescherung (eigene Module) ----------
   const uiStore = {}; const spoken = new Set(); let modQ = Promise.resolve(); // Ansagen nacheinander, nie übereinander
   // Moderator: clip = Anlass (z. B. «item_gameshow», «gift», «finale»), uniq verhindert Wiederholungen
+  // ---------- 3D-Animationen aus Blender (media/fx/*.mp4) ----------
+  const fxDone = new Set();
+  function play3d(name, uniq, opt = {}) {
+    if (uniq && fxDone.has(uniq)) return Promise.resolve(); if (uniq) fxDone.add(uniq);
+    if (!unlocked || S?.settings?.fx3d === false) return Promise.resolve();
+    return new Promise((done) => {
+      document.querySelectorAll('.fx3d').forEach((x) => x.remove());
+      const v = document.createElement('video'); v.className = 'fx3d' + (opt.screen ? ' screen' : ''); v.muted = true; v.playsInline = true; v.preload = 'auto';
+      v.src = 'media/fx/' + name + '.mp4'; document.body.appendChild(v);
+      let ended = false; const end = () => { if (ended) return; ended = true; v.classList.remove('on'); setTimeout(() => { v.remove(); done(); }, 600); };
+      v.onended = end; v.onerror = end; setTimeout(end, (opt.max || 12) * 1000);
+      v.play().then(() => requestAnimationFrame(() => v.classList.add('on'))).catch(end);
+      if (opt.cut) setTimeout(end, opt.cut * 1000);
+    });
+  }
   function voice(clipKey, uniq, text, vars = {}) {
     if (spoken.has(uniq)) return; const end = () => { const f = vars.onend; vars.onend = null; f?.(); };
     const readMs = Math.max(4000, Math.min(15000, String(text || '').length * 70)); // ohne Aufnahme: genug Zeit zum Mitlesen
@@ -470,7 +487,7 @@ export async function startTV(conn, { home = false } = {}) {
   function ctx() {
     return { get S() { return S; }, L, nameOf, stage, now: () => conn.now(), ui: uiStore, canCtl: conn.mode === 'local' || conn.mode === 'relay-host',
       tick: (fn, ms) => { clearInterval(tick); tick = setInterval(fn, ms); fn(); },
-      chime: (k) => unlocked && chime(k), send, rerender: () => render(true), fireworks: fireworksLoop, stopFireworks: () => clearInterval(fwTimer), burst: (n) => stage.burst(n), voice, say };
+      chime: (k) => unlocked && chime(k), send, rerender: () => render(true), fireworks: fireworksLoop, stopFireworks: () => clearInterval(fwTimer), burst: (n) => stage.burst(n), voice, say, play3d };
   }
   const rGame = () => renderGame(ctx());
   const rEscape = () => renderEscape(ctx());

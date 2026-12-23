@@ -79,6 +79,7 @@ export function renderEscape(c) {
   }
   if (e.solvedAt) {
     c.voice('esc_solved', 'esc:' + e.solvedAt, 'Ihr habt es geschafft! Weihnachten ist gerettet!');
+    if (c.now() - e.solvedAt < 5000) c.play3d?.('vault', 'fxvault:' + e.solvedAt);
     L.innerHTML = `<div class="center"><div class="suitcase-open fade-in"><div class="lid"></div><div class="glowbox">✨</div></div><div class="kicker fade-up">Geschafft in ${fmt((e.solvedAt - e.startedAt) / 1000)} Minuten · ${e.hintsUsed} Hinweise</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0">Der Koffer ist offen!</h1><div class="sub fade-up" style="animation-delay:2s;max-width:70vw">Im Koffer liegt ein Zettel: «Das grösste Geschenk ist, dass wir zusammen sind. Frohe Weihnachten!»</div></div>`;
     c.fireworks(); return;
   }

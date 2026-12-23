@@ -559,3 +559,12 @@ body.cursor #dock, #dock:hover, #dock.pin { transform: translate(-50%, 0); opaci
 
 .bz-free { font-family: var(--serif, serif); font-size: 7vh; color: #ff5a5a; text-shadow: 0 0 4vh rgba(255,60,60,.6); animation: timerPulse 1s ease-in-out infinite; margin: 1vh 0; }
 .bz-who { font-family: var(--serif, serif); font-size: 6vh; color: var(--gold2, #f1d9a6); margin: 1vh 0; }
+
+/* 3D-Animationen aus Blender */
+.fx3d { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 35; opacity: 0; transition: opacity .45s ease; pointer-events: none; background: #000; }
+.fx3d.on { opacity: 1; }
+.fx3d.screen { mix-blend-mode: screen; background: transparent; }
+#sub { z-index: 45; }
+.trophy-slot { width: 64vh; height: 36vh; margin: -3vh auto -2vh; }
+.trophy-slot.svg { width: auto; height: auto; }
+.trophy3d-fixed { position: fixed; z-index: 30; object-fit: cover; mix-blend-mode: screen; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse at center, #000 50%, transparent 72%); mask-image: radial-gradient(ellipse at center, #000 50%, transparent 72%); animation: fadeIn 1s ease both; }

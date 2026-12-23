@@ -43,8 +43,9 @@ export function renderGame(c) {
     const winners = rank.filter((r) => r.place === 1).map((r) => r.name).join(' & ');
     { const w1 = rank.filter((r) => r.place === 1); c.voice('final_winner', 'winner:' + c.S.evening.itemStartedAt, 'Und die goldene Trophäe geht an … ' + winners + '!', w1.length === 1 ? { name: w1[0].name } : {}); }
     L.innerHTML = `<div class="center final-show"><div class="kicker fade-up">Sieger der Spielshow ${esc(S.settings.title.match(/\d{4}/)?.[0] || '')}</div>
-      <h1 class="title-xl gold reveal-letters" style="margin:1vh 0 1vh">${letters(winners, 0.4, 0.08)}</h1>${TROPHY_SVG}
+      <h1 class="title-xl gold reveal-letters" style="margin:1vh 0 1vh">${letters(winners, 0.4, 0.08)}</h1><div class="trophy-slot"></div>
       <div class="podium">${pod.map((r) => `<div class="pod p${r.place}" style="--c:${r.color}"><div class="pn">${esc(r.name)}</div><div class="pp">${r.pts} Punkte</div><div class="block"><span>${r.place}</span></div></div>`).join('')}</div>${teamLine}</div>`;
+    placeTrophy(L);
     if (c.canCtl) certOverlay(c, rank.filter((r) => r.place === 1));
     return;
   }
@@ -53,6 +54,7 @@ export function renderGame(c) {
   const showIntro = !round || (g.state === 'idle' && !g.mil && !g.bz && !(g.taboo && g.taboo.state !== 'idle') && !(g.five && g.five.state !== 'idle'));
   if (showIntro) {
     stage.set('stage');
+    if (round && c.play3d && (g.state === 'idle' || g.aq?.state === 'intro' || g.mil?.state === 'intro' || g.bz?.state === 'intro')) c.play3d('sting', 'fxround:' + g.round + ':' + c.S.evening.itemStartedAt, { screen: true });
     if (round && g.state === 'idle') c.voice('round_' + round.id, 'round:' + g.round + ':' + c.S.evening.itemStartedAt, round.title);
     const teams = g.teams.on ? `<div class="teams fade-up" style="animation-delay:1.2s">${['A', 'B'].map((t) => `<div class="glass team t${t}"><b>${esc(g.teams.names[t])}</b><span>${g.teams[t].map((p) => esc(nameOf(p))).join(' · ')}</span></div>`).join('<div class="vs">VS</div>')}</div>` : '';
     L.innerHTML = `<div class="center">${round ? `<div class="kicker fade-up">Spiel ${g.round + 1} von ${g.rounds.length}</div><h1 class="title-xl gold reveal-letters title-fit" style="margin:1.5vh 0 1vh;--len:${round.title.length}">${letters(round.title, 0.3, 0.05)}</h1><div class="sub fade-up" style="animation-delay:1s;margin-bottom:4vh">${esc(round.sub || '')}</div>` : ''}${teams}${scoreboard(S, nameOf)}
@@ -239,4 +241,18 @@ function certOverlay(c, winners) {
     };
     ov.querySelector('#certNext').onclick = () => { ov.remove(); c.send('item:next'); };
   }
+}
+
+// 3D-Pokal (Blender-Video) liegt direkt im Body, damit «screen» das Schwarz wirklich ausblendet
+function placeTrophy(L) {
+  requestAnimationFrame(() => {
+    const sl = L.querySelector('.trophy-slot'); if (!sl) return;
+    let v = document.querySelector('.trophy3d-fixed');
+    if (!v) {
+      v = document.createElement('video'); v.className = 'trophy3d-fixed'; v.muted = true; v.loop = true; v.playsInline = true; v.src = 'media/fx/trophy.mp4';
+      v.onerror = () => { v.remove(); sl.innerHTML = TROPHY_SVG; sl.classList.add('svg'); };
+      document.body.appendChild(v); v.play().catch(() => {});
+    }
+    const r = sl.getBoundingClientRect(); Object.assign(v.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  });
 }
