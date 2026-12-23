@@ -26,7 +26,9 @@ export async function startTV(conn, { home = false } = {}) {
   stage.set = (scene, params, fade) => rawSet(bgOn && !['intro', 'black', 'snowblack'].includes(scene) ? 'clear' : scene, bgOn ? {} : params, fade);
   let bgWant = '';
   async function useBg(type) {
-    const src = `/media/bg/${type}.mp4`; bgWant = type;
+    let src = `/media/bg/${type}.mp4`; bgWant = type;
+    if (type === 'escape' && await mediaExists('/media/bg/hut.mp4')) { src = '/media/bg/hut.mp4'; bgOk.escape = true; } if (bgWant !== type) return; // 3D-Hütte aus Blender
+    document.body.classList.toggle('hut3d', src.endsWith('hut.mp4'));
     if (!(type in bgOk)) bgOk[type] = type !== 'film' && type !== 'intro' && await mediaExists(src);
     if (bgWant !== type) return;
     bgOn = bgOk[type];
@@ -244,13 +246,16 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Ankündigung (eigenes Intro je Programmpunkt) ----------
   function renderAnnounce(it, idx) {
-    bgOff(); stage.set('announce');
-    L.innerHTML = `<div class="center announce">${progressDots(idx)}
+    bgOff(); stage.set('announce'); document.body.classList.add('announcing');
+    // 3D-Ankündigung aus Blender: Objekt oben, Titel unten. Fehlt das Video, bleibt die bisherige Ansicht.
+    const V3 = ['missions', 'netflix', 'apero', 'fondue', 'songs', 'book', 'prayer', 'film', 'dessert', 'gameshow', 'escape', 'reveal', 'gifts'].includes(it.type) && S.settings.fx3d !== false;
+    L.innerHTML = `${V3 ? `<video class="ann3d" src="media/fx/a_${it.type}.mp4" autoplay muted playsinline preload="auto"></video><div class="ann-shade"></div>` : ''}<div class="center announce ${V3 ? 'has3d' : ''}">${progressDots(idx)}
       <div class="num fade-up" style="animation-delay:.3s">${pad(idx + 1)} / ${pad(S.program.length)}</div>
       <div class="kicker fade-up" style="animation-delay:.7s;margin-top:2vh">${esc(TYPE_LABEL[it.type] || '')}</div>
       <h1 class="title-xl gold reveal-letters" style="margin-top:2vh;max-width:90vw">${letters(it.title, 1, 0.05)}</h1>
       <div class="ornament fade-in" style="animation-delay:2.2s"></div>
       <div class="sub fade-up" style="animation-delay:2.6s">${esc(it.subtitle)}</div></div>`;
+    { const av = L.querySelector('.ann3d'), box = L.querySelector('.announce'); if (av) { av.onerror = () => { av.remove(); L.querySelector('.ann-shade')?.remove(); box.classList.remove('has3d'); }; av.onplaying = () => av.classList.add('on'); av.play?.().catch(() => {}); } }
     if (unlocked) { chime('reveal'); if (['intro', 'missions', 'netflix', 'apero', 'fondue', 'film', 'gameshow', 'escape', 'reveal', 'gifts', 'dessert', 'book', 'songs', 'prayer'].includes(it.type)) { const u = 'item:' + it.id + ':' + S.evening.itemStartedAt; setTimeout(() => voice('item_' + it.type, u, `${it.title}. ${it.subtitle}.`), 2600); } }
     const left = S.evening.announceUntil - conn.now(); setTimeout(() => render(), Math.max(200, left + 50));
     if (canCtl) { L.querySelector('.announce')?.addEventListener('click', () => send('item:live')); L.querySelector('.announce')?.insertAdjacentHTML('beforeend', '<div class="fade-in" style="position:absolute;bottom:4vh;left:0;right:0;text-align:center;opacity:.55;font-size:1.6vh;letter-spacing:.2em">KLICKEN ZUM ÜBERSPRINGEN</div>'); }
@@ -258,6 +263,8 @@ export async function startTV(conn, { home = false } = {}) {
 
   // ---------- Programmpunkte ----------
   function renderItem(it, idx) {
+    document.body.classList.remove('announcing');
+    { const nx = S.program.slice(idx + 1).find((p) => p.status !== 'skipped'); const want = [nx && 'a_' + nx.type, { gameshow: 'trophy', gifts: 'gift', escape: 'koffer', intro: 'intro' }[it.type], it.type === 'gameshow' && 'sting'].filter(Boolean); setTimeout(() => want.forEach((n) => { if (fxPre.has(n)) return; fxPre.add(n); fetch('media/fx/' + n + '.mp4').then((q) => q.blob()).catch(() => fxPre.delete(n)); }), 5000); }
     const T = it.type; bgOn = !!bgOk[T]; stage.set(SCENE_FOR[T] || 'night'); useBg(T);
     const R = { intro: rIntro, missions: rMissions, netflix: rNetflix, apero: () => rMood('Apéro', 'Zum Wohl', 'Ein Glas auf diesen besonderen Abend'), fondue: rFondue, songs: rSongs, book: rBook, prayer: rPrayer, film: rFilm, review: rReview, dessert: () => rMood('Dessert', 'Süsse Weihnachten', 'Zeit für Süsses, Gespräche und Gemütlichkeit'), gameshow: rGame, escape: rEscape, reveal: rReveal, gifts: rGifts }[T];
     R ? R(it, idx) : (L.innerHTML = `<div class="center"><h1 class="title-l gold">${esc(it.title)}</h1></div>`);
@@ -321,8 +328,9 @@ export async function startTV(conn, { home = false } = {}) {
 
   function rNetflix() {
     const sel = S.selectedFilm, f = S.films[sel];
-    if (S.tv.netflix) { stage.set('black'); L.innerHTML = `<div class="center fade-in" style="animation-delay:1s"><div class="kicker">Film läuft</div><div class="sub" style="margin-top:2vh;opacity:.6">Viel Vergnügen mit «${esc(f?.title || 'dem Film')}»</div></div>`; return; }
-    L.innerHTML = `<div class="center"><div class="kicker fade-up"><span class="nf-badge">NETFLIX</span> · Weihnachtsfilm</div><h1 class="title-l gold fade-up" style="animation-delay:.3s;margin:2vh 0 5vh">${f ? 'Heute schauen wir' : 'Welchen Film schauen wir?'}</h1>
+    if (!f && !S.tv.netflix) { L.innerHTML = `<div class="center"><div class="kicker fade-up">Filmzeit</div><h1 class="title-xl gold reveal-letters" style="margin-top:2vh;max-width:94vw;font-size:min(9vh,5vw)">${letters('Jetzt schauen wir einen Film', 0.4, 0.05)}</h1><div class="ornament fade-in" style="animation-delay:1.8s"></div><div class="sub fade-up" style="animation-delay:2.2s">Popcorn bereit? Decken bereit? Ab aufs Sofa!</div></div>`; return; }
+    if (S.tv.netflix) { stage.set('black'); L.innerHTML = `<div class="center fade-in" style="animation-delay:1s"><div class="kicker">Film läuft</div><div class="sub" style="margin-top:2vh;opacity:.6">${f ? `Viel Vergnügen mit «${esc(f.title)}»` : 'Viel Vergnügen!'}</div></div>`; return; }
+    L.innerHTML = `<div class="center"><div class="kicker fade-up"><span class="nf-badge">NETFLIX</span> · Weihnachtsfilm</div><h1 class="title-l gold fade-up" style="animation-delay:.3s;margin:2vh 0 5vh">Heute schauen wir</h1>
       <div class="film-grid ${sel >= 0 ? 'has-sel' : ''}">${S.films.map((x, i) => `<div class="cover fade-up ${i === sel ? 'sel' : ''}" style="animation-delay:${0.5 + i * 0.12}s;background-image:${x.cover ? `url('${esc(x.cover)}'),` : ''}linear-gradient(160deg,hsl(${x.hue},45%,28%),hsl(${x.hue},55%,8%))"><span class="d">${esc(x.duration)}</span><div class="t">${esc(x.title)}</div></div>`).join('')}</div>
       ${f ? `<div class="sub fade-up" style="animation-delay:.6s;margin-top:5vh;font-size:2.3vh;max-width:70vw;line-height:1.6">${esc(f.desc)}</div>` : ''}</div>`;
     S.films.forEach(async (x, i) => { if (x.cover && !x.cover.startsWith('http')) { const u = await mediaUrl(x.cover); const el = L.querySelectorAll('.cover')[i]; if (el && u) el.style.backgroundImage = `url('${u}'),linear-gradient(160deg,#333,#111)`; } });
@@ -456,7 +464,7 @@ export async function startTV(conn, { home = false } = {}) {
   const uiStore = {}; const spoken = new Set(); let modQ = Promise.resolve(); // Ansagen nacheinander, nie übereinander
   // Moderator: clip = Anlass (z. B. «item_gameshow», «gift», «finale»), uniq verhindert Wiederholungen
   // ---------- 3D-Animationen aus Blender (media/fx/*.mp4) ----------
-  const fxDone = new Set();
+  const fxDone = new Set(), fxPre = new Set();
   function play3d(name, uniq, opt = {}) {
     if (uniq && fxDone.has(uniq)) return Promise.resolve(); if (uniq) fxDone.add(uniq);
     if (!unlocked || S?.settings?.fx3d === false) return Promise.resolve();
@@ -470,10 +478,12 @@ export async function startTV(conn, { home = false } = {}) {
       if (opt.cut) setTimeout(end, opt.cut * 1000);
     });
   }
+  let modGen = 0, modStop = null;
   function voice(clipKey, uniq, text, vars = {}) {
     if (spoken.has(uniq)) return; const end = () => { const f = vars.onend; vars.onend = null; f?.(); };
     const readMs = Math.max(4000, Math.min(15000, String(text || '').length * 70)); // ohne Aufnahme: genug Zeit zum Mitlesen
     if (!unlocked || S.moderator?.enabled === false) { setTimeout(end, readMs); return; } spoken.add(uniq);
+    if (clipKey.startsWith('item_')) { modGen++; modStop?.(); } const gen = modGen; // neuer Programmpunkt: alte Ansagen sofort abbrechen
     if (!clipKey.startsWith('item_') && ['fondue', 'prayer', 'songs', 'film'].includes(currentItem(S)?.type)) return; // Moderator schweigt bei Essen, Gebet, Liedern, Film
     const fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? (k === 'familie' ? S.settings.family : ''));
     const custom = (vars.name && S.moderator?.texts?.[clipKey + ':' + vars.name]) || S.moderator?.texts?.[clipKey]; if (custom) text = fill(custom);
@@ -481,7 +491,7 @@ export async function startTV(conn, { home = false } = {}) {
     // Ohne eigene Aufnahme: fertige ElevenLabs-Ansage aus media/voice/mod/ (nur wenn der Text nicht angepasst wurde)
     if (!clip && !custom) { const mk = (clipKey + (vars.name ? '_' + vars.name : '')).replace(/[^A-Za-z0-9_äöüÄÖÜ-]/g, '_'); clip = '/media/voice/mod/' + mk + '.mp3'; if (D.MOD_TEXTS?.[mk]) text = D.MOD_TEXTS[mk]; }
     if (clip) {
-      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, readMs); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; const fin = () => { music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
+      mediaUrl(clip).then(async (u) => { if (!u || !(await mediaExists(clip))) { setTimeout(end, readMs); return S.settings.tts ? say(text) : null; } modQ = modQ.then(() => new Promise((done) => { if (gen !== modGen) { end(); return done(); } const a = new Audio(u); a.volume = Math.min(1, S.volumes?.voice ?? 1); a.playbackRate = S.volumes?.rate ?? 1; music.setDuck(0.25); const tok = Math.random().toString(36).slice(2); SUB.innerHTML = `<div class="subtitle-bar fade-up" data-t="${tok}">${esc(text)}</div>`; let over = false; const fin = () => { if (over) return; over = true; if (modStop === stop) modStop = null; music.setDuck(1); setTimeout(() => { if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; }, 1200); setTimeout(done, 500); end(); }; const stop = () => { a.pause(); if (SUB.querySelector(`[data-t="${tok}"]`)) SUB.innerHTML = ''; fin(); }; modStop = stop; a.onended = fin; a.onerror = fin; setTimeout(fin, 40000); a.play().catch(fin); })); });
     } else if (S.settings.tts) say(text);
   }
   function ctx() {

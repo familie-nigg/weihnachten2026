@@ -91,7 +91,7 @@ export function renderGifts(c) {
       announced = true; const name = nameOf(sp.pid); wh.removeAttribute('filter');
       const wwx = c.L.querySelector('#ww'); if (wwx) { wwx.classList.remove('spinning'); wwx.classList.add('won'); } c.burst('fireworks');
       c.L.querySelector('#gwk').textContent = `Geschenk ${g.order.length} von ${giftPool(S).length}`;
-      c.L.querySelector('#gwn').innerHTML = letters(name, 0, 0.08); c.burst('confetti'); chime('victory'); if (now() - sp.at - sp.dur < 3000) c.play3d?.('gift', 'fxgift:' + sp.at, { cut: 4.2 });
+      c.L.querySelector('#gwn').innerHTML = letters(name, 0, 0.08); c.burst('confetti'); chime('victory'); if (now() - sp.at - sp.dur < 3000) c.play3d?.('gift', 'fxgift:' + sp.at, { cut: 4.4 });
       if (now() - sp.at - sp.dur < 12000) showGiftCard(c, sp.pid);
       if (now() - sp.at - sp.dur < 4000) { const grp = GIFT_GROUPS.find((x) => x.id === sp.pid); c.voice(grp ? 'giftgroup' : 'gift', 'gift:' + sp.at, grp ? `Ein Geschenk für ${grp.full}! Packt es gemeinsam aus. Frohe Weihnachten!` : `${name}! Du bist an der Reihe. Frohe Weihnachten, ${name}!`, { name }); }
       return;

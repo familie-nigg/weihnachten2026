@@ -47,7 +47,7 @@ def build(sid):
         else:
             filters.append(f'anullsrc=r=48000:cl=stereo,atrim=0:{per:.3f}[m{i}]')
         amb.append(f'[m{i}]')
-    filters.append(''.join(amb) + f'concat=n={len(clips)}:v=0:a=1,volume=0.35[amb]')
+    filters.append(''.join(amb) + f'concat=n={len(clips)}:v=0:a=1,volume={0.35 if any(os.path.exists(v) for v in [os.path.join(RAW, "voice", f"{sid}_{k + 1:02d}.mp3") for k in range(len(sc["audio"]))]) else 0.9}[amb]')
     # Stimmen der Reihe nach verteilen
     lines = sc['audio']
     voice = [os.path.join(RAW, 'voice', f'{sid}_{k + 1:02d}.mp3') for k in range(len(lines))]
@@ -71,7 +71,7 @@ def build(sid):
     if mus:
         idx = n + len(amix)
         inputs += ['-stream_loop', '-1', '-i', mus]
-        filters.append(f'[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.22,afade=in:d=2,afade=out:st={max(0, sc["dauer"] - 3)}:d=3[mus]')
+        filters.append(f'[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={0.22 if amix else 0.6},afade=in:d=2,afade=out:st={max(0, sc["dauer"] - 3)}:d=3[mus]')
     filters += amix
     parts = ['[amb]'] + (['[mus]'] if mus else []) + [f'[a{i}]' for i in range(len(amix))]
     filters.append(''.join(parts) + f'amix=inputs={len(parts)}:normalize=0:duration=longest,apad[a]')

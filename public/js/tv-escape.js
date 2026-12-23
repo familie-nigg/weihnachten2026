@@ -47,6 +47,24 @@ function hutSVG(e) {
   </svg>`;
 }
 
+// 3D-Hütte (Blender-Video im Hintergrund): unsichtbare Klickflächen + alles, was sich im Spiel verändert
+function hut3D(e) {
+  const f = e.flags; const hs = (t, x, y, w, h, extra = '') => `<g data-t="${t}" class="hs h3"><rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>${extra}</g>`;
+  const ang = (a, l) => `x2="${935 + l * Math.sin(a)}" y2="${205 - l * Math.cos(a)}"`; const hA = (e.clock.h % 12 + e.clock.m / 60) * Math.PI / 6, mA = e.clock.m * Math.PI / 30;
+  const flames = CANDLES.map((cd, i) => { if (!e.lit.includes(i)) return ''; const x = 771 + i * 52, y = 520 - cd.h * 0.9; return `<circle cx="${x}" cy="${y - 10}" r="70" fill="url(#cg)"/><path class="flame" d="M${x},${y - 32} q11,18 8,27 q-3,8 -8,8 q-5,0 -8,-8 q-3,-9 8,-27z" fill="url(#cf)"/>`; }).join('');
+  const ok = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#4dff9a" opacity=".5" style="filter:blur(3px)"/>`;
+  return `<svg class="hut hut3" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="cg"><stop offset="0" stop-color="#ffb450" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a20" stop-opacity="0"/></radialGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a1e"/><stop offset=".55" stop-color="#ffd66b"/><stop offset="1" stop-color="#fff6d8"/></linearGradient></defs>
+    ${hs('window', 383, 103, 244, 275)}${hs('calendar', 655, 115, 180, 260)}
+    ${hs('clock', 860, 92, 150, 350, `<g stroke="#14100c" stroke-linecap="round" style="filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45))"><line x1="935" y1="205" ${ang(hA, 25)} stroke-width="6"/><line x1="935" y1="205" ${ang(mA, 38)} stroke-width="3.5"/></g><circle cx="935" cy="205" r="4.5" fill="#d4af70"/>${f.clock ? '<rect x="905" y="292" width="60" height="22" rx="2" fill="#0a0502" stroke="#d4af70" stroke-width="1.5"/>' : ''}`)}
+    ${hs('musicbox', 1035, 258, 175, 105, f.crank ? '<path d="M1170,300 h18 v-18" stroke="#e8c375" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="1188" cy="280" r="6" fill="#e8c375"/>' : '')}
+    ${hs('fire', 1225, 240, 350, 500, f.map ? `<rect x="${1262 + 4 * 46}" y="${280 + 46}" width="52" height="41" fill="#070302" stroke="#2a120a" stroke-width="3"/>` : '')}
+    ${hs('tree', 25, 105, 315, 650, f.music ? '' : '<circle cx="183" cy="104" r="11" fill="none" stroke="#ffe0a0" stroke-width="2" stroke-dasharray="4 4"/>')}
+    ${hs('table', 695, 430, 490, 315, flames + (f.drawer ? '<rect x="868" y="560" width="144" height="12" fill="#070302"/>' : ''))}${hs('book', 988, 490, 125, 40)}
+    ${hs('chest', 378, 622, 220, 135, f.chest ? '<text x="488" y="612" fill="#ffe0a0" font-size="22" text-anchor="middle" font-family="Cinzel,serif">offen</text>' : '')}
+    ${hs('suitcase', 1000, 648, 212, 137, (f.starLock ? ok(1037, 717, 36, 36) : '') + (f.symbolLock ? ok(1082, 721, 56, 30) : '') + (f.numLock ? ok(1146, 721, 36, 30) : ''))}
+  </svg>`;
+}
+
 // Nahansichten
 function panelHTML(id, e, ui) {
   const f = e.flags;
@@ -74,24 +92,25 @@ const PANELS = ['book', 'clock', 'table', 'chest', 'musicbox', 'tree', 'fire', '
 
 export function renderEscape(c) {
   const { L, tick, now, stage } = c; const S = c.S; const e = S.escape; stage.set('escape');
+  const real = () => document.body.classList.contains('hut3d') && document.body.classList.contains('bgon'); const is3 = real();
   if (!e.started) {
     L.innerHTML = `<div class="center"><div class="kicker fade-up">Escape-Room</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 3vh;font-size:8vh;max-width:86vw;text-align:center">Der verschlossene<br>Weihnachtskoffer</h1><div class="glass riddle fade-up" style="animation-delay:1.2s"><p>Grossvaters Berghütte, Heiligabend. Er hat für euch einen goldenen Koffer hinterlassen – mit drei Schlössern. Alles, was ihr braucht, ist in dieser Hütte versteckt. Untersucht alles, kombiniert, denkt nach.<br><br><b>Ziel: In etwa 30 Minuten den Koffer öffnen.</b></p></div></div>`; return;
   }
   if (e.solvedAt) {
     c.voice('esc_solved', 'esc:' + e.solvedAt, 'Ihr habt es geschafft! Weihnachten ist gerettet!');
-    if (c.now() - e.solvedAt < 5000) c.play3d?.('vault', 'fxvault:' + e.solvedAt);
+    if (c.now() - e.solvedAt < 5000) c.play3d?.('koffer', 'fxkoffer:' + e.solvedAt);
     L.innerHTML = `<div class="center"><div class="suitcase-open fade-in"><div class="lid"></div><div class="glowbox">✨</div></div><div class="kicker fade-up">Geschafft in ${fmt((e.solvedAt - e.startedAt) / 1000)} Minuten · ${e.hintsUsed} Hinweise</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0">Der Koffer ist offen!</h1><div class="sub fade-up" style="animation-delay:2s;max-width:70vw">Im Koffer liegt ein Zettel: «Das grösste Geschenk ist, dass wir zusammen sind. Frohe Weihnachten!»</div></div>`;
     c.fireworks(); return;
   }
   const ui = c.ui.esc ||= { panel: null, sel: null, combine: false, clock: { ...e.clock }, chest: [0, 0, 0, 0], sym: [...e.symbols], num: [0, 0, 0], ball: e.ballTurn, lastMsg: e.msgSeq, info: '' };
-  L.innerHTML = `<div class="esc-room">${hutSVG(e)}<div class="esc-top"><span class="chip" id="et"></span><span class="chip">Rätsel ${Math.min(current(e) + 1, 8)} / 8 · ${RIDDLES[Math.min(current(e), 7)].title}</span><span class="chip">${Object.keys(e.flags).filter((k) => RIDDLES.some((r) => r.id === k)).length} gelöst</span></div>
+  L.innerHTML = `<div class="esc-room">${is3 ? hut3D(e) : hutSVG(e)}<div class="esc-top"><span class="chip" id="et"></span><span class="chip">Rätsel ${Math.min(current(e) + 1, 8)} / 8 · ${RIDDLES[Math.min(current(e), 7)].title}</span><span class="chip">${Object.keys(e.flags).filter((k) => RIDDLES.some((r) => r.id === k)).length} gelöst</span></div>
     <div class="esc-msg glass" id="emsg">${esc(e.msg || 'Klickt auf Gegenstände in der Hütte, um sie zu untersuchen.')}</div>
     ${e.hint.level > 0 ? `<div class="esc-hint glass">💡 Hinweis ${e.hint.level}/3 – ${esc(RIDDLES[e.hint.riddle]?.title || '')}: ${esc(RIDDLES[e.hint.riddle]?.hints[e.hint.level - 1] || '')}</div>` : ''}
     <div class="esc-inv glass">${e.inv.length ? e.inv.map((id) => `<button class="it ${ui.sel === id ? 'sel' : ''}" data-i="${id}"><span>${ITEM_ICON[id] || '•'}</span>${esc(ITEMS[id].name)}</button>`).join('') : '<span class="muted">Inventar leer</span>'}
       ${ui.sel ? `<span class="sep"></span><button data-a="look">Untersuchen</button><button data-a="combine" class="${ui.combine ? 'sel' : ''}">Kombinieren mit …</button><button data-a="drop">Ablegen</button>` : ''}</div>
     ${ui.info ? `<div class="esc-info glass">${esc(ui.info)}</div>` : ''}
     ${ui.panel ? `<div class="esc-panel"><div class="glass inner">${panelHTML(ui.panel, e, ui)}<button class="close" data-a="close">✕</button>${ui.sel ? `<div class="using">Ausgewählt: ${esc(ITEMS[ui.sel].name)}</div>` : ''}</div></div>` : ''}</div>`;
-  tick(() => { const el = L.querySelector('#et'); if (el) el.textContent = '⏱ ' + fmt((now() - e.startedAt) / 1000); }, 1000);
+  tick(() => { if (real() !== is3) return c.rerender(); const el = L.querySelector('#et'); if (el) el.textContent = '⏱ ' + fmt((now() - e.startedAt) / 1000); }, 1000);
   if (e.msgSeq !== ui.lastMsg) { ui.lastMsg = e.msgSeq; ui.info = ''; }
 
   const act = (p) => c.send('escape:act', p);

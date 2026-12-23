@@ -146,7 +146,7 @@ export async function mediaUrl(src) {
 // Frei lizenzierte Musik und Lieder liegen direkt auf der Webseite (public/media), alles Private kommt per Medienordner
 const PUBLIC_MEDIA = /^(music|songs|voice\/mod|bg|fx)\//;
 export async function importMediaFiles(files, onProgress = () => {}) {
-  let n = 0, bytes = 0; const list = [...files].filter((f) => /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|vtt|jpg|jpeg|png|webp)$/i.test(f.name) && !/film-raw|\/raw\/|_sample_|_cand_/.test(f.webkitRelativePath || f.name));
+  let n = 0, bytes = 0; const list = [...files].filter((f) => /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|vtt|jpg|jpeg|png|webp)$/i.test(f.name) && !/film-raw|\/raw\/|_sample_|_cand_|_alt_|3d-frames|film-neu/.test(f.webkitRelativePath || f.name));
   for (const f of list) {
     const rel = (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name; // Ordnername «media» abschneiden
     await idbPut('idb:media/' + rel, f); urlCache.delete('idb:media/' + rel); n++; bytes += f.size; onProgress(n, list.length, rel);

@@ -6,7 +6,7 @@ export const PARTICIPANTS = ['Mama', 'Papa', 'Joel', 'Levin', 'Timon', 'Micha'];
 export const PROGRAM = [
   { type: 'intro',    title: 'Weihnachtsintro',               subtitle: 'Willkommen zu einem Abend voller Wunder', time: '17:30', auto: true,  music: null },
   { type: 'missions', title: 'Geheime Familien-Missionen',    subtitle: 'Jeder erhält einen streng geheimen Auftrag', time: '17:35', auto: false, music: 'celebration' },
-  { type: 'netflix',  title: 'Weihnachtsfilm',                subtitle: 'Popcorn bereit – der Film beginnt', time: '17:45', auto: false, music: null },
+  { type: 'netflix',  title: 'Filmzeit',                      subtitle: 'Jetzt schauen wir einen Film', time: '17:45', auto: false, music: null },
   { type: 'apero',    title: 'Apéro',                         subtitle: 'Anstossen, plaudern, geniessen', time: '19:30', auto: false, music: 'modern' },
   { type: 'fondue',   title: 'Fondue Chinoise',               subtitle: 'En Guete', time: '20:00', auto: false, music: 'dinner' },
   { type: 'songs',    title: 'Weihnachtslieder',              subtitle: 'Wir singen gemeinsam', time: '21:00', auto: false, music: null },
