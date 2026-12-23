@@ -132,6 +132,8 @@ export async function startTV(conn, { home = false } = {}) {
     // dynamische Teile ohne Neuaufbau
     updateDynamic();
     if (k === key && !force) return;
+    // Film-Entscheidung: letztes Filmbild stehen lassen, nur die Abstimmung darüberlegen
+    if (!force && mediaEl && currentItem(S)?.type === 'film' && S.movie.awaitChoice && key === [currentItem(S).id, 'L', S.movie.node + ':false:' + S.movie.ended].join('|')) { key = k; return rFilm(currentItem(S)); }
     const prevKey = key; key = k; cleanup(prevKey.split('|')[0] !== k.split('|')[0] || prevKey.split('|')[2] !== k.split('|')[2] || prevKey.split('|')[1] !== k.split('|')[1]);
     const it = currentItem(S);
     if (k === 'home') return renderHome();
@@ -406,7 +408,7 @@ export async function startTV(conn, { home = false } = {}) {
     }
     L.innerHTML = `<div class="vwrap"><video playsinline preload="auto" crossorigin="anonymous"></video></div><div class="decision" id="dec"></div>`;
     mediaEl = L.querySelector('video'); mediaEl.src = url;
-    if (node.subtitles && await mediaExists(node.subtitles)) { const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.srclang = 'de'; tr.label = 'Deutsch'; tr.src = await mediaUrl(node.subtitles); tr.default = true; mediaEl.appendChild(tr); }
+    if (node.subtitles && await mediaExists(node.subtitles)) { const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.srclang = 'de'; tr.label = 'Deutsch'; tr.src = await mediaUrl(node.subtitles); tr.default = true; tr.onload = () => { for (const c of tr.track.cues || []) c.line = -2; }; mediaEl.appendChild(tr); }
     mediaEl.onended = () => send('tv:ended', { itemId: it.id, kind: 'movieNode', node: S.movie.node });
     lastMovieSeq = S.movie.seq; mediaEl.volume = 1;
     try { if (S.evening.phase !== 'paused') await mediaEl.play(); } catch {}
