@@ -21,7 +21,7 @@
       "title": "Der Sturm",
       "video": "film/c01.mp4",
       "subtitles": "film/c01.vtt",
-      "duration": 154,
+      "duration": 115,
       "synopsis": "Stromausfall an Heiligabend. Ein SOS vom Berg – und ein verzweifelter Grossvater vor der Tür.",
       "choice": {
         "question": "Ein Kind ist allein auf dem Berg. Welchen Weg nehmt ihr?",
@@ -42,7 +42,7 @@
       "title": "Die Gondel",
       "video": "film/d1a.mp4",
       "subtitles": "film/d1a.vtt",
-      "duration": 42,
+      "duration": 34,
       "synopsis": "Die alte Gondel fährt noch einmal. Fast.",
       "next": "c02"
     },
@@ -51,7 +51,7 @@
       "title": "Der Waldweg",
       "video": "film/d1b.mp4",
       "subtitles": "film/d1b.vtt",
-      "duration": 42,
+      "duration": 38,
       "synopsis": "Im dunklen Wald beobachtet sie jemand.",
       "next": "c02"
     },
@@ -60,7 +60,7 @@
       "title": "Die Brücke",
       "video": "film/c02.mp4",
       "subtitles": "film/c02.vtt",
-      "duration": 154,
+      "duration": 107,
       "synopsis": "Eine alte Seilbrücke, ein Abgrund – und eine Planke, die bricht.",
       "choice": {
         "question": "Wem vertraut ihr?",
@@ -81,7 +81,7 @@
       "title": "Brunos Nase",
       "video": "film/d2a.mp4",
       "subtitles": "film/d2a.vtt",
-      "duration": 42,
+      "duration": 30,
       "synopsis": "Der Hund hat eine Spur.",
       "next": "c03"
     },
@@ -90,7 +90,7 @@
       "title": "Der alte Stollen",
       "video": "film/d2b.mp4",
       "subtitles": "film/d2b.vtt",
-      "duration": 42,
+      "duration": 30,
       "synopsis": "Dunkelheit, Fledermäuse und morsche Balken.",
       "next": "c03"
     },
@@ -99,7 +99,7 @@
       "title": "Die Lawine",
       "video": "film/c03.mp4",
       "subtitles": "film/c03.vtt",
-      "duration": 154,
+      "duration": 112,
       "synopsis": "Der Berg bewegt sich. Die Familie wird getrennt.",
       "choice": {
         "question": "Die Lawine hat euch getrennt. Was nun?",
@@ -120,7 +120,7 @@
       "title": "Über den Grat",
       "video": "film/d3a.mp4",
       "subtitles": "film/d3a.vtt",
-      "duration": 42,
+      "duration": 30,
       "synopsis": "Die drei Grossen klettern.",
       "next": "c04"
     },
@@ -129,7 +129,7 @@
       "title": "Durch den Schnee",
       "video": "film/d3b.mp4",
       "subtitles": "film/d3b.vtt",
-      "duration": 42,
+      "duration": 30,
       "synopsis": "Graben, bis man sich wieder sieht.",
       "next": "c04"
     },
@@ -138,7 +138,7 @@
       "title": "Der Spiegelsee",
       "video": "film/c04.mp4",
       "subtitles": "film/c04.vtt",
-      "duration": 154,
+      "duration": 110,
       "synopsis": "Jemand singt im Nebel. Dann knackt das Eis.",
       "choice": {
         "question": "Papa ist durchnässt und eiskalt. Was tut ihr?",
@@ -159,7 +159,7 @@
       "title": "Die Hütte",
       "video": "film/d4a.mp4",
       "subtitles": "film/d4a.vtt",
-      "duration": 42,
+      "duration": 33,
       "synopsis": "Wärme, Schokolade und ein altes Foto.",
       "next": "c05"
     },
@@ -168,7 +168,7 @@
       "title": "Ohne Pause",
       "video": "film/d4b.mp4",
       "subtitles": "film/d4b.vtt",
-      "duration": 42,
+      "duration": 31,
       "synopsis": "Jeder hilft dem anderen weiter.",
       "next": "c05"
     },
@@ -177,7 +177,7 @@
       "title": "Die Eishöhle",
       "video": "film/c05.mp4",
       "subtitles": "film/c05.vtt",
-      "duration": 154,
+      "duration": 113,
       "synopsis": "Nora ist gefunden – doch die Flamme stirbt und der Eingang stürzt ein.",
       "choice": {
         "question": "Ihr seid im Eis eingeschlossen. Was tut ihr?",
@@ -198,7 +198,7 @@
       "title": "Michas Mut",
       "video": "film/d5a.mp4",
       "subtitles": "film/d5a.vtt",
-      "duration": 42,
+      "duration": 33,
       "synopsis": "Nur der Kleinste passt durch den Spalt.",
       "next": "c06"
     },
@@ -207,7 +207,7 @@
       "title": "Alle zusammen",
       "video": "film/d5b.mp4",
       "subtitles": "film/d5b.vtt",
-      "duration": 42,
+      "duration": 36,
       "synopsis": "Gemeinsam gegen das Eis.",
       "next": "c06"
     },
@@ -216,7 +216,7 @@
       "title": "Die Kapelle am Gipfel",
       "video": "film/c06.mp4",
       "subtitles": "film/c06.vtt",
-      "duration": 154,
+      "duration": 89,
       "synopsis": "Das Licht brennt. Jetzt muss Hilfe kommen.",
       "choice": {
         "question": "Wie ruft ihr Hilfe?",
@@ -237,7 +237,7 @@
       "title": "Das Signalfeuer",
       "video": "film/e11a.mp4",
       "subtitles": "film/e11a.vtt",
-      "duration": 98,
+      "duration": 77,
       "synopsis": "Ein ganzes Tal antwortet.",
       "next": "e12a"
     },
@@ -246,7 +246,7 @@
       "title": "Die Glocke",
       "video": "film/e11b.mp4",
       "subtitles": "film/e11b.vtt",
-      "duration": 98,
+      "duration": 76,
       "synopsis": "Ein ganzes Dorf macht sich auf den Weg.",
       "next": "e12b"
     },
@@ -255,7 +255,7 @@
       "title": "Zuhause",
       "video": "film/e12a.mp4",
       "subtitles": "film/e12a.vtt",
-      "duration": 28,
+      "duration": 51,
       "synopsis": "Und der Berg blinkt zurück.",
       "end": true
     },
@@ -264,7 +264,7 @@
       "title": "Zuhause",
       "video": "film/e12b.mp4",
       "subtitles": "film/e12b.vtt",
-      "duration": 28,
+      "duration": 50,
       "synopsis": "Ein Platz mehr am Baum.",
       "end": true
     }
