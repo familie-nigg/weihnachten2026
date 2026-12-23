@@ -5,7 +5,7 @@ import { mediaUrl, mediaExists } from './net.js';
 import * as D from './defaults.js';
 import { $, esc, letters, pad, fmt, zurichDate, SCENE_FOR, TYPE_LABEL, joinUrl, TROPHY_SVG } from './ui.js';
 import { qrSVG } from './qr.js';
-import { currentItem, giftName } from './engine.js';
+import { currentItem, giftName, giftPool } from './engine.js';
 import { gameKey, renderGame } from './tv-game.js';
 import { escapeKey, renderEscape } from './tv-escape.js';
 import { revealKey, renderReveal, giftsKey, renderGifts } from './tv-extra.js';
@@ -61,7 +61,7 @@ export async function startTV(conn, { home = false } = {}) {
   // Tastatur (Einzelgeräte-Ersatz): → nächster Punkt, P Pause, F Vollbild, H Regie öffnen
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') send(S?.evening.current >= 0 ? 'item:next' : 'evening:start');
+    if ((home || conn.mode === 'server') && (e.key === 'ArrowRight' || e.key === 'PageDown')) send(S?.evening.current >= 0 ? 'item:next' : 'evening:start');
     if (e.key === 'p') send(S?.evening.phase === 'paused' ? 'evening:resume' : 'evening:pause');
     if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
     if (e.key === 'h') window.open('#/host', 'xmas-host', 'width=1400,height=900');
@@ -209,11 +209,28 @@ export async function startTV(conn, { home = false } = {}) {
   const canCtl = conn.mode === 'local' || conn.mode === 'relay-host';
   if (canCtl && !home) {
     const dock = document.createElement('div'); dock.id = 'dock'; document.body.appendChild(dock);
+    // Ein Knopf für alles: tut immer das nächste Sinnvolle im aktuellen Programmpunkt
+    const nextStep = () => {
+      const it = currentItem(S), ph = S.evening.phase; if (S.evening.current < 0 || !it || ph === 'finished') return ph === 'finished' ? null : ['Abend starten', 'evening:start'];
+      if (ph === 'paused') return ['Weiter', 'evening:resume']; if (S.evening.announceUntil > conn.now()) return ['Los', 'item:live'];
+      const done = ['Nächster Punkt', 'item:next'];
+      if (it.type === 'songs') return S.song.index < S.songs.length - 1 ? ['Nächstes Lied', 'song', { cmd: 'next' }] : done;
+      if (it.type === 'book') return S.bookPage < S.book.pages.length - 1 ? ['Umblättern', 'book:page', { page: S.bookPage + 1 }] : done;
+      if (it.type === 'film') return S.movie.ended ? done : S.movie.awaitChoice ? null : ['Szene überspringen', 'movie:skipNode', undefined, true];
+      if (it.type === 'gameshow') return S.game.state === 'final' && (S.game.finalStep ?? 0) >= S.participants.length ? done : null;
+      if (it.type === 'escape') return S.escape.solvedAt ? done : S.escape.started ? ['Weiter', 'tv:esc', { do: 'auto' }] : ['Los geht’s', 'tv:esc', { do: 'start' }];
+      if (it.type === 'reveal') { const m = S.missions, i = m.revealIndex; return i < 0 ? ['Auflösen', 'missions:reveal', { index: 0 }] : m.envelope < 3 ? [`Umschlag ${m.envelope + 1} öffnen`, 'missions:envelope', { n: m.envelope + 1 }] : i < S.participants.length - 1 ? ['Nächste Person', 'missions:reveal', { index: i + 1 }] : done; }
+      if (it.type === 'gifts') { const g = S.gifts; if (g.finale || (g.spin && conn.now() < g.spin.at + g.spin.dur + 600)) return null; return giftPool(S).some((id) => !g.order.includes(id)) ? ['Rad drehen', 'gifts:spin'] : ['Abschluss', 'gifts:finale', { on: true }]; }
+      return it.type === 'intro' ? ['Intro überspringen', 'item:next', undefined, true] : done;
+    };
+    let sure = 0, lastGo = 0;
+    const goNext = () => { const n = nextStep(); if (!n || Date.now() - lastGo < 700) return; if (n[3] && Date.now() - sure > 3500) { sure = Date.now(); drawDock(); setTimeout(drawDock, 3600); return; } sure = 0; lastGo = Date.now(); send(n[1], n[2]); setTimeout(drawDock, 150); };
+    addEventListener('keydown', (e) => { if (e.target.matches?.('input,textarea,select') || e.metaKey || e.ctrlKey || !unlocked) return; if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goNext(); } });
     const drawDock = () => {
       if (!S) return; const run = S.evening.current >= 0;
       const html = run ? `<button data-d="prev" title="Vorheriger Punkt">◀</button>
         <button data-d="pause">${S.evening.phase === 'paused' ? '▶ Weiter' : '❚❚ Pause'}</button>
-        <button class="gold" data-d="next">Nächster Punkt ▶</button><span class="sep"></span>
+        ${(() => { const n = nextStep(); return n ? `<button class="gold" data-d="step">${n[3] && Date.now() - sure < 3500 ? 'Wirklich? Nochmals klicken' : n[0] + ' ▶'}</button>` : '<button disabled style="opacity:.55">Läuft automatisch …</button>'; })()}<button data-d="next" title="Ganzen Programmpunkt überspringen">⏭</button><span class="sep"></span>
         <button data-d="prog">☰ Programm</button><button data-d="ctl">🎛 Steuerung</button>
         <button data-d="auto" class="${S.settings.autoRun ? 'on' : ''}">${S.settings.autoRun ? '✓ Automatisch' : 'Automatisch'}</button>`
         : `<button class="gold" data-d="start">▶ Weihnachtsabend starten</button><button data-d="prog">☰ Programm</button><button data-d="auto" class="${S.settings.autoRun ? 'on' : ''}">${S.settings.autoRun ? '✓ Automatisch' : 'Automatisch'}</button>`;
@@ -221,7 +238,8 @@ export async function startTV(conn, { home = false } = {}) {
     };
     dock.addEventListener('click', async (e) => {
       const d = e.target.closest('[data-d]')?.dataset.d; if (!d) return;
-      if (d === 'next') send('item:next');
+      if (d === 'step') return goNext();
+      if (d === 'next') { if (nextStep()?.[1] !== 'item:next' && !confirm('Diesen Programmpunkt beenden und zum nächsten gehen?')) return; send('item:next'); }
       if (d === 'prev') { const i = Math.max(0, S.evening.current - 1); send('item:go', { index: i }); }
       if (d === 'pause') send(S.evening.phase === 'paused' ? 'evening:resume' : 'evening:pause');
       if (d === 'start') send('evening:start');
@@ -403,7 +421,11 @@ export async function startTV(conn, { home = false } = {}) {
     if (key.split('|')[2] !== S.movie.node + ':' + S.movie.awaitChoice + ':' + S.movie.ended) return; // veraltet
     if (S.movie.awaitChoice) return showChoice(node, has);
     if (!has) {
-      L.innerHTML = `<div class="missing fade-in"><span class="badge-miss">Video fehlt</span><div class="kicker" style="margin-top:3vh">Kapitel ${node.chapter} · ${esc(story.chapters[node.chapter - 1] || '')}</div><h1 class="title-l gold" style="margin:2vh 0">${esc(node.title)}</h1><p>${esc(node.synopsis)}</p><p style="font-size:1.8vh;opacity:.55">Erwartete Datei: media/${esc(node.video)} · Der Gastgeber kann mit «Weiter» fortfahren.</p></div>`;
+      const F = conn.mode === 'server' ? null : await import('./filmload.js').catch(() => null); const code = F?.filmCode();
+      if (key.split('|')[2] !== S.movie.node + ':' + S.movie.awaitChoice + ':' + S.movie.ended) return;
+      L.innerHTML = `<div class="center fade-in"><div class="kicker">Das letzte Licht</div><h1 class="title-l gold" style="margin:2vh 0 3vh">${code ? 'Der Film wird geladen' : F ? 'Film freischalten' : 'Video fehlt'}</h1>${code ? '<div class="filmbar"><i id="fbar"></i></div><p id="fbt" style="font-size:2.4vh;opacity:.8;margin-top:2vh">Einen Moment …</p><p style="font-size:1.9vh;opacity:.55">Er startet von selbst, sobald er bereit ist.</p>' : F ? '<p style="font-size:2.4vh;opacity:.8;max-width:80vh">Einmal den Film-Code oder Film-Link hier einfügen. Danach lädt der Film und startet von selbst.</p><div style="display:flex;gap:1.5vh;margin-top:2vh"><input id="fcode" class="f" autocomplete="off" placeholder="Film-Code oder Link" style="font-size:2.2vh;padding:1.4vh 2vh;width:52vh"><button class="btn primary" id="fgo">Laden</button></div>' : `<p>Erwartete Datei: media/${esc(node.video)}</p>`}</div>`;
+      const fg = $('#fgo'); if (fg) fg.onclick = () => { if (F.setFilmCode($('#fcode').value)) { F.startFilm(); render(true); } else $('#fcode').value = ''; };
+      if (code) { F.startFilm(); tick = setInterval(() => { const b = $('#fbar'); if (!b) return clearInterval(tick); b.style.width = F.film.pct + '%'; $('#fbt').textContent = F.film.state === 'error' ? F.film.error + ' – neuer Versuch folgt' : F.film.pct + ' %'; }, 400); }
       return;
     }
     L.innerHTML = `<div class="vwrap"><video playsinline preload="auto" crossorigin="anonymous"></video></div><div class="decision" id="dec"></div>`;
@@ -433,6 +455,7 @@ export async function startTV(conn, { home = false } = {}) {
     voice('film_vote', 'fvote:' + S.movie.node + ':' + S.evening.itemStartedAt, 'Jetzt entscheidet ihr! Stimmt am Handy ab.');
     requestAnimationFrame(() => dec.classList.add('on'));
   }
+  { let had = -1; addEventListener('film-progress', async () => { const F = await import('./filmload.js'); if (F.film.done === had) return; had = F.film.done; const n = S?.story?.nodes[S.movie?.node]; if (n && currentItem(S)?.type === 'film' && !mediaEl && await mediaExists(n.video)) render(true); }); } // startet, sobald die aktuelle Szene da ist
   addEventListener('film-ready', () => { if (S && currentItem(S)?.type === 'film' && !mediaEl) render(true); }); // Film fertig geladen
   // Filmsteuerung durch den Gastgeber
   setInterval(() => {

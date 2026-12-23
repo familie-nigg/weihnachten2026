@@ -76,13 +76,25 @@ function serverConn(role, info, opts) {
 }
 
 // ---------- Einzelgerätemodus ----------
+const CONTENT_V = 41; // bei neuen Inhalten erhöhen
 let storyCache = null;
 async function loadStory() { if (storyCache) return storyCache; try { storyCache = await (await fetch('story.json')).json(); } catch { storyCache = null; } return storyCache; }
 
 async function localConn(role) {
   const story = await loadStory();
   const bc = 'BroadcastChannel' in window ? new BroadcastChannel('xmas26') : null;
-  const read = () => { try { const s = JSON.parse(localStorage.getItem(LS_STATE)); if (s?.v === 1) return s; } catch {} const s = createState(story); localStorage.setItem(LS_STATE, JSON.stringify(s)); return s; };
+  const read = () => { try { const s = JSON.parse(localStorage.getItem(LS_STATE)); if (s?.v === 1) return s; } catch {} const s = createState(story); s.contentV = CONTENT_V; localStorage.setItem(LS_STATE, JSON.stringify(s)); return s; };
+  // Gespeicherter Stand aus einer älteren Version: neue Geschichte, Fragen und Texte übernehmen (eigene Einstellungen bleiben, alter Stand wird gesichert)
+  try {
+    const old = JSON.parse(localStorage.getItem(LS_STATE));
+    if (old?.v === 1 && old.contentV !== CONTENT_V && story) {
+      try { localStorage.setItem('xmas26-backup', JSON.stringify(old)); } catch {}
+      const n = createState(story); n.settings = { ...n.settings, ...old.settings }; if (old.participants?.length) n.participants = old.participants; if (old.room) n.room = old.room;
+      n.game.seen = old.game?.seen || {}; if (old.missions?.history) n.missions.history = old.missions.history; if (old.volumes) n.volumes = { ...n.volumes, ...old.volumes }; if (old.spotify) n.spotify = old.spotify; if (old.intro?.video) n.intro = old.intro;
+      if (old.book?.pages?.some((p) => p.image)) n.book = old.book; if (Object.keys(old.moderator?.clips || {}).length || Object.keys(old.moderator?.texts || {}).length) n.moderator = old.moderator;
+      n.contentV = CONTENT_V; localStorage.setItem(LS_STATE, JSON.stringify(n)); bc?.postMessage(1);
+    }
+  } catch (e) { console.warn('Inhalte nicht aktualisiert', e); }
   const subs = new Set();
   const c = { mode: 'local', info: null, status: 'online', online: { players: {}, tv: 1, hosts: 1 } };
   let relay = null, rel = null;
@@ -104,7 +116,7 @@ async function localConn(role) {
   navigator.locks?.request('xmas26-writer', () => { writer = true; return new Promise(() => {}); });
   const applyHere = (type, payload, ctx) => {
     const s = read(); const r = apply(s, { type, payload }, { ...ctx, now: Date.now() });
-    const ns = r.reset ? createState(story) : s; if (r.reset && s.game?.seen) ns.game.seen = s.game.seen; // schon gespielte Fragen bleiben gemerkt
+    const ns = r.reset ? createState(story) : s; if (r.reset && s.game?.seen) ns.game.seen = s.game.seen; if (r.reset) ns.contentV = CONTENT_V; // schon gespielte Fragen bleiben gemerkt
     if (r.ok) write(ns, r.silent && ctx.role === 'tv' ? 'tv' : r.silent);
     return r;
   };

@@ -601,3 +601,10 @@ body:has(#songcd) #sub .subtitle-bar { bottom: auto; top: 31vh; }
 .fx3d.screen.on { opacity: .8; }
 .book3d .cover-leaf h1, .book3d .cover-leaf h2 { font-size: 4.6vh; letter-spacing: .04em; overflow-wrap: normal; word-break: normal; hyphens: none; }
 #filmBadge { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9999; padding: 8px 18px; border-radius: 99px; background: rgba(5,8,7,.85); border: 1px solid rgba(212,175,112,.5); color: #E8D5A8; font: 500 15px Montserrat, sans-serif; pointer-events: none; }
+.esc-go { margin-top: 4vh; font-size: 3vh !important; padding: 2vh 5vh !important; } .esc-go small { opacity: .6; margin-left: 1vh; }
+.esc-nav { position: absolute; right: 3vh; bottom: 3vh; z-index: 30; display: flex; gap: 1.4vh; } .esc-nav .btn { font-size: 2.3vh; padding: 1.6vh 3vh; } .esc-nav .primary { box-shadow: 0 0 4vh rgba(212,175,112,.45); }
+.filmbar { width: 70vh; height: 1.2vh; border-radius: 9vh; background: rgba(255,255,255,.12); overflow: hidden; } .filmbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b8863a, #f6e3b0); transition: width .4s; }
+body:has(.esc-room) .esc-inv { bottom: 9.5vh; right: 52vh; } body:has(.esc-room) .esc-nav { bottom: 10.5vh; } body:has(.esc-room) .esc-info { bottom: 20vh; }
+body:has(#escGo) #sub { display: none; }
+.esc-room:has(.esc-panel) .esc-msg { z-index: 31; top: 3vh; color: var(--gold2); border-color: var(--gold2); } .esc-room:has(.esc-panel) .esc-top { display: none; } .esc-panel { padding-top: 12vh; padding-bottom: 17vh; }
+.cdl .dg { display: block; text-align: center; font: 700 3.2vh var(--serif); color: var(--gold2); margin-top: .6vh; text-shadow: 0 0 2vh #ffb640; }

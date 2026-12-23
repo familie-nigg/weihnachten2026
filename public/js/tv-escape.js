@@ -71,7 +71,7 @@ function panelHTML(id, e, ui) {
   if (id === 'book') return `<h2>Hüttenbuch</h2><div class="paper">23. Dezember.<br><br>Um <u>Viertel vor elf</u> abends habe ich die Hütte verlassen. Die Uhr soll dort stehen bleiben, wo ich ging.<br><br>Den Kerzen-Code legt ihr wie im Advent: <u>die älteste Kerze zuerst</u>.<br><br>– Grossvater</div>`;
   if (id === 'clock') { const c = ui.clock; return `<h2>Die Kuckucksuhr</h2><svg viewBox="0 0 200 200" class="bigclock"><circle cx="100" cy="100" r="92" fill="#f5e9d4" stroke="#d4af70" stroke-width="6"/>${Array.from({ length: 12 }, (_, i) => `<text x="${100 + 72 * Math.sin((i + 1) * Math.PI / 6)}" y="${107 - 72 * Math.cos((i + 1) * Math.PI / 6)}" text-anchor="middle" font-size="18" font-family="Cinzel,serif">${i + 1}</text>`).join('')}<line x1="100" y1="100" x2="${100 + 45 * Math.sin((c.h % 12 + c.m / 60) * Math.PI / 6)}" y2="${100 - 45 * Math.cos((c.h % 12 + c.m / 60) * Math.PI / 6)}" stroke="#222" stroke-width="7" stroke-linecap="round"/><line x1="100" y1="100" x2="${100 + 70 * Math.sin(c.m * Math.PI / 30)}" y2="${100 - 70 * Math.cos(c.m * Math.PI / 30)}" stroke="#222" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="100" r="6"/></svg>
       <div class="ctrls"><button data-c="h-">Stunde −</button><button data-c="h+">Stunde +</button><button data-c="m-">Minute −5</button><button data-c="m+">Minute +5</button><button class="primary" data-c="setclock">Zeiger einrasten</button></div>`; }
-  if (id === 'table') return `<h2>Der Tisch</h2><div class="candles">${CANDLES.map((cd, i) => `<div class="cdl hs" data-t="candle" data-v="${i}"><div class="fl ${e.lit.includes(i) ? 'on' : ''}"></div><div class="wax" style="height:${cd.h * 2.4}px"></div></div>`).join('')}</div>
+  if (id === 'table') return `<h2>Der Tisch</h2><div class="candles">${CANDLES.map((cd, i) => `<div class="cdl hs" data-t="candle" data-v="${i}"><div class="fl ${e.lit.includes(i) ? 'on' : ''}"></div><div class="wax" style="height:${cd.h * 2.4}px"></div>${e.digits ? `<b class="dg">${cd.d}</b>` : ''}</div>`).join('')}</div>
       <p class="tip">Gegenstand unten auswählen, dann eine Kerze anklicken.</p><div class="ctrls"><button data-t="drawer">Schublade ${f.drawer ? '(offen)' : ''}</button><button data-t="book">Hüttenbuch lesen</button></div>`;
   if (id === 'chest') return `<h2>Die Holztruhe</h2>${f.chest ? '<p>Die Truhe ist offen.</p>' : `<div class="wheels">${ui.chest.map((d, i) => `<div class="wh"><button data-w="chest:${i}:1">▲</button><b>${d}</b><button data-w="chest:${i}:-1">▼</button></div>`).join('')}</div><div class="ctrls"><button class="primary" data-c="chest">Öffnen</button></div>`}`;
   if (id === 'musicbox') return `<h2>Die Spieldose</h2><div class="staff">${[0, 1, 2, 3, 4].map((l) => `<i style="bottom:${l * 22 + 10}px"></i>`).join('')}${[3, 1, 2, 4, 0].map((l, i) => `<b style="left:${40 + i * 70}px;bottom:${l * 22 + 1}px"></b>`).join('')}</div><p class="tip">Ein Notenfetzen klebt unter der Dose.</p>
@@ -94,7 +94,10 @@ export function renderEscape(c) {
   const { L, tick, now, stage } = c; const S = c.S; const e = S.escape; stage.set('escape');
   const real = () => document.body.classList.contains('hut3d') && document.body.classList.contains('bgon'); const is3 = real();
   if (!e.started) {
-    L.innerHTML = `<div class="center"><div class="kicker fade-up">Escape-Room</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 3vh;font-size:8vh;max-width:86vw;text-align:center">Der verschlossene<br>Weihnachtskoffer</h1><div class="glass riddle fade-up" style="animation-delay:1.2s"><p>Grossvaters Berghütte, Heiligabend. Er hat für euch einen goldenen Koffer hinterlassen – mit drei Schlössern. Alles, was ihr braucht, ist in dieser Hütte versteckt. Untersucht alles, kombiniert, denkt nach.<br><br><b>Ziel: In etwa 30 Minuten den Koffer öffnen.</b></p></div></div>`; return;
+    L.innerHTML = `<div class="center"><div class="kicker fade-up">Escape-Room</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0 3vh;font-size:8vh;max-width:86vw;text-align:center">Der verschlossene<br>Weihnachtskoffer</h1><div class="glass riddle fade-up" style="animation-delay:1.2s"><p>Grossvaters Berghütte, Heiligabend. Er hat für euch einen goldenen Koffer hinterlassen – mit drei Schlössern. Alles, was ihr braucht, ist in dieser Hütte versteckt. Untersucht alles, kombiniert, denkt nach.<br><br><b>Ziel: In etwa 30 Minuten den Koffer öffnen.</b></p></div><button class="btn primary esc-go fade-up" id="escGo" style="animation-delay:1.6s">▶ Los geht’s <small id="escCd"></small></button></div>`;
+    // startet von selbst, damit niemand auf dem Text hängen bleibt
+    const t0 = now(); const go = () => c.send('tv:esc', { do: 'start' }); L.querySelector('#escGo').onclick = go;
+    tick(() => { const left = 25 - Math.floor((now() - t0) / 1000); const el = L.querySelector('#escCd'); if (el) el.textContent = left > 0 ? left : ''; if (left <= 0 && S.evening.phase === 'running' && c.S.escape && !c.S.escape.started) go(); }, 1000); return;
   }
   if (e.solvedAt) {
     c.voice('esc_solved', 'esc:' + e.solvedAt, 'Ihr habt es geschafft! Weihnachten ist gerettet!');
@@ -102,10 +105,13 @@ export function renderEscape(c) {
     L.innerHTML = `<div class="center"><div class="suitcase-open fade-in"><div class="lid"></div><div class="glowbox">✨</div></div><div class="kicker fade-up">Geschafft in ${fmt((e.solvedAt - e.startedAt) / 1000)} Minuten · ${e.hintsUsed} Hinweise</div><h1 class="title-xl gold reveal-letters" style="margin:2vh 0">Der Koffer ist offen!</h1><div class="sub fade-up" style="animation-delay:2s;max-width:70vw">Im Koffer liegt ein Zettel: «Das grösste Geschenk ist, dass wir zusammen sind. Frohe Weihnachten!»</div></div>`;
     c.fireworks(); return;
   }
-  const ui = c.ui.esc ||= { panel: null, sel: null, combine: false, clock: { ...e.clock }, chest: [0, 0, 0, 0], sym: [...e.symbols], num: [0, 0, 0], ball: e.ballTurn, lastMsg: e.msgSeq, info: '' };
+  const ui = c.ui.esc ||= { panel: null, sel: null, combine: false, clock: { ...e.clock }, chest: [0, 0, 0, 0], sym: [...e.symbols], num: [0, 0, 0], ball: e.ballTurn, lastMsg: e.msgSeq, info: '', auto: e.auto?.n || 0 };
+  if ((e.auto?.n || 0) < ui.auto) ui.auto = e.auto?.n || 0;
+  if ((e.auto?.n || 0) > ui.auto) { ui.auto = e.auto.n; ui.panel = e.auto.p; ui.sel = null; ui.combine = false; ui.info = ''; ui.clock = { ...e.clock }; ui.sym = [...e.symbols]; if (e.flags.numLock) ui.num = [6, 4, 5]; ui.ball = e.ballTurn; }
   L.innerHTML = `<div class="esc-room">${is3 ? hut3D(e) : hutSVG(e)}<div class="esc-top"><span class="chip" id="et"></span><span class="chip">Rätsel ${Math.min(current(e) + 1, 8)} / 8 · ${RIDDLES[Math.min(current(e), 7)].title}</span><span class="chip">${Object.keys(e.flags).filter((k) => RIDDLES.some((r) => r.id === k)).length} gelöst</span></div>
     <div class="esc-msg glass" id="emsg">${esc(e.msg || 'Klickt auf Gegenstände in der Hütte, um sie zu untersuchen.')}</div>
     ${e.hint.level > 0 ? `<div class="esc-hint glass">💡 Hinweis ${e.hint.level}/3 – ${esc(RIDDLES[e.hint.riddle]?.title || '')}: ${esc(RIDDLES[e.hint.riddle]?.hints[e.hint.level - 1] || '')}</div>` : ''}
+    <div class="esc-nav"><button class="btn" data-n="hint">💡 Tipp</button><button class="btn primary" data-n="auto">Weiter ▶</button></div>
     <div class="esc-inv glass">${e.inv.length ? e.inv.map((id) => `<button class="it ${ui.sel === id ? 'sel' : ''}" data-i="${id}"><span>${ITEM_ICON[id] || '•'}</span>${esc(ITEMS[id].name)}</button>`).join('') : '<span class="muted">Inventar leer</span>'}
       ${ui.sel ? `<span class="sep"></span><button data-a="look">Untersuchen</button><button data-a="combine" class="${ui.combine ? 'sel' : ''}">Kombinieren mit …</button><button data-a="drop">Ablegen</button>` : ''}</div>
     ${ui.info ? `<div class="esc-info glass">${esc(ui.info)}</div>` : ''}
@@ -122,6 +128,7 @@ export function renderEscape(c) {
     return act({ op: 'look', target: t, value: v });
   };
   L.querySelector('.esc-room').onclick = (ev) => {
+    const nb = ev.target.closest('[data-n]'); if (nb) { ev.stopPropagation(); return c.send('tv:esc', { do: nb.dataset.n }); }
     const b = ev.target.closest('[data-i],[data-a],[data-c],[data-w],[data-t]'); if (!b) return; ev.stopPropagation();
     if (b.dataset.i) { const id = b.dataset.i; if (ui.combine && ui.sel && ui.sel !== id) { act({ op: 'combine', item: ui.sel, value: id }); ui.sel = null; ui.combine = false; } else ui.sel = ui.sel === id ? null : id; ui.info = ''; return c.rerender(); }
     if (b.dataset.a) { const a = b.dataset.a;

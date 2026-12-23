@@ -144,6 +144,30 @@ export function escapeAct(e, p, now) {
   say(e, 'Nichts Besonderes.'); return {};
 }
 
+// «Weiter»-Knopf: löst den nächsten Schritt vor (für alle, die einfach durchklicken möchten)
+const AUTO = [
+  { p: 'book', ok: (e) => e.flags.clock || e.read, run: () => [{ op: 'look', target: 'book' }], m: 'Im Hüttenbuch steht: «Um Viertel vor elf habe ich die Hütte verlassen.» Die Uhr muss also auf 10:45 stehen!', after: (e) => { e.read = true; } },
+  { p: 'clock', ok: (e) => e.flags.clock, run: () => [{ op: 'set', target: 'clock', value: CLOCK }], m: 'Klick! Unter der Uhr springt ein Fach auf – darin liegt ein Messingschlüssel.' },
+  { p: 'table', ok: (e) => e.flags.drawer, run: () => [{ op: 'use', target: 'drawer', item: 'key' }], m: 'Der Schlüssel passt in die Tischschublade: Streichhölzer und eine Lupe!' },
+  { p: 'table', ok: (e) => e.flags.candles, run: () => [0, 1, 2, 3].map((i) => ({ op: 'use', target: 'candle', item: 'matches', value: i })), m: 'Alle vier Kerzen brennen. Unter jeder glänzt eine winzige Ziffer …' },
+  { p: 'table', ok: (e) => e.flags.chest || e.digits, run: () => [{ op: 'use', target: 'candle', item: 'lens', value: 2 }], m: 'Mit der Lupe, von der kürzesten zur längsten Kerze: 7 – 3 – 1 – 9. Das muss der Code der Truhe sein!', after: (e) => { e.digits = true; } },
+  { p: 'chest', ok: (e) => e.flags.chest, run: () => [{ op: 'set', target: 'chest', value: CHEST_CODE }], m: '7319 – die Truhe springt auf! Darin: eine Kurbel, eine rote Kugel und ein Kartenstück.' },
+  { p: 'musicbox', ok: (e) => e.flags.crank, run: () => [{ op: 'use', target: 'musicbox', item: 'crank' }], m: 'Die Kurbel passt in die Spieldose. Hört genau hin: fünf Töne!' },
+  { p: 'tree', ok: (e) => e.flags.music, run: () => MELODY.map((b) => ({ op: 'use', target: 'bell', value: b })), m: 'Dieselbe Melodie auf den Glocken am Baum – und von der Spitze fällt ein goldener Stern!' },
+  { p: null, ok: (e) => e.flags.ball, run: () => [{ op: 'set', target: 'ball', value: 0 }], m: 'Der Norden steht oben, die rote Kugel klappt auf: das zweite Kartenstück!' },
+  { p: 'map', ok: (e) => e.flags.map || has(e, 'map'), run: () => [{ op: 'combine', item: 'map1', value: 'map2' }], m: 'Zusammen ergeben sie einen Plan: vom Kaminhaken drei Ziegel nach rechts, zwei nach oben.' },
+  { p: 'letter', ok: (e) => e.flags.map, run: () => [{ op: 'use', target: 'brick', value: `${BRICK.col},${BRICK.row}` }], m: 'Der Ziegel ist locker – dahinter liegt ein Brief der Grosseltern!' },
+  { p: 'suitcase', ok: (e) => e.flags.starLock, run: () => [{ op: 'use', target: 'suitcase', item: 'star' }], m: 'Der goldene Stern passt genau ins erste Schloss. Klick!' },
+  { p: 'suitcase', ok: (e) => e.flags.symbolLock, run: () => [{ op: 'set', target: 'suitcase', value: { symbols: SUITCASE_SYMBOLS.map((x) => SYMBOLS.indexOf(x)) } }], m: 'Stern, Engel, Tanne, Kerze – das Symbolschloss geht auf!' },
+  { p: 'suitcase', ok: (e) => e.flags.numLock, run: () => [{ op: 'set', target: 'suitcase', value: { code: SUITCASE_CODE } }], m: '6 Kugeln, 4 Scheiben, 5 Sternentürchen – 645!' },
+];
+export function escapeAuto(e, now) {
+  if (!e.started || e.solvedAt) return { error: 'Gerade nicht möglich' };
+  const st = AUTO.find((x) => !x.ok(e)); if (!st) return { error: 'Alles gelöst' };
+  let fx = ''; for (const a of st.run()) { const r = escapeAct(e, a, now); if (r.error) return r; if (r.fx) fx = r.fx; }
+  st.after?.(e); e.auto = { p: st.p, n: (e.auto?.n || 0) + 1 }; e.hint = { riddle: -1, level: 0 }; if (!e.solvedAt) say(e, st.m); return { fx };
+}
+
 // Selbsttest: Gibt es eine Lösung ohne Sackgasse? (wird im Test-Skript aufgerufen)
 export function solvePath() {
   return [

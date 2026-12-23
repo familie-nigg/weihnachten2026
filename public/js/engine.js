@@ -2,7 +2,7 @@
 import * as D from './defaults.js';
 import { gameState, gameRounds, applyGame, viewGame } from './game.js';
 import { MISSIONS_FULL } from './content.js';
-import { escapeState, escapeAct, RIDDLES, current as escCurrent } from './escape.js';
+import { escapeAuto, escapeState, escapeAct, RIDDLES, current as escCurrent } from './escape.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const rid = (n = 6) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -90,6 +90,7 @@ function activate(s, idx, now) {
   if (it.type === 'missions' && !s.missions.dealt) dealMissions(s);
   if (it.type === 'reveal') s.missions.revealIndex = -1;
 
+  if (it.type === 'escape' && s.escape?.solvedAt) s.escape = escapeState(); // erneut spielbar
   if (it.type === 'gifts' && !s.gifts.order.length) s.gifts = { order: [], index: -1, spin: null, finale: false };
   if (it.type === 'gameshow') { s.game.state = 'idle'; s.game.q = -1; }
 }
@@ -161,6 +162,14 @@ export function apply(s, a, ctx) {
     if (r.error) return err(r.error);
     if (r.fx) fx(s, r.fx, now);
     s.rev++; return { ok: true };
+  }
+  if (t === 'tv:esc') { // Escape-Room direkt am Fernseher: starten, Tipp, Weiter
+    if (ctx.role !== 'tv' && !host) return err('Nur TV');
+    const it = currentItem(s); if (it?.type !== 'escape') return err('veraltet'); const e = s.escape;
+    if (p.do === 'start') { if (e.started) return { ok: false, error: '' }; s.escape = { ...escapeState(), started: true, startedAt: now }; fx(s, 'round', now); return ok(); }
+    if (p.do === 'hint') { if (!e.started || e.solvedAt) return err('Gerade nicht möglich'); const ri = escCurrent(e); const lv = e.hint.riddle === ri ? (e.hint.level % 3) + 1 : 1; e.hint = { riddle: ri, level: lv }; e.hintsUsed++; return ok(); }
+    if (p.do === 'auto') { const r = escapeAuto(e, now); if (r.error) return err(r.error); if (r.fx) fx(s, r.fx, now); return ok(); }
+    return err('?');
   }
   if (t === 'tv:status') {
     if (ctx.role !== 'tv' && !host) return err('Nur TV');
