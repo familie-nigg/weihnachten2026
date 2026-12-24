@@ -188,7 +188,7 @@ export function apply(s, a, ctx) {
     return ok();
   }
 
-  if (t === 'book:page' && ctx.pid) { if (currentItem(s)?.type !== 'book' || s.evening.phase !== 'running') return err('Gerade wird nicht vorgelesen'); s.bookPage = Math.max(-1, Math.min(s.book.pages.length - 1, +p.page || 0)); s.rev++; return { ok: true }; } // Vorlesen vom Handy
+  if (t === 'book:page' && ctx.pid) { if (currentItem(s)?.type !== 'book' || s.evening.phase !== 'running') return err('Gerade wird nicht vorgelesen'); if (!isReader(s.participants.find((x) => x.id === ctx.pid))) return err('Nur Mama blättert um'); s.bookPage = Math.max(-1, Math.min(s.book.pages.length - 1, +p.page || 0)); s.rev++; return { ok: true }; } // Vorlesen vom Handy
 
   if (!host) return err('Nur der Gastgeber darf das');
 
@@ -347,6 +347,9 @@ function moveMovie(s, nodeId, now) {
   if (n.next) { s.movie.node = n.next; s.movie.history.push(n.next); s.movie.cmd = 'play'; s.movie.seq++; }
   s.rev++; return { ok: true };
 }
+
+// Vorlesen und umblättern darf vom Handy aus nur Mama
+export const isReader = (p) => /^(mama|mami|rebecca)$/i.test((p?.name || '').trim());
 
 // Was darf wer sehen? Private Antworten / Missionen / Tabu-Karten nur für Berechtigte.
 export function viewFor(s, role, pid) {

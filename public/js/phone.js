@@ -2,7 +2,7 @@
 import { $, $$, esc, toast } from './ui.js';
 import { store, connect, probeServer, relayParams } from './net.js';
 import { PARTICIPANTS } from './defaults.js';
-import { currentItem } from './engine.js';
+import { currentItem, isReader } from './engine.js';
 
 export async function startPhone() {
   const q = new URLSearchParams(location.hash.split('?')[1] || '');
@@ -75,7 +75,7 @@ export async function startPhone() {
       const qk = g.round + ':' + g.q + ':' + g.state; const ik = [it?.id, g.round, g.q, g.state, g.bz?.n, g.bz?.state].join(':'); const keep = ik === lastIk ? [...P.querySelectorAll('input[id]:not([type=checkbox])')].map((e) => ({ id: e.id, v: e.value, f: document.activeElement === e })) : []; lastIk = ik; // angefangene Eingaben überleben ein Neuzeichnen if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
       const team = g.teams.on ? (g.teams.A.includes(me.id) ? g.teams.names.A : g.teams.B.includes(me.id) ? g.teams.names.B : '') : '';
       let body = '';
-      if (it?.type === 'book' && S.book?.pages?.length) { if (reader == null) reader = me.name === 'Mama'; if (reader) return readView(); } else reader = null;
+      if (it?.type === 'book' && S.book?.pages?.length) { if (reader == null) reader = isReader(me); if (reader) return readView(); } else reader = null;
       const calm = it && ['fondue', 'film', 'prayer', 'songs', 'book', 'netflix', 'intro', 'apero', 'dessert'].includes(it.type);
       if (!it) body = `<div class="pcard" style="text-align:center"><p class="serif" style="font-size:20px">Willkommen, ${esc(me.name)}!</p><p style="opacity:.7">Du bist dabei. Der Abend beginnt bald – schau auf den Fernseher.</p></div>`;
       else if (it.type === 'gameshow') body = game(round, g);
@@ -86,7 +86,7 @@ export async function startPhone() {
         body = S.movie.picked != null ? `<div class="pcard" style="text-align:center"><p style="opacity:.7;margin:0">Entschieden!</p><p class="serif gold" style="font-size:22px">${esc(ch.options[S.movie.picked].label)}</p><p style="opacity:.7">Schau auf den Fernseher.</p></div>`
           : `<div class="pcard"><p class="serif gold" style="font-size:21px;margin-top:0;text-align:center">${esc(ch.question)}</p>${ch.options.map((o, i) => `<button class="pbtn ${my === i ? 'sel' : ''}" data-mv="${i}" style="padding:22px 16px;font-size:17px"><b style="margin-right:10px">${'AB'[i]}</b>${esc(o.label)}</button>`).join('')}<p style="text-align:center;opacity:.7;font-size:14px;margin-bottom:0">${my != null ? 'Gespeichert ✓ – du kannst dich noch umentscheiden.' : 'Stimm ab! Die Mehrheit entscheidet.'}</p></div>`;
       }
-      else if (calm) body = `<div class="pcard" style="text-align:center;padding:40px 20px"><p class="serif gold" style="font-size:22px;margin:0">${esc(it.title)}</p><p style="opacity:.7;margin-top:14px">Das Handy wird gerade nicht gebraucht.<br>Leg es weg und geniesst den Moment.</p>${it.type === 'book' ? '<button class="pbtn" id="readGo" style="text-align:center;margin-top:22px">📖 Ich lese vor</button>' : ''}</div>`;
+      else if (calm) body = `<div class="pcard" style="text-align:center;padding:40px 20px"><p class="serif gold" style="font-size:22px;margin:0">${esc(it.title)}</p><p style="opacity:.7;margin-top:14px">Das Handy wird gerade nicht gebraucht.<br>Leg es weg und geniesst den Moment.</p>${it.type === 'book' && isReader(me) ? '<button class="pbtn" id="readGo" style="text-align:center;margin-top:22px">📖 Ich lese vor</button>' : ''}</div>`;
       else body = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px;margin:0">${esc(it.title)}</p><p style="opacity:.7">${esc(it.subtitle)}</p></div>`;
       const ms = S.missions.assigned[me.id]; const mine = Array.isArray(ms) ? ms : ms ? [ms] : [];
       const self = S.missions.self?.[me.id] || [];
