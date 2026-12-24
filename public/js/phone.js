@@ -57,15 +57,25 @@ export async function startPhone() {
 
     const nameOf = (pid) => S.participants.find((p) => p.id === pid)?.name || '?';
     let missionOpen2 = -1, certMsg = '';
-    let lastC = null, lastIk = '';
+    let lastC = null, lastIk = '', reader = null;
+    // Vorlese-Ansicht: grosse Schrift, der Fernseher blättert mit
+    function readView() {
+      const b = S.book, n = b.pages.length, i = S.bookPage, p = b.pages[i]; let fs = +store.get('readSize') || 23; const go = (x) => { navigator.vibrate?.(20); send('book:page', { page: x }); };
+      P.innerHTML = `<div class="read"><div class="rtop"><button id="rx">Schliessen</button><span>${i < 0 ? '' : `Seite ${i + 1} von ${n}`}</span><span><button id="rm" aria-label="Schrift kleiner">A−</button><button id="rp" aria-label="Schrift grösser">A+</button></span></div><div class="rbar"><i style="width:${((i + 1) / n) * 100}%"></i></div>
+        <div class="rtext" id="rt" style="font-size:${fs}px">${p ? `${p.cont ? `<small>${esc(p.title)}</small>` : `<h2>${esc(p.title)}</h2>`}${esc(p.text).split('\n').map((x) => `<p>${x}</p>`).join('')}` : `<h2 style="margin-top:12vh;text-align:center">${esc(b.title)}</h2><p style="text-align:center;font-size:18px;opacity:.75">Du liest heute vor. Tippe auf «Buch öffnen», wenn alle bereit sind. Der Fernseher blättert automatisch mit.</p>`}</div>
+        <div class="rnav"><button id="rb" ${i < 0 ? 'disabled' : ''}>‹ Zurück</button><button id="rn" class="go" ${i >= n - 1 ? 'disabled' : ''}>${i < 0 ? 'Buch öffnen ›' : i >= n - 1 ? 'Ende 🕯️' : 'Umblättern ›'}</button></div></div>`;
+      $('#rx').onclick = () => { reader = false; lastKey = ''; draw(lastC); }; $('#rb').onclick = () => go(S.bookPage - 1); $('#rn').onclick = (e) => { e.currentTarget.disabled = true; setTimeout(() => { const x = $('#rn'); if (x && S.bookPage < n - 1) x.disabled = false; }, 1500); go(S.bookPage + 1); };
+      const sz = (d) => { fs = Math.max(17, Math.min(38, fs + d)); store.set('readSize', fs); $('#rt').style.fontSize = fs + 'px'; }; $('#rm').onclick = () => sz(-2); $('#rp').onclick = () => sz(2);
+    }
     function draw(c) {
       lastC = c; const it = currentItem(S); const g = S.game; const round = g.rounds[g.round];
       const spinEnd = it?.type === 'gifts' && S.gifts.spin ? S.gifts.spin.at + S.gifts.spin.dur + 600 : 0; if (spinEnd > conn.now()) setTimeout(() => draw(lastC), spinEnd - conn.now() + 100);
-      const key = JSON.stringify([spinEnd > conn.now(), it?.type === 'film' && [S.movie?.node, S.movie?.awaitChoice, S.movie?.votes?.[me.id], S.movie?.picked], it?.id, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.n, g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
+      const key = JSON.stringify([spinEnd > conn.now(), it?.type === 'film' && [S.movie?.node, S.movie?.awaitChoice, S.movie?.votes?.[me.id], S.movie?.picked], it?.id, reader, it?.type === 'book' && S.bookPage, S.evening.phase, g.round, g.q, g.state, g.finalStep, certMsg, g.myAnswer, g.buzz.length, g.answers, g.mil, g.bz && [g.bz.state, g.bz.n, g.bz.pid, g.bz.locked.join(), g.bz.last?.ev], g.taboo && [g.taboo.state, g.taboo.explainer, g.taboo.card, g.taboo.turnPts], g.five && [g.five.n, g.five.pid, g.five.state], g.rounds[g.round]?.questions.filter(Boolean).length, g.correctPick, S.escape.started, S.escape.solvedAt, S.missions.assigned[me.id], S.missions.self, g.scores[me.id], g.teams, c.status, missionOpen2, g.finalStep]);
       if (key === lastKey) return; lastKey = key;
       const qk = g.round + ':' + g.q + ':' + g.state; const ik = [it?.id, g.round, g.q, g.state, g.bz?.n, g.bz?.state].join(':'); const keep = ik === lastIk ? [...P.querySelectorAll('input[id]:not([type=checkbox])')].map((e) => ({ id: e.id, v: e.value, f: document.activeElement === e })) : []; lastIk = ik; // angefangene Eingaben überleben ein Neuzeichnen if (qk !== lastQ && g.state === 'open') navigator.vibrate?.(60); lastQ = qk;
       const team = g.teams.on ? (g.teams.A.includes(me.id) ? g.teams.names.A : g.teams.B.includes(me.id) ? g.teams.names.B : '') : '';
       let body = '';
+      if (it?.type === 'book' && S.book?.pages?.length) { if (reader == null) reader = me.name === 'Mama'; if (reader) return readView(); } else reader = null;
       const calm = it && ['fondue', 'film', 'prayer', 'songs', 'book', 'netflix', 'intro', 'apero', 'dessert'].includes(it.type);
       if (!it) body = `<div class="pcard" style="text-align:center"><p class="serif" style="font-size:20px">Willkommen, ${esc(me.name)}!</p><p style="opacity:.7">Du bist dabei. Der Abend beginnt bald – schau auf den Fernseher.</p></div>`;
       else if (it.type === 'gameshow') body = game(round, g);
@@ -76,7 +86,7 @@ export async function startPhone() {
         body = S.movie.picked != null ? `<div class="pcard" style="text-align:center"><p style="opacity:.7;margin:0">Entschieden!</p><p class="serif gold" style="font-size:22px">${esc(ch.options[S.movie.picked].label)}</p><p style="opacity:.7">Schau auf den Fernseher.</p></div>`
           : `<div class="pcard"><p class="serif gold" style="font-size:21px;margin-top:0;text-align:center">${esc(ch.question)}</p>${ch.options.map((o, i) => `<button class="pbtn ${my === i ? 'sel' : ''}" data-mv="${i}" style="padding:22px 16px;font-size:17px"><b style="margin-right:10px">${'AB'[i]}</b>${esc(o.label)}</button>`).join('')}<p style="text-align:center;opacity:.7;font-size:14px;margin-bottom:0">${my != null ? 'Gespeichert ✓ – du kannst dich noch umentscheiden.' : 'Stimm ab! Die Mehrheit entscheidet.'}</p></div>`;
       }
-      else if (calm) body = `<div class="pcard" style="text-align:center;padding:40px 20px"><p class="serif gold" style="font-size:22px;margin:0">${esc(it.title)}</p><p style="opacity:.7;margin-top:14px">Das Handy wird gerade nicht gebraucht.<br>Leg es weg und geniesst den Moment.</p></div>`;
+      else if (calm) body = `<div class="pcard" style="text-align:center;padding:40px 20px"><p class="serif gold" style="font-size:22px;margin:0">${esc(it.title)}</p><p style="opacity:.7;margin-top:14px">Das Handy wird gerade nicht gebraucht.<br>Leg es weg und geniesst den Moment.</p>${it.type === 'book' ? '<button class="pbtn" id="readGo" style="text-align:center;margin-top:22px">📖 Ich lese vor</button>' : ''}</div>`;
       else body = `<div class="pcard" style="text-align:center"><p class="serif gold" style="font-size:20px;margin:0">${esc(it.title)}</p><p style="opacity:.7">${esc(it.subtitle)}</p></div>`;
       const ms = S.missions.assigned[me.id]; const mine = Array.isArray(ms) ? ms : ms ? [ms] : [];
       const self = S.missions.self?.[me.id] || [];
@@ -87,7 +97,7 @@ export async function startPhone() {
         ${showMission ? `<div class="pcard"><div class="k" style="font-size:12px;letter-spacing:.15em;opacity:.7">DEINE 3 GEHEIMEN MISSIONEN</div>${mine.map((m, i) => `<div class="secret mrow" data-mis="${i}"><div class="${missionOpen2 === i ? '' : 'blurred'}"><small>${esc(mc(m))}</small><br>${esc(mt(m))}</div>${missionOpen2 === i ? `<label class="mself"><input type="checkbox" data-self="${i}" ${self[i] ? 'checked' : ''}> erledigt (nur für dich)</label>` : `<div class="tapcover">Mission ${i + 1} · antippen</div>`}</div>`).join('')}<p style="font-size:12px;opacity:.6;margin:10px 0 0">Niemandem zeigen! Erneut antippen blendet aus.</p></div>` : ''}`;
       $$('[data-mis]').forEach((el) => (el.onclick = (e) => { if (e.target.closest('label')) return; const i = +el.dataset.mis; missionOpen2 = missionOpen2 === i ? -1 : i; lastKey = ''; draw(c); }));
       $$('[data-self]').forEach((cb) => (cb.onchange = () => send('missions:self', { i: +cb.dataset.self, done: cb.checked })));
-      bind(round, g);
+      bind(round, g); const rg = $('#readGo'); if (rg) rg.onclick = () => { reader = true; lastKey = ''; draw(c); };
       for (const k of keep) { const e = document.getElementById(k.id); if (e && k.v) e.value = k.v; if (e && k.f) { e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch {} } }
       $$('[data-mv]').forEach((b) => (b.onclick = () => { navigator.vibrate?.(40); send('movie:vote', { option: +b.dataset.mv }); }));
       const cs = $('#certShare'); if (cs) cs.onclick = async () => {

@@ -405,13 +405,14 @@ export async function startTV(conn, { home = false } = {}) {
   async function rBook() {
     const b = S.book, pages = b.pages; const n = pages.length;
     const leaf = (front, back, i, turned) => `<div class="page ${turned ? 'turned' : ''}" style="z-index:${turned ? i : 100 - i}"><div class="leaf">${front}</div><div class="leaf back">${back}</div></div>`;
-    const img = (p) => p?.image ? (/\.(mp4|webm|mov)$/i.test(p.image) ? `<video data-src="${esc(p.image)}" muted loop playsinline preload="metadata"></video>` : `<img data-src="${esc(p.image)}" alt="">`) : `<div style="height:100%;display:flex;align-items:center;justify-content:center"><div style="width:60%;opacity:.5" class="ornament"></div></div>`;
-    const txt = (p) => `<h3>${esc(p.title)}</h3><p>${esc(p.text).replace(/\n/g, '<br>')}</p>`;
+    const img = (p) => p?.plate ? `<div class="plate"><div class="pic"><img data-src="${esc(p.image)}" alt=""></div><div class="ornament"></div><h3>${esc(p.title)}</h3></div>` : p?.image ? (/\.(mp4|webm|mov)$/i.test(p.image) ? `<video data-src="${esc(p.image)}" muted loop playsinline preload="metadata"></video>` : `<img data-src="${esc(p.image)}" alt="">`) : `<div style="height:100%;display:flex;align-items:center;justify-content:center"><div style="width:60%;opacity:.5" class="ornament"></div></div>`;
+    const txt = (p, i) => `<div class="tx">${p.cont || p.plate ? '' : `<h3>${esc(p.title)}</h3>`}${esc(p.text).split('\n').map((x, k) => `<p class="${!p.cont && !k && !/^[«1]/.test(x) ? 'cap' : ''}">${x}</p>`).join('')}</div><i class="pn">${i}</i>`;
     const cover = `<div class="leaf cover-leaf" style="position:absolute;inset:0"><div style="font-family:var(--serif);font-size:2vh;letter-spacing:.5em">${esc(S.settings.family)}</div><div class="ornament"></div><h2 class="title-m gold" style="font-size:4vh;padding:0 3vh;line-height:1.25;overflow-wrap:normal;hyphens:none">${esc(b.title)}</h2><div class="ornament"></div><div style="font-family:var(--serif);font-size:1.8vh;letter-spacing:.4em">WEIHNACHTEN 2026</div></div>`;
     let html = `<div class="book3d"><div class="base"></div><div class="page cover-front" data-i="0" style="z-index:200">${cover}<div class="leaf back">${img(pages[0])}</div></div>`;
-    for (let i = 1; i <= n; i++) html += leaf(txt(pages[i - 1]), img(pages[i]), i, false);
+    for (let i = 1; i <= n; i++) html += leaf(txt(pages[i - 1], i), img(pages[i]), i, false);
     html += `</div>`;
     L.innerHTML = html;
+    L.querySelectorAll('.book3d .tx').forEach((t) => { let f = 3.3; t.style.fontSize = f + 'vh'; const room = () => t.parentNode.clientHeight - innerHeight * 0.115; while (t.offsetHeight > room() && f > 2.2) t.style.fontSize = (f -= 0.08) + 'vh'; }); // so gross wie möglich
     for (const el of L.querySelectorAll('[data-src]')) el.src = await mediaUrl(el.dataset.src);
     const turn = () => { const p = S.bookPage; L.querySelectorAll('.book3d .page').forEach((pg, i) => { const t = i <= p; pg.classList.toggle('turned', t); pg.style.zIndex = t ? 10 + i : 300 - i; const near = i >= p - 1 && i <= p + 2; pg.style.visibility = near ? '' : 'hidden'; pg.querySelectorAll('video').forEach((v) => { if (i === p) v.play().catch(() => {}); else v.pause(); }); }); }; // nur die sichtbare Doppelseite wird gezeichnet – kein Ruckeln
     // Vorlesen: Die Erzählstimme liest die Seite und blättert dann selber um

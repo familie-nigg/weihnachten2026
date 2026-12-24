@@ -188,6 +188,8 @@ export function apply(s, a, ctx) {
     return ok();
   }
 
+  if (t === 'book:page' && ctx.pid) { if (currentItem(s)?.type !== 'book' || s.evening.phase !== 'running') return err('Gerade wird nicht vorgelesen'); s.bookPage = Math.max(-1, Math.min(s.book.pages.length - 1, +p.page || 0)); s.rev++; return { ok: true }; } // Vorlesen vom Handy
+
   if (!host) return err('Nur der Gastgeber darf das');
 
   // ----- Host-Aktionen -----
@@ -350,7 +352,7 @@ function moveMovie(s, nodeId, now) {
 export function viewFor(s, role, pid) {
   if (role === 'host') return s;
   const v = clone(s);
-  delete v.room.pin;
+  delete v.room.pin; if (pid && currentItem(s)?.type !== 'book') delete v.book; // Geschichte nur mitschicken, wenn sie gebraucht wird
   viewGame(v, s, pid);
   const showAllMissions = currentItem(s)?.type === 'reveal';
   v.missions.assigned = {};

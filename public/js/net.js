@@ -95,6 +95,8 @@ async function localConn(role) {
       n.contentV = CONTENT_V; localStorage.setItem(LS_STATE, JSON.stringify(n)); bc?.postMessage(1);
     }
   } catch (e) { console.warn('Inhalte nicht aktualisiert', e); }
+  // Neue Geschichte fürs Buch übernehmen, ohne den laufenden Abend anzufassen
+  try { const o = JSON.parse(localStorage.getItem(LS_STATE)); if (o?.v === 1 && o.book?.pages?.length === 1 && o.book.pages[0].title === 'Unsere Geschichte') { o.book = createState(story).book; localStorage.setItem(LS_STATE, JSON.stringify(o)); bc?.postMessage(1); } } catch {}
   const subs = new Set();
   const c = { mode: 'local', info: null, status: 'online', online: { players: {}, tv: 1, hosts: 1 } };
   let relay = null, rel = null;
