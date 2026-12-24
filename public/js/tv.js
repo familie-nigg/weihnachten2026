@@ -72,7 +72,7 @@ export async function startTV(conn, { home = false } = {}) {
   function onState(c) {
     stage.setMode(S.settings.graphics, S.settings.reducedMotion);
     setChannels(S.volumes || {}); if (mediaEl) mediaEl.volume = Math.min(1, S.volumes?.film ?? 1);
-    if (unlocked) { const it0 = currentItem(S); const fire = (it0 && ['apero', 'fondue', 'dessert', 'escape'].includes(it0.type)) || (it0?.type === 'gifts' && S.gifts.finale); ambience(S.evening.phase === 'running' && fire ? 'fire' : ''); }
+    ambience(''); // kein Kaminknistern – nur Weihnachtsmusik
     music.setLibrary(S.library); music.shuffle = S.music.shuffle; music.repeat = S.music.repeat; music.setVolume(S.music.volume);
     if (lastFx !== null && S.fx.seq !== lastFx) { stage.burst(S.fx.name); if (unlocked) chime(S.fx.name); }
     lastFx = S.fx.seq;
