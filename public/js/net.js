@@ -76,7 +76,7 @@ function serverConn(role, info, opts) {
 }
 
 // ---------- Einzelgerätemodus ----------
-const CONTENT_V = 43; // bei neuen Inhalten erhöhen
+const CONTENT_V = 44; // bei neuen Inhalten erhöhen
 let storyCache = null;
 async function loadStory() { if (storyCache) return storyCache; try { storyCache = await (await fetch('story.json')).json(); } catch { storyCache = null; } return storyCache; }
 
@@ -91,7 +91,7 @@ async function localConn(role) {
       try { localStorage.setItem('xmas26-backup', JSON.stringify(old)); } catch {}
       const n = createState(story); n.settings = { ...n.settings, ...old.settings }; if (old.participants?.length) n.participants = old.participants; if (old.room) n.room = old.room;
       n.game.seen = old.game?.seen || {}; if (old.missions?.history) n.missions.history = old.missions.history; if (old.volumes) n.volumes = { ...n.volumes, ...old.volumes }; if (old.spotify) n.spotify = old.spotify; if (old.intro?.video) n.intro = old.intro;
-      if (old.book?.pages?.some((p) => p.image)) n.book = old.book; if (Object.keys(old.moderator?.clips || {}).length || Object.keys(old.moderator?.texts || {}).length) n.moderator = old.moderator;
+      if (old.book?.pages?.some((p) => p.image && !p.image.startsWith('bg/buch_'))) n.book = old.book; if (Object.keys(old.moderator?.clips || {}).length || Object.keys(old.moderator?.texts || {}).length) n.moderator = old.moderator;
       n.contentV = CONTENT_V; localStorage.setItem(LS_STATE, JSON.stringify(n)); bc?.postMessage(1);
     }
   } catch (e) { console.warn('Inhalte nicht aktualisiert', e); }

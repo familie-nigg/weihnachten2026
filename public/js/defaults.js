@@ -178,13 +178,10 @@ export const ESCAPE = {
   outro: 'Die Zeiger bewegen sich wieder. Ihr habt die Weihnachtsnacht gerettet – gemeinsam.',
 };
 
-export const BOOK = {
+export const BOOK = { // Text kommt von Levin – nichts erfinden
   title: 'Unser Weihnachtsbuch',
   pages: [
-    { title: 'Es war einmal …', text: 'Wir lesen gemeinsam aus unserem Weihnachtsbuch. (Titel und Seiten in der Regie unter «Inhalte» anpassen.)', image: '' },
-    { title: 'Kapitel 1', text: '', image: '' },
-    { title: 'Kapitel 2', text: '', image: '' },
-    { title: 'Kapitel 3', text: '', image: '' },
+    { title: 'Unsere Geschichte', text: 'Macht es euch gemütlich.\nJetzt wird vorgelesen.', image: '' },
   ],
 };
 

@@ -147,7 +147,7 @@ export async function startTV(conn, { home = false } = {}) {
     clearInterval(tick); tick = null;
     if (full) {
       if (introStop) { introStop(); introStop = null; }
-      if (mediaEl) { mediaEl.pause(); mediaEl.removeAttribute('src'); mediaEl.load?.(); mediaEl = null; }
+      if (mediaEl) { if (mediaEl.tagName === 'AUDIO') { mediaEl.onended = mediaEl.onerror = null; music.setDuck(1); } mediaEl.pause(); mediaEl.removeAttribute('src'); mediaEl.load?.(); mediaEl = null; }
       if (songAudio) { songAudio.pause(); songAudio = null; }
       clearInterval(fwTimer); speechSynthesis?.cancel();
     }
@@ -414,7 +414,17 @@ export async function startTV(conn, { home = false } = {}) {
     L.innerHTML = html;
     for (const el of L.querySelectorAll('[data-src]')) el.src = await mediaUrl(el.dataset.src);
     const turn = () => { const p = S.bookPage; L.querySelectorAll('.book3d .page').forEach((pg, i) => { const t = i <= p; pg.classList.toggle('turned', t); pg.style.zIndex = t ? 10 + i : 300 - i; const near = i >= p - 1 && i <= p + 2; pg.style.visibility = near ? '' : 'hidden'; pg.querySelectorAll('video').forEach((v) => { if (i === p) v.play().catch(() => {}); else v.pause(); }); }); }; // nur die sichtbare Doppelseite wird gezeichnet – kein Ruckeln
-    setTimeout(turn, 60); tick = setInterval(() => { if (L._bp !== S.bookPage) { L._bp = S.bookPage; turn(); } }, 200);
+    // Vorlesen: Die Erzählstimme liest die Seite und blättert dann selber um
+    const std = D.BOOK.voice && pages.length === D.BOOK.pages.length && pages.every((p, i) => p.text === D.BOOK.pages[i].text); let au = null, on = false, wait = 0;
+    const quiet = () => { clearTimeout(wait); if (au) { au.onended = null; au.pause(); au = null; } music.setDuck(1); };
+    const read = () => { quiet(); if (!on || S.bookPage < 0) return; const p = S.bookPage; const a = au = new Audio('media/voice/mod/story_' + p + '.mp3'); mediaEl = a; a.volume = Math.min(1, S.volumes?.voice ?? 1); music.setDuck(0.22);
+      const next = () => { if (au !== a) return; au = null; music.setDuck(1); if (p < n - 1) wait = setTimeout(() => { if (on && S.bookPage === p && currentItem(S)?.type === 'book' && S.evening.phase === 'running') send('book:page', { page: p + 1 }); }, 1600); else { on = false; label(); } };
+      a.onended = next; a.onerror = () => { if (au === a) { on = false; quiet(); label(); } }; wait = setTimeout(() => a.play().catch(() => {}), 1900); };
+    if (std && (conn.mode === 'local' || conn.mode === 'relay-host')) L.insertAdjacentHTML('beforeend', '<button class="btn primary book-read" id="bookRead"></button>');
+    const label = () => { const b = $('#bookRead'); if (b) b.textContent = on ? '❚❚ Selber lesen' : S.bookPage < 0 ? '▶ Vorlesen lassen' : '▶ Vorlesen'; }; label();
+    if ($('#bookRead')) $('#bookRead').onclick = (e) => { e.stopPropagation(); on = !on; label(); if (!on) return quiet(); modGen++; modStop?.(); if (S.bookPage < 0) send('book:page', { page: 0 }); else read(); };
+    const book = L.querySelector('.book3d');
+    setTimeout(turn, 60); tick = setInterval(() => { if (!book.isConnected) { quiet(); return; } if (au && S.evening.phase === 'paused' && !au.paused) au.pause(); else if (au && S.evening.phase === 'running' && au.paused && au.currentTime > 0 && !au.ended) au.play().catch(() => {}); if (L._bp !== S.bookPage) { L._bp = S.bookPage; turn(); label(); read(); } }, 200);
   }
 
   // ---------- Interaktiver Kinofilm ----------
