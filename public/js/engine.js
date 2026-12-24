@@ -110,10 +110,12 @@ function dealMissions(s) {
   let pool = shuffle(s.missions.pool); if (pool.filter((m) => !hist.has(m)).length < s.participants.length * 3) { s.missions.history = []; hist.clear(); }
   pool = [...pool.filter((m) => !hist.has(m)), ...pool.filter((m) => hist.has(m))]; const used = new Set();
   s.missions.assigned = {}; s.missions.done = {}; s.missions.self = {};
+  // Niemand bekommt einen Auftrag über sich selbst
+  const fits = (m, p) => { const t = String(m); if (/^(mama|mami)$/i.test(p.name)) return !/Mami|Mama|Bruder/.test(t); if (/^(papa|papi)$/i.test(p.name)) return !/Papi|Papa|Bruder/.test(t); return !new RegExp('\\b' + p.name.replace(/[^\p{L}]/gu, '.') + '\\b').test(t); };
   s.participants.forEach((p) => {
     const mine = []; const cats = new Set();
-    for (const m of pool) { if (mine.length >= 3) break; if (used.has(m) || (cat(m) && cats.has(cat(m)))) continue; mine.push(m); used.add(m); cats.add(cat(m)); }
-    for (const m of pool) { if (mine.length >= 3) break; if (!mine.includes(m)) mine.push(m); } // falls die Liste zu kurz ist
+    for (const m of pool) { if (mine.length >= 3) break; if (used.has(m) || !fits(m, p) || (cat(m) && cats.has(cat(m)))) continue; mine.push(m); used.add(m); cats.add(cat(m)); }
+    for (const m of pool) { if (mine.length >= 3) break; if (!mine.includes(m) && fits(m, p)) mine.push(m); } // falls die Liste zu kurz ist
     s.missions.assigned[p.id] = mine; s.missions.done[p.id] = [null, null, null]; s.missions.self[p.id] = [false, false, false];
   });
   s.missions.dealt = true;

@@ -76,7 +76,7 @@ function serverConn(role, info, opts) {
 }
 
 // ---------- Einzelgerätemodus ----------
-const CONTENT_V = 44; // bei neuen Inhalten erhöhen
+const CONTENT_V = 45; // bei neuen Inhalten erhöhen
 let storyCache = null;
 async function loadStory() { if (storyCache) return storyCache; try { storyCache = await (await fetch('story.json')).json(); } catch { storyCache = null; } return storyCache; }
 
